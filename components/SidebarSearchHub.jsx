@@ -35,7 +35,7 @@ export default function SidebarSearchHub({ value, onChange, activeFilter, onFilt
           onChange={e => onChange?.(e.target.value)}
           placeholder="Search conversations..."
           aria-label="Search hub"
-          className="w-full rounded-full bg-[#161616] border border-transparent py-3.5 pl-11 pr-4 text-sm text-gray-200 placeholder-gray-500 outline-none transition-all focus:border-red-500/50 focus:ring-1 focus:ring-red-500/50 custom-focus-red"
+          className="w-full rounded-full bg-[#161616] border border-transparent py-3.5 pl-11 pr-4 text-sm text-gray-200 placeholder-gray-500 outline-none"
           autoComplete="off"
           spellCheck="false"
         />

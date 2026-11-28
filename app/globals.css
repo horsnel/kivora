@@ -116,29 +116,22 @@ code, pre, kbd, .font-mono {
   outline: none;
 }
 
-/* ── v5.30.41 — text inputs never repaint on focus ──
+/* ── v5.30.41/42 — text inputs never change state on focus ──
    The old purple→red gradient ring (background-clip trick) painted every
    focused input app-wide with !important — it even clobbered inputs that
    had their own focus styling (the chat sidebar hub showed purple over
-   its red classes). Per user: NO input changes shape or border color on
-   focus anywhere. The ONLY exceptions opt in with .custom-focus-red —
-   the chat sidebar hub and the research dialogue input — which get the
-   soft red border + ring from the v5.30.40 mockup. Buttons/links keep
-   their keyboard ring (rules below); the research composer keeps its own
-   designed conic sweep (styled-jsx in ResearchClient). */
+   its red classes). Per user: NO input changes shape, border color or
+   glow on focus anywhere — including the chat sidebar hub and the
+   research dialogue input (v5.30.42 retired the red opt-in classes;
+   the v5.22 :focus-visible border-radius morph is gone too).
+   The chat and research composer text bars keep their own designed
+   focus behavior (styled-jsx, untouched). Buttons/links keep their
+   keyboard ring (rule below). */
 input:focus-visible,
 textarea:focus-visible,
 select:focus-visible {
   outline: none !important;
   box-shadow: none !important;
-}
-
-/* Opt-in exception: soft red focus, identical to the v5.30.40 hub spec */
-.custom-focus-red:focus,
-.custom-focus-red:focus-visible {
-  outline: none !important;
-  border-color: rgba(239, 68, 68, 0.5) !important;
-  box-shadow: 0 0 0 1px rgba(239, 68, 68, 0.5) !important;
 }
 
 /* Wrapper class for pages that use a positioned input (chat bar, home
@@ -1989,11 +1982,14 @@ input, textarea, select {
 
 /* ── Accessibility pass (v5.22) ─────────────────────────────────────
    Keyboard focus rings: visible for keyboard users only (focus-visible),
-   brand red so they read as intentional rather than default chrome. */
+   brand red so they read as intentional rather than default chrome.
+   v5.30.42: the old `border-radius: 4px` line here flattened EVERY
+   focused input's corners (rounded pill → sharp box the moment it was
+   tapped) — removed. Outlines now follow each element's own resting
+   radius; inputs additionally never change state at all (rules above). */
 :focus-visible {
   outline: 2px solid #FF3366;
   outline-offset: 2px;
-  border-radius: 4px;
 }
 
 /* Respect users who opt out of motion: kill animations/transitions and

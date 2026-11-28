@@ -2284,3 +2284,34 @@ present, both opt-ins, zero focus:border left on stripped files, conic
 sweep retained). Grid 29/37 — same 7 baseline, zero regressions. Builds
 pass (CF 9.4s); custom-focus-red in built CSS + chunks, old gradient
 signature absent from built CSS.
+
+## v5.30.42 — zero focus state: the shape morph dies + last red opt-ins retired
+
+User: inputs STILL changed shape (rounded → sharp) when used, and the
+chat sidebar search still showed a red border — nothing should change
+state at all; only the chat + research composer text bars stay as
+designed.
+
+ROOT CAUSE of the shape morph (found, not a mobile-browser quirk): the
+v5.22 a11y rule `:focus-visible { outline: 2px solid #FF3366;
+outline-offset: 2px; border-radius: 4px; }` stamped a 4px radius onto
+every focused element — a rounded-full pill visibly flattened the
+moment it was tapped. The v5.30.41 reset killed the outline for inputs
+but missed this radius line.
+
+1. Removed `border-radius: 4px` from the global :focus-visible rule —
+   outlines now follow each element's own resting radius. The
+   button/a rule keeps its own 4px (a11y ring shape intact).
+2. Retired .custom-focus-red entirely: class deleted from globals.css,
+   chat sidebar hub dropped its focus classes (zero state change —
+   border-transparent at rest stays border-transparent on focus),
+   research dialogue input dropped it too.
+3. Chat + research composer text bars untouched (styled-jsx conic
+   sweep + chat-bar focus systems intact).
+
+Tests: new v53042 suite 10/10 (morph dead, buttons keep their radius,
+reset intact, zero red opt-ins, composers untouched); v53041 updated
+18/18; v53038 hub assertions updated 31/31; grid 31/38 — same 7
+baseline, zero regressions. Builds pass (CF 8.8s); built CSS: no
+custom-focus-red, clean global focus rule, radius pair only in the
+button rule, no focus:border-red-500/50 in any chunk.

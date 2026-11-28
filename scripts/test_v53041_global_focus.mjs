@@ -48,13 +48,13 @@ ok('wrapper positioning class kept (explore/BrowserApp JSX stays valid)', css.in
 // ── 2. global never-repaint reset ───────────────────────────────────
 console.log('── global focus reset ──')
 ok('inputs/textarea/select: outline + box-shadow killed on focus-visible', /input:focus-visible,\ntextarea:focus-visible,\nselect:focus-visible \{\n  outline: none !important;\n  box-shadow: none !important;\n\}/.test(css))
-ok('opt-in .custom-focus-red = soft red border + ring (/50)', css.includes('.custom-focus-red:focus') && css.includes('border-color: rgba(239, 68, 68, 0.5) !important') && css.includes('box-shadow: 0 0 0 1px rgba(239, 68, 68, 0.5) !important'))
+ok('custom-focus-red exception retired (v5.30.42 — no red opt-ins anywhere)', !css.includes('.custom-focus-red'))
 ok('buttons/links keyboard ring untouched (a11y)', css.includes('button:focus-visible,\na:focus-visible') && css.includes('outline: 1.5px solid var(--red)'))
 
 // ── 3. the two keepers opt in ───────────────────────────────────────
 console.log('── keepers opt in ──')
-ok('chat sidebar hub input has custom-focus-red', hub.includes('focus:ring-red-500/50 custom-focus-red'))
-ok('research dialogue input: purple gone, custom-focus-red in', rc.includes('focus:outline-none transition-colors custom-focus-red') && !rc.includes('focus:border-purple-500/30'))
+ok('chat sidebar hub: zero focus state (v5.30.42 — no red classes at all)', !hub.includes('focus:border') && !hub.includes('focus:ring') && !hub.includes('custom-focus-red'))
+ok('research dialogue input: purple AND red gone (v5.30.42)', rc.includes('focus:outline-none transition-colors"') && !rc.includes('focus:border-purple-500/30') && !rc.includes('custom-focus-red'))
 ok('research conic composer sweep retained (page-level retention)', rc.includes('.research-container-expanded::before') && rc.includes('conic-gradient(from var(--bar-angle), #ef4444, #a855f7, #4c1d95, #ef4444)'))
 
 // ── 4. every other input lost its focus border change ───────────────
