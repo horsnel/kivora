@@ -237,14 +237,14 @@ function GalleryView({ projects, category, setCategory, search, setSearch, sortB
             placeholder="Search projects..."
             value={search}
             onChange={e => setSearch(e.target.value)}
-            className="w-full pl-9 pr-4 py-2 rounded-lg bg-[#111] border border-[#1a1a1a] text-sm text-white placeholder-[#525252] focus:outline-none focus:border-[#2a2a2a] transition-colors"
+            className="w-full pl-9 pr-4 py-2 rounded-lg bg-[#111] border border-[#1a1a1a] text-sm text-white placeholder-[#525252] focus:outline-none transition-colors"
           />
         </div>
         {/* Sort */}
         <select
           value={sortBy}
           onChange={e => setSortBy(e.target.value)}
-          className="px-3 py-2 rounded-lg bg-[#111] border border-[#1a1a1a] text-sm text-[#a3a3a3] focus:outline-none focus:border-[#2a2a2a] transition-colors cursor-pointer"
+          className="px-3 py-2 rounded-lg bg-[#111] border border-[#1a1a1a] text-sm text-[#a3a3a3] focus:outline-none transition-colors cursor-pointer"
         >
           <option value="name">Sort by Name</option>
           <option value="difficulty">Sort by Difficulty</option>

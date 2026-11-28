@@ -1116,7 +1116,7 @@ export default function ResearchClient() {
                 placeholder="Ask about this research..."
                 value={dialogueInput}
                 onChange={e => setDialogueInput(e.target.value)}
-                className="flex-1 bg-[#0a0a0a] border border-[#1a1a1a] rounded-lg px-3 py-2 text-xs text-white placeholder-[#404040] focus:outline-none focus:border-purple-500/30 transition-colors"
+                className="flex-1 bg-[#0a0a0a] border border-[#1a1a1a] rounded-lg px-3 py-2 text-xs text-white placeholder-[#404040] focus:outline-none transition-colors custom-focus-red"
                 disabled={dialogueLoading}
               />
               <button

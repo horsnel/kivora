@@ -241,7 +241,7 @@ export default function ArtifactViewer({ artifact, onClose }) {
               value={projectName}
               onChange={e => setProjectName(e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, '-').replace(/-+/g, '-').replace(/^-|-$/g, ''))}
               placeholder="project-name"
-              className="flex-1 px-3 py-1.5 text-sm bg-[#0f0f0f] border border-[#2a2a2a] rounded-md text-white placeholder-[#444] focus:outline-none focus:border-orange-500/50"
+              className="flex-1 px-3 py-1.5 text-sm bg-[#0f0f0f] border border-[#2a2a2a] rounded-md text-white placeholder-[#444] focus:outline-none"
               disabled={deploying}
             />
             <span className="text-[11px] text-[#525252]">.pages.dev</span>

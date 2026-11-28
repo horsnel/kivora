@@ -201,7 +201,7 @@ export default function DevToolsDock({
             onChange={(e) => setFindInput(e.target.value)}
             onKeyDown={(e) => { if (e.key === 'Enter') submitFind(findInput.trim()); if (e.key === 'Escape') { setFindInput(''); submitFind('') } }}
             placeholder={t('bdt.find_placeholder')}
-            className="w-36 bg-[#0a0a0a] border border-[#262626] rounded-lg pl-7 pr-2 h-7 text-[11px] text-[#d4d4d4] placeholder:text-[#525252] focus:outline-none focus:border-[#FF3366]/50"
+            className="w-36 bg-[#0a0a0a] border border-[#262626] rounded-lg pl-7 pr-2 h-7 text-[11px] text-[#d4d4d4] placeholder:text-[#525252] focus:outline-none"
             aria-label={t('bdt.find')}
           />
           {state.findCount != null && (

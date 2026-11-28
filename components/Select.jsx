@@ -41,7 +41,7 @@ export default function Select({ value, onChange, options, placeholder, classNam
       <button
         type="button"
         onClick={() => setOpen(!open)}
-        className="w-full flex items-center justify-between bg-[#0a0a0a] border border-[#262626] rounded-xl px-4 py-2.5 text-sm text-white transition-colors focus:border-red-500 focus:outline-none focus:shadow-[0_0_0_2px_rgba(220,38,38,0.15)]"
+        className="w-full flex items-center justify-between bg-[#0a0a0a] border border-[#262626] rounded-xl px-4 py-2.5 text-sm text-white transition-colors focus:outline-none"
       >
         <span className={selected ? 'text-white' : 'text-[#404040]'}>{label}</span>
         <IconChevronDown size={12} className={`text-[#525252] transition-transform duration-200 ${open ? 'rotate-180' : ''}`} />

@@ -493,7 +493,7 @@ function PricingPageContent() {
               value={redeemCode}
               onChange={(e) => setRedeemCode(e.target.value)}
               placeholder="Enter code"
-              className="flex-1 px-4 py-2.5 bg-[#0a0a0a] border border-[#262626] rounded-xl text-white placeholder-[#525252] focus:outline-none focus:border-red-500/50 font-mono uppercase"
+              className="flex-1 px-4 py-2.5 bg-[#0a0a0a] border border-[#262626] rounded-xl text-white placeholder-[#525252] focus:outline-none font-mono uppercase"
               disabled={!user || redeemLoading}
             />
             <button

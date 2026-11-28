@@ -2981,7 +2981,7 @@ export default function ChatClient() {
                     <div className="text-[13px] text-[#888] mb-3">Current prompt</div>
                     <textarea
                       rows={6}
-                      className="w-full bg-[#141414] border border-[#2a2a2a] rounded-[12px] px-4 py-3.5 text-[14px] text-white placeholder-[#3a3a3a] resize-vertical outline-none focus:border-[#3a3a3a] transition-colors font-[inherit] leading-relaxed"
+                      className="w-full bg-[#141414] border border-[#2a2a2a] rounded-[12px] px-4 py-3.5 text-[14px] text-white placeholder-[#3a3a3a] resize-vertical outline-none transition-colors font-[inherit] leading-relaxed"
                       placeholder="Enter system prompt..."
                       value={customSystemPrompt}
                       onChange={e => {
@@ -5204,7 +5204,7 @@ export default function ChatClient() {
                   onKeyDown={e => { if (e.key === 'Enter') { e.preventDefault(); commitSessionRename() } }}
                   maxLength={120}
                   placeholder={t('chat.session.name_placeholder') || 'Conversation name'}
-                  className="w-full h-10 rounded-xl border border-[#2a2a2a] bg-[#1a1a1a] px-3 text-body text-white placeholder-[#525252] outline-none focus:border-[#404040] transition-colors mb-4"
+                  className="w-full h-10 rounded-xl border border-[#2a2a2a] bg-[#1a1a1a] px-3 text-body text-white placeholder-[#525252] outline-none transition-colors mb-4"
                 />
                 <div className="flex gap-2.5">
                   <button

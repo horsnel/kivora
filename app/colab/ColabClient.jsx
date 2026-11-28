@@ -585,7 +585,7 @@ export default function ColabClient() {
   const btnPrimary = `${btn} bg-green-600 hover:bg-green-700 text-white`
   const btnSecondary = `${btn} bg-[#1a1a1a] hover:bg-[#222] text-white border border-[#262626]`
   const btnBlue = `${btn} bg-blue-600/20 hover:bg-blue-600/30 text-blue-400 border border-blue-600/30`
-  const inp = "w-full bg-[#1a1a1a] border border-[#262626] rounded-lg px-3.5 py-2.5 text-sm text-white placeholder-[#404040] focus:outline-none focus:border-[#3a3a3a] transition-colors font-mono"
+  const inp = "w-full bg-[#1a1a1a] border border-[#262626] rounded-lg px-3.5 py-2.5 text-sm text-white placeholder-[#404040] focus:outline-none transition-colors font-mono"
 
   // ══════════════════════════════════════════════════════════════════════
   // Render

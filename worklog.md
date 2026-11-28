@@ -2250,3 +2250,37 @@ compass in both sidebars, magnifier uniqueness). v53033 40/40, v53034
 25/25, v53036 29/29. Grid 29/36 — same 7 baseline, zero regressions.
 Builds pass (CF 9.2s); markers compiled: compass path, border-transparent
 input, soft focus classes.
+
+## v5.30.41 — inputs never repaint on focus (global reset + opt-in red)
+
+User: across other pages (Explore, Opportunity Engine, Code Explainer…)
+focused inputs turned purple/pink and looked reshaped; only the research
+page and the chat sidebar should keep a focus border color — everything
+else keeps its resting look.
+
+ROOT CAUSE (found, not a framework default): globals.css painted every
+focused input with a purple→red gradient via a background-clip trick
+(!important) — it clobbered inputs with their own focus styles (the hub
+showed purple over its red classes) — plus a second purple→red ring on
+.kivora-input-wrap (explore page, BrowserApp).
+
+1. Deleted both purple systems (input gradient rule + wrapper ring and
+   its border-hiding side rules; wrapper positioning class kept).
+2. Global reset: input/textarea/select :focus-visible → outline:none +
+   box-shadow:none (!important; beats the v5.22 red outline pass).
+   Buttons/links keep their keyboard rings (a11y untouched).
+3. .custom-focus-red exception = soft red border + ring at /50 (the
+   v5.30.40 mockup look). Opt-ins: chat sidebar hub input, research
+   dialogue input (purple-500/30 replaced). The research composer keeps
+   its own designed conic sweep (styled-jsx, untouched).
+4. focus:border-*/focus:shadow stripped from every other input: build
+   list + part pages, colab, pricing redeem, shared Select, artifact
+   viewer, devtools dock, chat system-prompt textarea + rename input.
+   (The quoted "border-color: inherit" global was deliberately NOT used
+   — inherit would take the parent's text color, a different bug.)
+
+Tests: new v53041 suite 18/18 (purple systems gone, reset + exception
+present, both opt-ins, zero focus:border left on stripped files, conic
+sweep retained). Grid 29/37 — same 7 baseline, zero regressions. Builds
+pass (CF 9.4s); custom-focus-red in built CSS + chunks, old gradient
+signature absent from built CSS.

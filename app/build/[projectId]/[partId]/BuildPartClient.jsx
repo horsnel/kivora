@@ -457,7 +457,7 @@ scene.add(light);`,
                   <textarea
                     value={aiPrompt}
                     onChange={e => setAiPrompt(e.target.value)}
-                    className="w-full bg-[#111] border border-[#1a1a1a] rounded-lg px-3 py-2.5 text-sm text-white resize-none focus:outline-none focus:border-[#2a2a2a] transition-colors mb-3"
+                    className="w-full bg-[#111] border border-[#1a1a1a] rounded-lg px-3 py-2.5 text-sm text-white resize-none focus:outline-none transition-colors mb-3"
                     rows={3}
                     placeholder="Describe what you want to build..."
                     spellCheck={false}

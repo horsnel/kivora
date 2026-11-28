@@ -116,59 +116,38 @@ code, pre, kbd, .font-mono {
   outline: none;
 }
 
-/* ── Gradient ring on text inputs (purple → red) ──
-   Uses background-clip technique: two layered backgrounds on the input itself.
-   Layer 1 (top): solid fill clipped to padding-box (hides gradient inside)
-   Layer 2 (bottom): purple→red gradient clipped to border-box (visible in border area)
-   Works with border-radius, no wrapper needed.
-*/
+/* ── v5.30.41 — text inputs never repaint on focus ──
+   The old purple→red gradient ring (background-clip trick) painted every
+   focused input app-wide with !important — it even clobbered inputs that
+   had their own focus styling (the chat sidebar hub showed purple over
+   its red classes). Per user: NO input changes shape or border color on
+   focus anywhere. The ONLY exceptions opt in with .custom-focus-red —
+   the chat sidebar hub and the research dialogue input — which get the
+   soft red border + ring from the v5.30.40 mockup. Buttons/links keep
+   their keyboard ring (rules below); the research composer keeps its own
+   designed conic sweep (styled-jsx in ResearchClient). */
 input:focus-visible,
 textarea:focus-visible,
 select:focus-visible {
-  background-image:
-    linear-gradient(var(--bg), var(--bg)),
-    linear-gradient(90deg, #a855f7, #ef4444) !important;
-  background-origin: border-box !important;
-  background-clip: padding-box, border-box !important;
-  border-color: transparent !important;
   outline: none !important;
   box-shadow: none !important;
 }
 
-/* Wrapper class for pages that already use the ::before mask technique
-   (chat bar, home page). The wrapper must be position:relative. */
+/* Opt-in exception: soft red focus, identical to the v5.30.40 hub spec */
+.custom-focus-red:focus,
+.custom-focus-red:focus-visible {
+  outline: none !important;
+  border-color: rgba(239, 68, 68, 0.5) !important;
+  box-shadow: 0 0 0 1px rgba(239, 68, 68, 0.5) !important;
+}
+
+/* Wrapper class for pages that use a positioned input (chat bar, home
+   page). The v5.30.41 reset removed this wrapper's purple→red gradient
+   ring and its border-hiding side rules — inputs keep their resting look
+   on focus everywhere. */
 .kivora-input-wrap {
   position: relative;
   isolation: isolate;
-}
-.kivora-input-wrap:focus-within::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  padding: 1.5px;
-  background: linear-gradient(90deg, #a855f7, #ef4444);
-  -webkit-mask:
-    linear-gradient(#fff 0 0) content-box,
-    linear-gradient(#fff 0 0);
-  -webkit-mask-composite: xor;
-  mask-composite: exclude;
-  pointer-events: none;
-  z-index: 1;
-}
-/* Hide the original border on focus when inside wrapper */
-.kivora-input-wrap:focus-within input,
-.kivora-input-wrap:focus-within textarea,
-.kivora-input-wrap:focus-within select {
-  border-color: transparent !important;
-  box-shadow: none !important;
-  background-image: none !important;
-}
-.kivora-input-wrap input:focus-visible,
-.kivora-input-wrap textarea:focus-visible,
-.kivora-input-wrap select:focus-visible {
-  box-shadow: none !important;
-  background-image: none !important;
 }
 
 /* Buttons keep a minimal focus ring for accessibility */
