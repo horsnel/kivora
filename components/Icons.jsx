@@ -78,6 +78,17 @@ export function IconSearch({ size = 16, className = '' }) {
   )
 }
 
+// v5.30.40 — Explore's discovery glyph (user mockup): the search magnifier
+// stays unique to the Search Hub, so Explore switches to this
+// navigation-arrow icon (path lifted verbatim from the mockup SVG).
+export function IconCompass({ size = 16, className = '' }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" className={className}>
+      <path d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
+    </svg>
+  )
+}
+
 export function IconTrending({ size = 16, className = '' }) {
   return (
     <svg width={size} height={size} viewBox="0 0 16 16" fill="none" className={className}>

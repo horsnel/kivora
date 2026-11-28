@@ -19,7 +19,8 @@ const FILTERS = [
 export default function SidebarSearchHub({ value, onChange, activeFilter, onFilterChange }) {
   return (
     <div>
-      {/* Search input — large pill, red border + subtle ring on focus */}
+      {/* Search input — large pill, borderless at rest (same #161616 as the
+          pills — no bright outline), soft red border + ring on focus */}
       <div className="relative">
         <svg
           className="absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none"
@@ -34,7 +35,7 @@ export default function SidebarSearchHub({ value, onChange, activeFilter, onFilt
           onChange={e => onChange?.(e.target.value)}
           placeholder="Search conversations..."
           aria-label="Search hub"
-          className="w-full rounded-full bg-[#161616] border border-gray-700 py-3.5 pl-11 pr-4 text-sm text-gray-200 placeholder-gray-500 outline-none transition-colors focus:border-red-500 focus:ring-1 focus:ring-red-500"
+          className="w-full rounded-full bg-[#161616] border border-transparent py-3.5 pl-11 pr-4 text-sm text-gray-200 placeholder-gray-500 outline-none transition-all focus:border-red-500/50 focus:ring-1 focus:ring-red-500/50"
           autoComplete="off"
           spellCheck="false"
         />

@@ -2,14 +2,14 @@
 import Link from 'next/link'
 import { useState, useEffect, useRef } from 'react'
 import { usePathname } from 'next/navigation'
-import { IconMenu, IconDashboard, IconUser, IconChevronDown, IconCheck, IconSearch, IconChat, IconBook, IconCode, IconTrending, IconGlobe, IconVideo, IconEye, IconMicroscope, IconCommunity, IconOpportunity } from '@/components/Icons'
+import { IconMenu, IconDashboard, IconUser, IconChevronDown, IconCheck, IconCompass, IconChat, IconBook, IconCode, IconTrending, IconGlobe, IconVideo, IconEye, IconMicroscope, IconCommunity, IconOpportunity } from '@/components/Icons'
 import { supabasePublic } from '@/lib/supabase'
 import UserAvatar from '@/components/UserAvatar'
 import { useCurrency } from '@/components/CurrencyToggle'
 import { useTranslation } from '@/components/LanguageProvider'
 
 const NAV_LINKS = [
-  { labelKey: 'nav.explore',        href: '/explore',        Icon: IconSearch,      tour: 'explore' },
+  { labelKey: 'nav.explore',        href: '/explore',        Icon: IconCompass,     tour: 'explore' },
   { labelKey: 'nav.research',       href: '/research',       Icon: IconMicroscope },
   { labelKey: 'nav.chat',           href: '/chat',           Icon: IconChat,        tour: 'chat' },
   { labelKey: 'nav.community',      href: '/community',      Icon: IconCommunity,   tour: 'community' },

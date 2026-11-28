@@ -2219,3 +2219,34 @@ functional props). Grid 29/36 — same 7 baseline failures, zero
 regressions. Builds pass (CF 8.9s); compiled markers: bg-red-500/10,
 starred property, Unstar, yellow row star, coding regex, filter empty
 states all present in chunks.
+
+## v5.30.40 — hub input goes borderless + Explore gets its own icon (mockup)
+
+User: search bar still read as a different design system (bright grey
+border vs borderless pills below); and the magnifier appeared twice —
+on the hub input AND on the Explore link in both sidebars. Uploaded
+mockup (deepseek_html_20261128_45bfb9.html) spells out the fix.
+
+1. SEARCH INPUT (SidebarSearchHub): border-transparent at rest (keeps
+   the layout box, kills the bright outline), same #161616 as the pills,
+   SOFT red focus — focus:border-red-500/50 + focus:ring-red-500/50
+   (was full-red border+ring), transition-all. Geometry unchanged
+   (py-3.5/pl-11 — sized for the 288px sidebar, not the mockup's 320px).
+2. EXPLORE ICON: new IconCompass in components/Icons.jsx (mockup's
+   navigation-arrow path, verbatim) replaces IconSearch on the Explore
+   link in BOTH sidebars — chat history sidebar (ChatClient) and main
+   drawer (Navbar NAV_LINKS). The magnifier is now unique to the hub
+   input. Navbar's IconSearch import dropped (was explore-only);
+   ChatClient keeps it (CHAT_FOCUS "All" still uses it).
+3. Starred-row yellow star + Star/Unstar sheet action from v5.30.39
+   already match the mockup — no change needed.
+
+Session note: recycle #3 mid-turn (repo → v5.30.25, node_modules wiped
+again). Recovered: reset --hard origin/main (e1112bb intact) + npm
+install; all edits applied on the restored base.
+
+Tests: v53038 suite updated — 31/31 (borderless input, /50 soft focus,
+compass in both sidebars, magnifier uniqueness). v53033 40/40, v53034
+25/25, v53036 29/29. Grid 29/36 — same 7 baseline, zero regressions.
+Builds pass (CF 9.2s); markers compiled: compass path, border-transparent
+input, soft focus classes.
