@@ -83,6 +83,9 @@ export async function GET(req) {
       status: row.done ? (row.error ? 'error' : 'done') : 'active',
       length: content.length,
       tool: row.status || null,
+      // v5.30.46 — durable step checkpoints: the client renders a Resume
+      // card ("completed 2 of 5") when a turn died mid-task.
+      checkpoint: safeObj(row.meta).checkpoint || null,
     })
   }
 

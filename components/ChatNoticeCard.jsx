@@ -45,12 +45,22 @@ const ICON_PATHS = {
       <line x1="12" y1="17" x2="12.01" y2="17" />
     </>
   ),
+  layers: (
+    <>
+      <path d="M12 2 2 7l10 5 10-5-10-5z" />
+      <path d="m2 17 10 5 10-5" />
+      <path d="m2 12 10 5 10-5" />
+    </>
+  ),
 }
 
 const TONES = {
   upgrade: { badge: 'bg-red-950/30 border-red-900/30', color: '#ef4444' },
   quota: { badge: 'bg-amber-950/30 border-amber-900/30', color: '#f59e0b' },
   error: { badge: 'bg-[#FF3366]/15 border-[#FF3366]/40', color: '#FF3366' },
+  // v5.30.46 — checkpoint: calm, non-alarming surface for "stopped mid-task,
+  // nothing lost". Deliberately NOT the red error treatment.
+  checkpoint: { badge: 'bg-sky-950/30 border-sky-900/40', color: '#38bdf8' },
 }
 
 export default function ChatNoticeCard({
@@ -61,10 +71,12 @@ export default function ChatNoticeCard({
   actionLabel,
   actionHref,
   onAction,
+  steps = [],
 }) {
   const t = TONES[tone] || TONES.error
   const glyph = ICON_PATHS[icon] || ICON_PATHS.warning
   const isError = tone === 'error'
+  const stepList = Array.isArray(steps) ? steps.filter(s => s && typeof s === 'object') : []
   return (
     <div
       className={
@@ -98,6 +110,19 @@ export default function ChatNoticeCard({
       </div>
       <h3 className={`text-white mb-2 ${isError ? 'text-[17px] font-extrabold tracking-tight' : 'text-[15px] font-bold'}`}>{title}</h3>
       {body && <p className={`text-[13px] leading-relaxed mb-4 break-words ${isError ? 'text-[#f4c9d3] font-medium' : 'text-[#a3a3a3]'}`}>{body}</p>}
+      {/* v5.30.46 — checkpoint step list: what completed / what failed */}
+      {stepList.length > 0 && (
+        <ul className="mb-4 space-y-1.5 text-left" data-checkpoint-steps="true">
+          {stepList.slice(0, 8).map((s, idx) => (
+            <li key={idx} className="flex items-start gap-2 text-[12px] leading-snug">
+              <span className={`mt-0.5 shrink-0 inline-flex w-3.5 h-3.5 rounded-full border items-center justify-center text-[9px] font-bold ${s.ok ? 'border-emerald-500/60 text-emerald-400' : 'border-amber-500/60 text-amber-400'}`}>{s.ok ? '✓' : '!'}</span>
+              <span className="text-[#a3a3a3] break-words">
+                <span className="text-[#e5e5e5] font-medium">{s.tool}</span>{s.note ? ` — ${s.note}` : ''}
+              </span>
+            </li>
+          ))}
+        </ul>
+      )}
       {actionLabel && actionHref && (
         <Link
           href={actionHref}

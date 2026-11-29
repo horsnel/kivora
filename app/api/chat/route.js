@@ -820,7 +820,7 @@ async function processChat(req, body, _send, conn) {
     if (!isMistralConfigured() && !groqClient && !cerebrasKey && !sambanovaKey && !siliconflowKey && !geminiKey && !openrouterKey) {
       return json({ error: 'No LLM providers configured' }, 503)
     }
-    const { messages, sessionId, userId, model: requestedModel, systemPrompt, focusMode, proMode, proModeType, effort: requestedEffort } = body
+    const { messages, sessionId, userId, model: requestedModel, systemPrompt, focusMode, proMode, proModeType, effort: requestedEffort, requestId: clientRequestId } = body
     // Strict array validation — a client bug once stringified a SyntheticEvent
     // into this field ({} after JSON round-trip). `!messages?.length` let
     // strings and other non-arrays slip through and crash the provider call.
@@ -856,6 +856,33 @@ async function processChat(req, body, _send, conn) {
           rawSend(evt)
         }
       }
+    }
+
+    // ── v5.30.46 idempotency — same requestId on a live generation ──
+    // A retrying client (flaky network, double-fire from another tab) used
+    // to start a SECOND parallel turn and pay credits twice. The buffer row
+    // now carries the turn's requestId; a matching still-active row means
+    // "already running" → 409 with an honest hint, charged zero credits.
+    if (clientRequestId && genRecorder && sessionId) {
+      try {
+        const { data: genRow } = await admin
+          .from('chat_generations')
+          .select('done, meta, updated_at')
+          .eq('id', sessionId)
+          .maybeSingle()
+        const rowReq = genRow?.meta && typeof genRow.meta === 'object' && !Array.isArray(genRow.meta)
+          ? genRow.meta.requestId
+          : null
+        const fresh = genRow?.updated_at && (Date.now() - new Date(genRow.updated_at).getTime()) < 90_000
+        if (rowReq && rowReq === clientRequestId && genRow.done === false && fresh) {
+          return json({
+            duplicate: true,
+            sid: sessionId,
+            error: 'That message is already generating — reopening it instead of starting over.',
+          }, 409)
+        }
+      } catch { /* dedupe is best-effort — never block a fresh turn */ }
+      try { genRecorder.tag('requestId', clientRequestId) } catch {}
     }
 
     // Logged-in burst protection (per-account, complements the per-IP limits
@@ -1354,6 +1381,10 @@ async function processChat(req, body, _send, conn) {
       let salvagedPayloads = 0
       let toolExecCount = 0
       const toolWallStart = Date.now()
+      const toolTotal = Array.isArray(message.tool_calls) ? message.tool_calls.length : 0
+      // v5.30.46 — open the checkpoint ledger: the plan size is durable
+      // before the first tool runs, so a crashed turn reports "0 of N".
+      genRecorder?.checkpoint({ seq: 0, tool: 'plan', ok: true, note: `${toolTotal} tool step${toolTotal === 1 ? '' : 's'} planned`, total: toolTotal })
 
       // Execute all tool calls
       const EXEC_TOOLS = new Set(['execute_code', 'sandbox_exec', 'run_code', 'run_on_gpu'])
@@ -1423,6 +1454,7 @@ async function processChat(req, body, _send, conn) {
         // v5.30.45 — budget gate BEFORE execution: count + wall clock
         if (toolExecCount >= MAX_TOOL_EXECUTIONS_PER_TURN || (Date.now() - toolWallStart) > TOOL_WALL_BUDGET_MS) {
           toolResults[toolCall.id] = TOOL_BUDGET_EXCEEDED_NOTE
+          genRecorder?.checkpoint({ seq: toolExecCount, tool: toolName, ok: false, note: 'skipped — turn budget reached, wrapping up', total: toolTotal })
           if (send && EXEC_TOOLS.has(toolName)) {
             try { send({ type: 'status', tool: toolName, phase: 'done', output: 'Tool budget reached — wrapping up this reply.', exit_code: 1, success: false }) } catch {}
           }
@@ -1441,6 +1473,14 @@ async function processChat(req, body, _send, conn) {
               new Promise((_, rej) => setTimeout(() => rej(new Error(`tool timed out after ${Math.round(timeoutMs / 1000)}s`)), timeoutMs)),
             ])
             toolResults[toolCall.id] = toolResult
+            // v5.30.46 — durable step checkpoint (probe/resume renders it)
+            genRecorder?.checkpoint({
+              seq: toolExecCount,
+              tool: toolName,
+              ok: true,
+              note: String(typeof toolResult === 'string' ? toolResult : JSON.stringify(toolResult || '')).replace(/\s+/g, ' ').trim().slice(0, 140),
+              total: toolTotal,
+            })
             // v5.13: exec tools emit a done frame with the output so the
             // terminal can show the result before switching back to chat.
             if (send && EXEC_TOOLS.has(toolName)) {
@@ -1465,12 +1505,14 @@ async function processChat(req, body, _send, conn) {
             // reaches the Live Terminal done-frame, which is an engineering
             // surface where it is genuinely useful.
             toolResults[toolCall.id] = `The tool "${toolName}" failed to execute: ${err.message}. Do NOT show this error text, stack details, or any technical jargon to the user. Briefly acknowledge the failure in natural language and offer a concrete next step — for a build task, retry with smaller sequential parts or a simpler approach.`
+            genRecorder?.checkpoint({ seq: toolExecCount, tool: toolName, ok: false, note: String(err?.message || 'failed').replace(/\s+/g, ' ').slice(0, 140), total: toolTotal })
             if (send && EXEC_TOOLS.has(toolName)) {
               try { send({ type: 'status', tool: toolName, phase: 'done', output: `Tool error: ${err.message}`, exit_code: 1, success: false }) } catch {}
             }
           }
         } else {
           toolResults[toolCall.id] = `Unknown tool: ${toolName}`
+          genRecorder?.checkpoint({ seq: toolExecCount, tool: toolName, ok: false, note: 'unknown tool — skipped', total: toolTotal })
         }
       }
 

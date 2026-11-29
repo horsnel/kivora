@@ -647,6 +647,10 @@ export default function ChatClient() {
   // duplicated-prompt report). A ref updates synchronously, so the second
   // call bounces immediately.
   const sendingRef = useRef(false)
+  // v5.30.46 — idempotency key of the current logical turn. Stable across
+  // auto-retries of the same turn (the server refuses a duplicate parallel
+  // run carrying the same key), fresh for every new send.
+  const lastRequestIdRef = useRef('')
   // v5.20 — resumable streaming: chars already rendered for the in-flight
   // generation (the resume offset), the reconnect banner flag, and a guard
   // that keeps the resume loop and normal sends from interleaving.
@@ -1386,6 +1390,12 @@ export default function ChatClient() {
         msg.notice = 'quota'
         if (data.anonLimitReached) msg.anonLimitReached = true
       } else if (errStatus === 429) msg.notice = 'rate'
+      else if (data.checkpoint && Array.isArray(data.checkpoint.steps) && data.checkpoint.steps.length > 0) {
+        // v5.30.46 — the turn failed AFTER completing steps: a real Resume
+        // card, not a wall. (genRecorder.fail merges the checkpoint in.)
+        msg.notice = 'checkpoint'
+        msg.checkpoint = data.checkpoint
+      }
       else msg.notice = 'error'
     }
     if (data.searchUsed) {
@@ -1629,6 +1639,11 @@ export default function ChatClient() {
     const q = input.trim()
     if (loading || resumingRef.current || sendingRef.current) return // resume loop owns the stream
     sendingRef.current = true
+    // v5.30.46 — idempotency key: reused on auto-retry of the same turn,
+    // fresh otherwise. The server 409s a second parallel turn with the
+    // same key instead of double-charging and racing two generations.
+    const requestId = (retryConvo && lastRequestIdRef.current) ? lastRequestIdRef.current : crypto.randomUUID()
+    lastRequestIdRef.current = requestId
     if (!retryConvo && !q && !attachedFile) return
 
     // Hoisted so the retry path (retryConvo set) skips straight to the fetch
@@ -1746,6 +1761,7 @@ export default function ChatClient() {
             return out
           }),
           sessionId: sid,
+          requestId,
           userId: user?.id || null,
           model: wasImage ? undefined : model, // Vision model is auto-selected by API
           systemPrompt: customSystemPrompt || undefined,
@@ -1852,6 +1868,13 @@ export default function ChatClient() {
           // "duplicate action bar under the error message" report).
           assistantMsg.content = data.error
           assistantMsg.isError = true
+          // v5.30.46 — a turn that stopped mid-task with completed steps
+          // renders the checkpoint card (progress + Resume) instead of a
+          // bare error wall. Nothing the user paid for is lost silently.
+          if (data.checkpoint && Array.isArray(data.checkpoint.steps) && data.checkpoint.steps.length > 0) {
+            assistantMsg.notice = 'checkpoint'
+            assistantMsg.checkpoint = data.checkpoint
+          }
         } else {
           // `done` is authoritative — replaces the live buffer (covers forced
           // tool retries where the model streamed discardable preamble text)
@@ -1863,6 +1886,16 @@ export default function ChatClient() {
       } else {
         // ── Legacy JSON path (server without stream support / error JSON) ──
         const data = await res.json()
+        // v5.30.46 — server refused this send as a duplicate of an in-flight
+        // turn (same requestId). The original request owns the stream; drop
+        // this one quietly and keep the optimistic user message.
+        if (res.status === 409 && data?.duplicate) {
+          setStreaming(false)
+          setImageGenerating(false)
+          setLoading(false)
+          sendingRef.current = false
+          return
+        }
         const assistantMsg = { role: 'assistant', content: data.reply || data.error || "I couldn't generate a response for that. Please try sending it again." }
         // v5.30.17 — a server error payload is a notice, not content (used to
         // render as a normal bubble with an action bar). isError follows what
@@ -1936,6 +1969,23 @@ export default function ChatClient() {
     if (msg.notice === 'rate') {
       return { tone: 'quota', icon: 'clock', title: 'Slow down there', body: 'Too many requests in a row — try again in a few seconds.', actionLabel: msg.upgradeUrl ? 'Sign in for more' : null, actionHref: msg.upgradeUrl || null }
     }
+    if (msg.notice === 'checkpoint') {
+      // v5.30.46 — "never lose a thought": the turn stopped mid-task, show
+      // exactly what completed (with per-step status) and resume from there.
+      const cp = msg.checkpoint && typeof msg.checkpoint === 'object' ? msg.checkpoint : {}
+      const steps = Array.isArray(cp.steps) ? cp.steps.filter(s => s && typeof s === 'object') : []
+      const doneCount = steps.filter(s => s.ok !== false).length
+      const total = Number(cp.total) || steps.length
+      return {
+        tone: 'checkpoint',
+        icon: 'layers',
+        title: 'Stopped mid-task',
+        body: `I completed ${doneCount} of ${total} step${total === 1 ? '' : 's'} before stopping — nothing was lost.`,
+        steps: steps.map(s => ({ ok: s.ok !== false, tool: s.tool || 'step', note: s.note || '' })),
+        actionLabel: 'Resume',
+        onAction: () => resumeFromCheckpoint(i),
+      }
+    }
     if (msg.notice === 'error' || msg.isError) {
       // v5.30.45 — the server's graceful-degradation text is honest and
       // actionable; show it instead of a canned wall when it's card-sized.
@@ -1946,6 +1996,21 @@ export default function ChatClient() {
       return { tone: 'quota', icon: 'alert', title: user ? 'Credits used up' : 'Free usage limit reached', body: msg.content, actionLabel: user ? 'Upgrade plan' : 'Sign in for more', actionHref: msg.upgradeUrl || (user ? '/pricing' : '/auth') }
     }
     return null
+  }
+
+  // v5.30.46 — resume a turn that stopped mid-task: continue with a fresh
+  // user message carrying the checkpoint context, so the model picks up
+  // AFTER the completed steps instead of redoing (and re-charging) them.
+  function resumeFromCheckpoint(i) {
+    if (sendingRef.current || resumingRef.current || loading) return
+    const cp = messages[i]?.checkpoint
+    const steps = cp && Array.isArray(cp.steps) ? cp.steps.filter(s => s && typeof s === 'object') : []
+    const doneNotes = steps
+      .filter(s => s.ok !== false)
+      .map(s => `${s.tool || 'step'} (${String(s.note || 'done').slice(0, 100)})`)
+      .join('; ') || 'no completed steps recorded'
+    const continuation = `Continue the task you stopped mid-way through. Steps already completed (do NOT redo them): ${doneNotes}. Pick up right after the last completed step and finish the remaining work.`
+    send([...messages.slice(0, i), { role: 'user', content: continuation }])
   }
 
 

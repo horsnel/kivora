@@ -2419,3 +2419,31 @@ regression guards). v528 updated for the intentional workspace param.
 Grid 34/41 = exact 7-baseline. Builds pass (CF 8.5s); chat.func.js
 carries chat-images + budget note; client chunk carries the workspace
 param.
+
+## v5.30.46 — "Never Lose a Thought": checkpoints, resume, idempotency
+
+The trust layer the excellence blueprint called for, built on the existing
+v5.20 generation buffer.
+
+1. DURABLE STEP CHECKPOINTS — genRecorder gains checkpoint() + tag():
+   every tool outcome (plan N steps / success / failure / budget-skip /
+   unknown-tool) lands in chat_generations.meta.checkpoint (capped 20
+   steps, output-preview notes). A turn that dies mid-task no longer
+   erases the user's progress.
+2. RESUME FLOW — genRecorder.fail() merges the checkpoint into the error
+   payload; the resume probe (?probe=1) exposes it. The client renders a
+   calm (sky, deliberately NOT red) "Stopped mid-task — I completed X of
+   Y steps, nothing was lost" card with a per-step ✓/! list and a
+   working Resume that sends a continuation message naming the completed
+   steps so the model picks up AFTER them (no redo, no re-charge).
+   Same-tab double-send was already guarded (sendingRef).
+3. IDEMPOTENCY — every send carries a requestId, stable across
+   auto-retries of the same turn. The server 409s a second parallel turn
+   with the same key on a still-live buffer row (<90s) BEFORE credits —
+   double-fire can no longer double-charge or race two generations.
+
+Tests: new v53046 suite 29/29 (ledger, fail-merge, probe, idempotency
+lifecycle, duplicate handling, resume continuation, checkpoint tone,
+regression guards). Grid 35/42 = exact 7-baseline. Builds pass (CF 9.2s);
+chat.func carries the plan checkpoint + dedupe 409, resume.func carries
+the probe checkpoint, client chunk carries the card + continuation.
