@@ -605,7 +605,7 @@ function MarkdownRenderer({ content, className = '', streaming = false }) {
   if (!content) return null
 
   return (
-    <div className={`prose-kivora ${className}${streaming ? ' md-streaming' : ''}`}>
+    <div className={`prose-kivora min-w-0 max-w-full break-words ${className}${streaming ? ' md-streaming' : ''}`}>
       <ReactMarkdown
         remarkPlugins={[remarkGfm]}
         components={{

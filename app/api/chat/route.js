@@ -94,6 +94,12 @@ function storedHistory(requestMessages, storedUserMsg) {
 const CHAT_IMAGE_BUCKET = 'chat-images'
 
 async function persistChatImage(admin, ownerId, sessionId, dataUrl) {
+  // v5.30.47 — hard 10s ceiling: a hung Storage upload must never stall the
+  // turn (the data-URL render still works; only the durable copy is skipped).
+  const race = (p) => Promise.race([
+    p,
+    new Promise((_, rej) => setTimeout(() => rej(new Error('image persist timed out (10s)')), 10_000)),
+  ])
   try {
     const m = /^data:(image\/[a-z0-9.+-]+);base64,([A-Za-z0-9+/=]+)$/i.exec(String(dataUrl || ''))
     if (!m || !admin || !ownerId || !sessionId) return null
@@ -101,9 +107,9 @@ async function persistChatImage(admin, ownerId, sessionId, dataUrl) {
     const ext = mime.includes('png') ? 'png' : mime.includes('webp') ? 'webp' : 'jpg'
     const bytes = Uint8Array.from(atob(m[2]), c => c.charCodeAt(0))
     if (bytes.length < 1000 || bytes.length > 12 * 1024 * 1024) return null
-    try { await admin.storage.createBucket(CHAT_IMAGE_BUCKET, { public: true }) } catch { /* already exists */ }
+    try { await race(admin.storage.createBucket(CHAT_IMAGE_BUCKET, { public: true })) } catch { /* already exists */ }
     const path = `${ownerId}/${sessionId}/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`
-    const up = await admin.storage.from(CHAT_IMAGE_BUCKET).upload(path, bytes, { contentType: mime, upsert: false })
+    const up = await race(admin.storage.from(CHAT_IMAGE_BUCKET).upload(path, bytes, { contentType: mime, upsert: false }))
     if (up.error) {
       console.warn(`[chat] image persist failed: ${String(up.error.message).slice(0, 140)}`)
       return null
@@ -126,6 +132,10 @@ const MAX_TOOL_EXECUTIONS_PER_TURN = 10
 const TOOL_WALL_BUDGET_MS = 90_000
 const TOOL_TIMEOUT_MS = 45_000        // non-exec tools
 const EXEC_TOOL_TIMEOUT_MS = 120_000  // code execution legitimately runs long
+// v5.30.47 — the image chain is up to 4 sequential provider attempts with
+// their own internal timeouts (~70s worst case) — a 45s race used to be
+// able to kill a chain that would have succeeded at provider #3/#4.
+const IMAGE_TOOL_TIMEOUT_MS = 120_000
 const TOOL_BUDGET_EXCEEDED_NOTE = 'Tool budget for this turn is exhausted. Do NOT attempt more tool work in this reply. Synthesize NOW: summarize exactly what was completed so far, state what could not run and why, and offer to continue in the next message.'
 
 // ── Artifact Extraction ──
@@ -154,6 +164,21 @@ function extractArtifacts(text) {
     }
   }
   return artifacts
+}
+
+// v5.30.47 — remove artifact blocks from the reply TEXT. extractArtifacts
+// turns them into cards (msg.artifacts → ArtifactViewer with a sandboxed
+// iframe preview), but without this strip the raw code blob ALSO rode in
+// the message text — react-markdown does not render raw HTML, so the blob
+// came out as a mangled wall that pushed the action bar out of place.
+// Also catches a reply cut mid-artifact (unclosed tail).
+function stripArtifacts(text) {
+  if (!text || typeof text !== 'string') return text || ''
+  return text
+    .replace(/<artifact\s+type="\w+"\s+title="[^"]*">[\s\S]*?<\/artifact>/g, '')
+    .replace(/<artifact\s+type="\w+"\s+title="[^"]*">[\s\S]*$/g, '')
+    .replace(/\n{3,}/g, '\n\n')
+    .trim()
 }
 
 // ── Response payload schema guards ─────────────────────────────
@@ -1388,6 +1413,7 @@ async function processChat(req, body, _send, conn) {
 
       // Execute all tool calls
       const EXEC_TOOLS = new Set(['execute_code', 'sandbox_exec', 'run_code', 'run_on_gpu'])
+      const IMAGE_TOOLS = new Set(['generate_image', 'screenshot_page'])
       for (const toolCall of message.tool_calls) {
         const toolName = toolCall.function.name
         const handler = toolHandlers[toolName]
@@ -1467,7 +1493,7 @@ async function processChat(req, body, _send, conn) {
             // v5.30.45 — per-tool timeout: a hung provider no longer hangs
             // the whole turn. The race releases synthesis; the underlying
             // fetch is reaped by the runtime.
-            const timeoutMs = EXEC_TOOLS.has(toolName) ? EXEC_TOOL_TIMEOUT_MS : TOOL_TIMEOUT_MS
+            const timeoutMs = EXEC_TOOLS.has(toolName) ? EXEC_TOOL_TIMEOUT_MS : IMAGE_TOOLS.has(toolName) ? IMAGE_TOOL_TIMEOUT_MS : TOOL_TIMEOUT_MS
             const toolResult = await Promise.race([
               handler(args, toolContext),
               new Promise((_, rej) => setTimeout(() => rej(new Error(`tool timed out after ${Math.round(timeoutMs / 1000)}s`)), timeoutMs)),
@@ -1644,6 +1670,10 @@ async function processChat(req, body, _send, conn) {
         }
         artifacts = extractArtifacts(reply)
       }
+      // v5.30.47 — the artifact code now lives ONLY in the cards; the text
+      // below the strip is what the done event, the save and the resume
+      // buffer all carry.
+      reply = stripArtifacts(reply)
 
       // v5.30.45 — the session save moved below the response-metadata loop
       // (see the save after artifacts): image persistence (response.imageUrl)
@@ -1860,6 +1890,9 @@ async function processChat(req, body, _send, conn) {
       }
     }
     const artifacts = extractArtifacts(reply)
+    // v5.30.47 — same strip on the non-streaming path (saved history + the
+    // JSON response stay free of the raw artifact blob).
+    reply = stripArtifacts(reply)
 
     // Save session. Identity comes from the verified JWT (chatUser),
     // never the client-supplied body userId.

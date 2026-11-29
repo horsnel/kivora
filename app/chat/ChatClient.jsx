@@ -405,13 +405,26 @@ function deriveFeedbackFromMessages(msgs) {
   return out
 }
 
+// v5.30.47 — display-side artifact guard: the server strips <artifact>
+// blobs from new replies (they render as cards), but older saved messages
+// still carry the raw blob — react-markdown does not render raw HTML, so
+// the blob came out as a mangled wall instead of the card + viewer.
+function stripArtifactBlocks(text) {
+  if (!text || typeof text !== 'string') return text || ''
+  return text
+    .replace(/<artifact\s+type="\w+"\s+title="[^"]*">[\s\S]*?<\/artifact>/g, '')
+    .replace(/<artifact\s+type="\w+"\s+title="[^"]*">[\s\S]*$/g, '')
+    .replace(/\n{3,}/g, '\n\n')
+    .trim()
+}
+
 function AssistantContent({ content, streaming }) {
   // v5.30.17 — self-healing render: a fence lost to a mid-stream drop (or a
   // partial reply saved by an older version, before the server polished on
   // interrupt) used to paint everything after it as code. Closing the fence
   // for DISPLAY is strictly better; the authoritative server reply replaces
   // the streamed buffer at done, and the janitor repairs the stored copy.
-  const safeContent = useMemo(() => closeUnclosedFences(content), [content])
+  const safeContent = useMemo(() => closeUnclosedFences(stripArtifactBlocks(content)), [content])
   const segments = useMemo(
     () => parseActionSegments(safeContent, { streaming }),
     [safeContent, streaming]
@@ -3601,7 +3614,7 @@ export default function ChatClient() {
                           // format to the model is unchanged.
                           const { quote, body } = splitUserQuote(displayContent)
                           return (
-                            <div className="rounded-2xl px-3.5 py-2 bg-white/[0.04] text-[#e2e2e2] text-[14px] border border-white/[0.06] rounded-tr-sm leading-[1.5]">
+                            <div className="rounded-2xl px-3.5 py-2 bg-white/[0.04] text-[#e2e2e2] text-[14px] border border-white/[0.06] rounded-tr-sm leading-[1.5] max-w-full break-words">
                               {quote && (
                                 <div
                                   data-user-quote="true"

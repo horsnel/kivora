@@ -2447,3 +2447,34 @@ lifecycle, duplicate handling, resume continuation, checkpoint tone,
 regression guards). Grid 35/42 = exact 7-baseline. Builds pass (CF 9.2s);
 chat.func carries the plan checkpoint + dedupe 409, resume.func carries
 the probe checkpoint, client chunk carries the card + continuation.
+
+## v5.30.47 — Canvas-lite: artifact strip, image resilience, layout armor
+
+The report: raw <artifact> code walls + runaway code breaking layout +
+"image generation failing". Recon verdict was narrower than the report —
+the markdown pipeline (react-markdown + remark-gfm + prism + copy/run
+code blocks) and the ArtifactViewer (Preview/Code tabs, sandboxed
+srcDoc iframe) were already in place. The real defects:
+
+1. ARTIFACT BLOB NEVER STRIPPED — extractArtifacts() pulled the blocks
+   into cards but left the raw code in the reply TEXT; react-markdown
+   does not render raw HTML, so the blob came out as a mangled wall that
+   pushed the input bar and action bar out of place. Fix: stripArtifacts()
+   (closed + unclosed-tail) on the streaming AND JSON paths — the text
+   below the strip is what done/save/resume/history all carry. Display-
+   side guard (stripArtifactBlocks) also cleans OLD saved messages.
+2. IMAGE RESILIENCE — service verified UP live (deployed /api/image
+   returned a real JPEG in 2.9s; failures are transient provider
+   throttling: Pollinations 402 window, SF 401). Two chat-path risks
+   closed: image tools now get a 120s tool race (their 4-provider chain
+   is ~70s worst case — 45s could kill a chain that would have
+   succeeded), and persistChatImage has a 10s ceiling so a hung Storage
+   upload can't stall the turn (data-URL render still works).
+3. LAYOUT ARMOR — break-words + min-w-0/max-w-full on the markdown root
+   and the user bubble; code blocks keep overflow-x-auto containment.
+
+Tests: new v53047 suite 18/18 (functional strip checks: closed blob,
+unclosed tail, multi-artifact). v53017 updated for the intentional
+strip+heal composition (92/92). Grid 36/43 = exact 7-baseline. Builds
+pass (CF 8.5s); func carries the strip regex + 10s persist ceiling,
+chunk carries the armor classes.

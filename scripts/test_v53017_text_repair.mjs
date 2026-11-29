@@ -151,7 +151,7 @@ ok('loadSession derives embedded votes (v5.30.20)', cc.includes('deriveFeedbackF
 ok('history select includes feedback with graceful fallback',
   cc.includes("'id, messages, updated_at, title, pinned, feedback'") && cc.includes("cols.replace(', feedback', '')"))
 ok('chatTitle derives up to 120 chars (v5.30.19)', cc.includes('.slice(0, 120)'))
-ok('AssistantContent renders self-healed content', cc.includes('closeUnclosedFences(content)'))
+ok('AssistantContent renders self-healed content (v5.30.47: artifact strip composed before fence healing)', cc.includes('closeUnclosedFences(stripArtifactBlocks(content))'))
 ok('reply-reference chip renders above composer', cc.includes('data-reply-chip="true"'))
 const errFlagCount = (cc.match(/assistantMsg\.isError = true/g) || []).length
 ok(`all error branches flag isError (found ${errFlagCount}, need ≥4)`, errFlagCount >= 4)
