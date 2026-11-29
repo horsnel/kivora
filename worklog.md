@@ -2353,3 +2353,34 @@ three real pages, no-fake-rows, prompt editor, handlers preserved,
 icons); grid 32/39 — same 7 baseline, zero regressions. Builds pass
 (CF 9.4s); Switch Model / Current Engine / focus-within editor class
 confirmed in compiled chunks.
+
+## v5.30.44 — no-trap settings + X removals + offline page mockup redesign
+
+User: (1) remove the close X from the Settings root header; (2) remove
+the X from the Coming Soon card's top-right; (3) don't trap the user —
+swipe on the handle or tap the backdrop must still close; (4) redesign
+the offline page per mockup deepseek_html_20261129_4c5783.html.
+
+1. Settings root header: circle Close BackButton removed (sub-pages keep
+   their back button). Non-trap guarantees: dimmed-backdrop tap (kept),
+   Escape at root (kept), AND the drag handle is now a real swipe-down
+   gesture — motion.div drag="y" with dragListener={false} +
+   useDragControls started from the handle's onPointerDown (content
+   scrolling untouched); offset > 110px or velocity > 700 dismisses.
+2. Collateral fix: .animate-slide-up dropped its `forwards` fill — a
+   forwards animation permanently overrides inline transforms, which
+   would have dead-locked the drag. Keyframes end at translateY(0) (base
+   state) so nothing changes visually; .animate-slide-up-sheet (different
+   class, no drag) keeps its forwards.
+3. ComingSoonCard: corner X removed globally; "Got it" is the dismissal
+   (forces acknowledgement); popup overlay tap still closes.
+4. offline.html redesigned to the mockup: radial center glow on #050505,
+   exact wifi-off glyph, "No internet connection" / "Check your network
+   and try again.", white pill Retry (active:scale-95). The online-event
+   auto-recover is preserved (silent — the mockup has no status line).
+   Deliberately self-contained: no Tailwind CDN or any external request —
+   an offline page must render with zero network.
+
+Tests: new v53044 suite 24/24; grid 33/40 — same 7 baseline, zero
+regressions. Builds pass (CF 8.6s); drag config in compiled chunks,
+circle-close variant absent, offline.html in worker assets with new copy.

@@ -2,7 +2,7 @@
 import Link from 'next/link'
 import { useState, useRef, useEffect, useCallback, useMemo } from 'react'
 import { usePathname, useRouter, useSearchParams } from 'next/navigation'
-import { AnimatePresence, motion } from 'framer-motion'
+import { AnimatePresence, motion, useDragControls } from 'framer-motion'
 import { IconSend, IconSpinner, IconCopy, IconCheck, IconChat, IconMenu, IconClose, IconUser, IconMoney, IconLightning, IconCode, IconBulb, IconBook, IconTool, IconGlobe, IconSearch, IconCompass, IconPaperclip, IconDownload, IconLock, IconFile, IconChevronDown, IconChevronRight, IconCpu, IconMicrophone, IconSliders, IconSettings, IconCopy as IconClipboard, IconWrite, IconFilter, IconRobot, IconTarget, IconDatabase, IconStack, IconSpeaker, IconArrowLeft, IconArrowRight, IconCube, IconLink, IconStar, IconThumbsUp, IconThumbsDown, IconRefresh, IconBookmark, IconBookmarkFill, IconQuote } from '@/components/Icons'
 import BackButton from '@/components/BackButton'
 import { useSessionTracker } from '@/lib/useSessionTracker'
@@ -537,6 +537,10 @@ export default function ChatClient() {
   const [settingsExportFormat, setSettingsExportFormat] = useState('md')
   const [settingsPromptSaved, setSettingsPromptSaved] = useState(false)
   const [settingsExported, setSettingsExported] = useState(false)
+  // v5.30.44 — swipe-down-to-close for the settings sheet: drag is started
+  // ONLY from the handle bar (dragListener false), so content scrolling and
+  // inner interactions are untouched.
+  const settingsDragControls = useDragControls()
   // v5.14 — long-press bubble action card (replaces the desktop-only hover
   // action row): { index, role, top, left, content, isImage, showExport }
   const [bubbleAction, setBubbleAction] = useState(null)
@@ -2725,30 +2729,36 @@ export default function ChatClient() {
           className="fixed inset-0 z-[60] bg-black/60"
           onClick={() => { setSettingsOpen(false); settingsReset() }}
         >
-          <div
+          <motion.div
+            drag="y"
+            dragListener={false}
+            dragControls={settingsDragControls}
+            dragConstraints={{ top: 0, bottom: 0 }}
+            dragElastic={{ top: 0, bottom: 0.55 }}
+            onDragEnd={(e, info) => { if (info.offset.y > 110 || info.velocity.y > 700) { setSettingsOpen(false); settingsReset() } }}
             className="absolute bottom-0 left-0 right-0 h-[92vh] bg-[#0a0a0a] rounded-t-[24px] flex flex-col overflow-hidden animate-slide-up"
             onClick={e => e.stopPropagation()}
           >
-            {/* Handle bar */}
-            <div className="flex justify-center pt-2.5 pb-1 shrink-0">
+            {/* Handle bar — swipe down to close (v5.30.44). No close X on
+                the root header anymore: swipe, tap the dimmed backdrop, or
+                press Escape — no way to get trapped. */}
+            <div
+              className="flex justify-center pt-2.5 pb-1 shrink-0 cursor-grab active:cursor-grabbing"
+              style={{ touchAction: 'none' }}
+              onPointerDown={e => settingsDragControls.start(e)}
+            >
               <div className="w-10 h-1 rounded-full bg-[#444]" />
             </div>
 
             {/* Header */}
             <div className="flex items-center justify-center px-4 py-2 relative min-h-[44px] shrink-0">
-              {settingsCurrentPage !== 'root' ? (
+              {/* v5.30.44: the root page has NO close X — sub-pages keep
+                  their back button for navigation */}
+              {settingsCurrentPage !== 'root' && (
                 <BackButton
                   onClick={settingsPop}
                   label={t('common.back') || 'Back'}
                   glyph={20}
-                  className="absolute left-3 top-1/2 -translate-y-1/2"
-                />
-              ) : (
-                <BackButton
-                  onClick={() => { setSettingsOpen(false); settingsReset() }}
-                  label={t('common.close') || 'Close'}
-                  variant="circle"
-                  glyph={18}
                   className="absolute left-3 top-1/2 -translate-y-1/2"
                 />
               )}
@@ -3054,7 +3064,7 @@ export default function ChatClient() {
                 </motion.div>
               </AnimatePresence>
             </div>
-          </div>
+          </motion.div>
         </div>
       )}
 

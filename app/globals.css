@@ -286,7 +286,11 @@ input, textarea, select {
   from { transform: translateY(100%); }
   to   { transform: translateY(0); }
 }
-.animate-slide-up { animation: slideUp 0.35s cubic-bezier(0.32, 0.72, 0, 1) forwards; }
+/* v5.30.44: `forwards` fill removed — the keyframes end at translateY(0),
+   the element's base state, so nothing changes visually; but forwards kept
+   overriding inline transforms forever, which dead-locked the settings
+   sheet's new swipe-down-to-close drag (motion sets transform inline). */
+.animate-slide-up { animation: slideUp 0.35s cubic-bezier(0.32, 0.72, 0, 1); }
 
 /* Settings sheet scrollable content - hide scrollbar */
 .settings-sheet-content::-webkit-scrollbar { display: none; }

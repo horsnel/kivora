@@ -16,14 +16,8 @@ export function ComingSoonCard({ feature, onClose }) {
       role="dialog"
       aria-label={feature ? `${feature} — coming soon` : 'Coming soon'}
     >
-      {/* Close button */}
-      <button
-        onClick={onClose}
-        aria-label="Close"
-        className="absolute top-3 right-3 w-7 h-7 flex items-center justify-center rounded-lg hover:bg-[#1a1a1a] text-[#737373] hover:text-white transition-colors"
-      >
-        <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"><path d="M2 2l10 10M12 2L2 12"/></svg>
-      </button>
+      {/* v5.30.44: no corner X — the "Got it" button is the dismissal (it
+          forces acknowledgement); the popup overlay tap also closes */}
 
       {/* Icon */}
       <div className="w-12 h-12 bg-red-950/30 border border-red-900/30 rounded-xl flex items-center justify-center mx-auto mb-4">
