@@ -3,7 +3,7 @@ import Link from 'next/link'
 import { useState, useRef, useEffect, useCallback, useMemo } from 'react'
 import { usePathname, useRouter, useSearchParams } from 'next/navigation'
 import { AnimatePresence, motion } from 'framer-motion'
-import { IconSend, IconSpinner, IconCopy, IconCheck, IconChat, IconMenu, IconClose, IconUser, IconMoney, IconLightning, IconCode, IconBulb, IconBook, IconTool, IconGlobe, IconSearch, IconCompass, IconPaperclip, IconDownload, IconLock, IconFile, IconChevronDown, IconMicrophone, IconSliders, IconSettings, IconCopy as IconClipboard, IconWrite, IconFilter, IconRobot, IconTarget, IconDatabase, IconStack, IconSpeaker, IconArrowLeft, IconArrowRight, IconCube, IconLink, IconStar, IconThumbsUp, IconThumbsDown, IconRefresh, IconBookmark, IconBookmarkFill, IconQuote } from '@/components/Icons'
+import { IconSend, IconSpinner, IconCopy, IconCheck, IconChat, IconMenu, IconClose, IconUser, IconMoney, IconLightning, IconCode, IconBulb, IconBook, IconTool, IconGlobe, IconSearch, IconCompass, IconPaperclip, IconDownload, IconLock, IconFile, IconChevronDown, IconChevronRight, IconCpu, IconMicrophone, IconSliders, IconSettings, IconCopy as IconClipboard, IconWrite, IconFilter, IconRobot, IconTarget, IconDatabase, IconStack, IconSpeaker, IconArrowLeft, IconArrowRight, IconCube, IconLink, IconStar, IconThumbsUp, IconThumbsDown, IconRefresh, IconBookmark, IconBookmarkFill, IconQuote } from '@/components/Icons'
 import BackButton from '@/components/BackButton'
 import { useSessionTracker } from '@/lib/useSessionTracker'
 import { usePlan } from '@/lib/usePlan'
@@ -2752,14 +2752,17 @@ export default function ChatClient() {
                   className="absolute left-3 top-1/2 -translate-y-1/2"
                 />
               )}
-              <span className="text-[17px] font-semibold tracking-tight text-white">
-                {settingsCurrentPage === 'root' && (t('chat.settings') || 'Settings')}
-                {settingsCurrentPage === 'model' && 'Select model'}
-                {settingsCurrentPage === 'effort' && 'Effort'}
-                {settingsCurrentPage === 'more-models' && 'More models'}
-                {settingsCurrentPage === 'voice' && 'Voice'}
-                {settingsCurrentPage === 'prompt' && (t('chat.custom_prompt') || 'System Prompt')}
-              </span>
+              {/* v5.30.43: the root page renders the mockup's large header
+                  in-content — the centered bar title only shows on sub-pages */}
+              {settingsCurrentPage !== 'root' && (
+                <span className="text-[17px] font-semibold tracking-tight text-white">
+                  {settingsCurrentPage === 'model' && 'Select model'}
+                  {settingsCurrentPage === 'effort' && 'Effort'}
+                  {settingsCurrentPage === 'more-models' && 'More models'}
+                  {settingsCurrentPage === 'voice' && 'Voice'}
+                  {settingsCurrentPage === 'prompt' && (t('chat.custom_prompt') || 'System Prompt')}
+                </span>
+              )}
             </div>
 
             {/* Content */}
@@ -2773,64 +2776,91 @@ export default function ChatClient() {
                   transition={{ type: 'spring', stiffness: 300, damping: 30 }}
                 >
 
-                {/* ══════ ROOT: Settings categories ══════ */}
+                {/* ══════ ROOT — v5.30.43 redesign per user's HTML mockup:
+                        Bento hero (active model card + Voice/Effort tiles)
+                        over a glassmorphism Personalization list. The
+                        mockup's Usage-tile / Chat-History-toggle / Clear-
+                        all-data rows had no real backend counterpart, so
+                        they are NOT faked — Effort (a real page) takes the
+                        second tile. ══════ */}
                 {settingsCurrentPage === 'root' && (
-                  <div className="divide-y divide-[#2a2a2a]">
-                    {/* Model */}
-                    <button
-                      onClick={() => settingsPush('model')}
-                      className="w-full flex items-center gap-3.5 py-3.5 text-left active:opacity-60 transition-opacity"
-                    >
-                      <div className="w-10 h-10 rounded-[11px] bg-[#141414] border border-[#262626] flex items-center justify-center shrink-0">
-                        <IconLightning size={18} className="text-[#737373]" />
-                      </div>
-                      <div className="flex-1 min-w-0">
-                        <div className="text-[16px] font-medium text-white">Model</div>
-                        <div className="text-[13px] text-[#888] truncate">{currentModel?.name || 'Default'}</div>
-                      </div>
-                      <span className="text-[20px] text-[#888]">›</span>
-                    </button>
+                  <div>
+                    {/* Large header (mockup) */}
+                    <div className="pt-2 pb-5 px-2">
+                      <h1 className="text-3xl font-semibold text-white tracking-tight">{t('chat.settings') || 'Settings'}</h1>
+                      <p className="text-[13px] text-gray-500 mt-1">Manage your Kivora experience.</p>
+                    </div>
 
-                    {/* Voice */}
-                    <button
-                      onClick={() => settingsPush('voice')}
-                      className="w-full flex items-center gap-3.5 py-3.5 text-left active:opacity-60 transition-opacity"
-                    >
-                      <div className="w-10 h-10 rounded-[11px] bg-[#141414] border border-[#262626] flex items-center justify-center shrink-0">
-                        <IconSpeaker size={18} className="text-[#737373]" />
-                      </div>
-                      <div className="flex-1 min-w-0">
-                        <div className="text-[16px] font-medium text-white">Voice</div>
-                        <div className="text-[13px] text-[#888] truncate">
-                          {tts.currentEngine === 'browser' ? 'Browser TTS' : (tts.engines?.find(e => e.id === tts.currentEngine)?.name || 'Browser')} · {(tts.speed || 1.0).toFixed(1)}x
+                    {/* Bento hero — Active Model card */}
+                    <div className="bg-gradient-to-br from-[#1a1a1a] to-[#0a0a0a] border border-white/10 rounded-3xl p-5 shadow-2xl relative overflow-hidden mb-3">
+                      <div className="absolute -top-10 -right-10 w-32 h-32 bg-red-500/10 blur-3xl rounded-full" />
+                      <div className="flex justify-between items-start mb-4">
+                        <div className="w-10 h-10 rounded-xl bg-red-500/10 border border-red-500/20 text-red-500 flex items-center justify-center">
+                          <IconCpu size={20} />
                         </div>
+                        <span className="text-[10px] font-bold text-green-400 bg-green-500/10 px-2 py-1 rounded-full border border-green-500/20 uppercase tracking-wide">Active</span>
                       </div>
-                      <div className="flex items-center gap-2 shrink-0">
-                        <div className={`w-2 h-2 rounded-full ${tts.serverAvailable ? 'bg-green-500 shadow-[0_0_6px_rgba(34,197,94,0.4)]' : 'bg-red-500/60'}`} />
-                        <span className="text-[20px] text-[#888]">›</span>
-                      </div>
-                    </button>
+                      <div className="text-[12px] text-gray-500 font-medium mb-1 uppercase tracking-wide">Current Engine</div>
+                      <div className="text-xl font-bold text-white mb-4">{currentModel?.name || 'Default'}</div>
+                      <button
+                        onClick={() => settingsPush('model')}
+                        className="w-full py-2.5 bg-white/5 hover:bg-white/10 border border-white/10 text-sm font-medium text-white rounded-xl transition-colors"
+                      >
+                        Switch Model
+                      </button>
+                    </div>
 
-                    {/* System Prompt */}
-                    <button
-                      onClick={() => settingsPush('prompt')}
-                      className="w-full flex items-center gap-3.5 py-3.5 text-left active:opacity-60 transition-opacity"
-                    >
-                      <div className="w-10 h-10 rounded-[11px] bg-[#141414] border border-[#262626] flex items-center justify-center shrink-0">
-                        <IconSliders size={18} className="text-[#737373]" />
-                      </div>
-                      <div className="flex-1 min-w-0">
-                        <div className="text-[16px] font-medium text-white">System Prompt</div>
-                        <div className="text-[13px] text-[#888] truncate">
-                          {customSystemPrompt ? customSystemPrompt.slice(0, 35) + '...' : 'Default'}
+                    {/* Split row: Voice & Effort */}
+                    <div className="flex gap-3 mb-6">
+                      <button
+                        onClick={() => settingsPush('voice')}
+                        className="flex-1 bg-[#0a0a0a]/80 backdrop-blur-xl border border-white/5 rounded-3xl p-4 flex flex-col items-center justify-center gap-2 hover:bg-[#111] transition-colors shadow-lg"
+                      >
+                        <div className="w-8 h-8 rounded-full bg-[#161616] flex items-center justify-center text-gray-400">
+                          <IconSpeaker size={16} />
                         </div>
-                      </div>
-                      <span className="text-[20px] text-[#888]">›</span>
-                    </button>
+                        <div className="text-center">
+                          <div className="text-[13px] font-medium text-white">Voice</div>
+                          <div className="text-[10px] text-gray-500 mt-0.5 truncate max-w-full px-1">
+                            {tts.currentEngine === 'browser' ? 'Browser TTS' : (tts.engines?.find(e => e.id === tts.currentEngine)?.name || 'Browser')} · {(tts.speed || 1.0).toFixed(1)}x
+                          </div>
+                        </div>
+                      </button>
+                      <button
+                        onClick={() => settingsPush('effort')}
+                        className="flex-1 bg-[#0a0a0a]/80 backdrop-blur-xl border border-white/5 rounded-3xl p-4 flex flex-col items-center justify-center gap-2 hover:bg-[#111] transition-colors shadow-lg"
+                      >
+                        <div className="w-8 h-8 rounded-full bg-[#161616] flex items-center justify-center text-gray-400">
+                          <IconTarget size={16} />
+                        </div>
+                        <div className="text-center">
+                          <div className="text-[13px] font-medium text-white">Effort</div>
+                          <div className="text-[10px] text-gray-500 mt-0.5 truncate max-w-full px-1">{(EFFORT_LEVELS.find(l => l.level === effort) || EFFORT_LEVELS[0]).label}</div>
+                        </div>
+                      </button>
+                    </div>
 
-                    {/* Full Voice Settings shortcut — v5.30 removed: the Voice
-                        row above now opens the exact same coming-soon card
-                        inline, so this modal shortcut was pure duplication */}
+                    {/* Glassmorphism list — Personalization */}
+                    <p className="text-[11px] font-bold text-gray-500 uppercase tracking-wider mb-2 ml-2">Personalization</p>
+                    <div className="bg-[#0a0a0a]/80 backdrop-blur-xl border border-white/5 rounded-3xl overflow-hidden shadow-2xl">
+                      <button
+                        onClick={() => settingsPush('prompt')}
+                        className="w-full flex items-center justify-between p-4 active:bg-[#161616] transition-colors group"
+                      >
+                        <div className="flex items-center gap-4">
+                          <div className="w-10 h-10 rounded-2xl bg-gradient-to-b from-[#1a1a1a] to-[#0a0a0a] border border-white/10 flex items-center justify-center shadow-inner group-hover:border-gray-500/30 transition-colors">
+                            <IconSliders size={20} className="text-gray-400" />
+                          </div>
+                          <div className="text-left">
+                            <div className="text-[15px] font-medium text-white">System Prompt</div>
+                          </div>
+                        </div>
+                        <div className="flex items-center gap-2">
+                          <span className="text-[13px] text-gray-500">{customSystemPrompt ? 'Custom' : 'Default'}</span>
+                          <IconChevronRight size={16} className="text-gray-600" />
+                        </div>
+                      </button>
+                    </div>
                   </div>
                 )}
 
@@ -2975,32 +3005,45 @@ export default function ChatClient() {
                   </div>
                 )}
 
-                {/* ══════ SYSTEM PROMPT ══════ */}
+                {/* ══════ SYSTEM PROMPT — v5.30.43 redesign per mockup:
+                        rounded-3xl inset editor with soft red focus-within
+                        border, Reset Default + white pill Save Changes.
+                        Auto-save on change stays (existing behavior); the
+                        button is the explicit confirm. ══════ */}
                 {settingsCurrentPage === 'prompt' && (
-                  <div className="py-3">
-                    <div className="text-[13px] text-[#888] mb-3">Current prompt</div>
-                    <textarea
-                      rows={6}
-                      className="w-full bg-[#141414] border border-[#2a2a2a] rounded-[12px] px-4 py-3.5 text-[14px] text-white placeholder-[#3a3a3a] resize-vertical outline-none transition-colors font-[inherit] leading-relaxed"
-                      placeholder="Enter system prompt..."
-                      value={customSystemPrompt}
-                      onChange={e => {
-                        saveCustomSystemPrompt(e.target.value)
-                        setSettingsPromptSaved(true)
-                        setTimeout(() => setSettingsPromptSaved(false), 1500)
-                      }}
-                    />
-                    <div className="flex items-center justify-between mt-2.5">
+                  <div className="py-2 flex flex-col">
+                    <label className="text-[12px] font-medium text-gray-500 mb-2 ml-1">{t('chat.custom_prompt.label') || 'Custom Instructions'}</label>
+                    <div className="bg-[#0a0a0a] border border-white/10 rounded-3xl p-1 relative shadow-inner focus-within:border-red-500/50 transition-colors">
+                      <textarea
+                        rows={7}
+                        className="w-full bg-transparent px-4 py-4 text-[15px] text-gray-200 placeholder-gray-600 focus:outline-none resize-none leading-relaxed"
+                        placeholder="e.g., You are a senior developer. Do not explain basic concepts..."
+                        value={customSystemPrompt}
+                        onChange={e => {
+                          saveCustomSystemPrompt(e.target.value)
+                          setSettingsPromptSaved(true)
+                          setTimeout(() => setSettingsPromptSaved(false), 1500)
+                        }}
+                      />
+                    </div>
+                    <div className="mt-6 flex justify-between items-center">
                       <button
                         onClick={() => { resetCustomSystemPrompt(); setSettingsPromptSaved(true); setTimeout(() => setSettingsPromptSaved(false), 1500) }}
-                        className="text-[13px] text-[#555] hover:text-red-400 transition-colors"
+                        className="text-[13px] text-gray-400 hover:text-white transition-colors px-2 py-1"
                       >
-                        {t('chat.custom_prompt.reset') || 'Reset to default'}
+                        {t('chat.custom_prompt.reset') || 'Reset Default'}
                       </button>
-                      {settingsPromptSaved && (
-                        <span className="text-[13px] text-emerald-400 flex items-center gap-1">
+                      {settingsPromptSaved ? (
+                        <span className="text-[13px] text-emerald-400 flex items-center gap-1 pr-2">
                           <IconCheck size={12} /> Saved
                         </span>
+                      ) : (
+                        <button
+                          onClick={() => { saveCustomSystemPrompt(customSystemPrompt); setSettingsPromptSaved(true); setTimeout(() => setSettingsPromptSaved(false), 1500) }}
+                          className="px-6 py-2.5 bg-white text-black text-[13px] font-semibold rounded-full active:scale-95 transition-transform shadow-lg"
+                        >
+                          {t('chat.custom_prompt.save') || 'Save Changes'}
+                        </button>
                       )}
                     </div>
                   </div>

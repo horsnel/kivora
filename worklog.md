@@ -2315,3 +2315,41 @@ reset intact, zero red opt-ins, composers untouched); v53041 updated
 baseline, zero regressions. Builds pass (CF 8.8s); built CSS: no
 custom-focus-red, clean global focus rule, radius pair only in the
 button rule, no focus:border-red-500/50 in any chunk.
+
+## v5.30.43 — chat settings panel redesigned to the user's HTML mockup
+
+Mockup: "Kivora Settings - Hybrid" (deepseek_html_20261129_f45f5d.html)
+— Bento-box hero over a glassmorphism list, plus a System Prompt
+sub-page editor.
+
+Recycle #4 struck pre-work (HEAD rolled back to 4c85b9a, 204 dirty
+files, node_modules wiped) — recovered from origin/main (7a85acc) as in
+prior cycles; nothing lost.
+
+Implementation (functionality preserved, nothing invented):
+1. ROOT page = mockup bento: Active Model card (gradient #1a1a1a→#0a0a0a,
+   white/10 border, red glow blob, IconCpu chip, ACTIVE green badge,
+   Current Engine label, live model name, Switch Model → model page);
+   split glass tiles (bg-[#0a0a0a]/80 backdrop-blur-xl border-white/5
+   rounded-3xl): Voice (live engine · speed → voice page) + Effort (live
+   level → effort page); Personalization glass list with System Prompt
+   row (Default/Custom value + new IconChevronRight → prompt page).
+   Mockup rows with no real backend (Usage "15/20 Runs" counter, Chat
+   History toggle, Danger Zone "Clear all data") were NOT faked — the
+   real Effort page took the second tile; dead rows omitted.
+2. Root header: mockup's large "Settings" + "Manage your Kivora
+   experience." renders in-content; the centered bar title now shows
+   only on sub-pages.
+3. Prompt sub-page = mockup editor: Custom Instructions label,
+   rounded-3xl inset editor (bg-[#0a0a0a] border-white/10, soft red
+   focus-within:border-red-500/50, transparent 15px textarea, mockup
+   placeholder), Reset Default + white pill Save Changes
+   (active:scale-95). Auto-save onChange preserved; Saved flash intact.
+4. Icons.jsx: IconCpu + IconChevronRight added in house style (16
+   viewBox, 1.25 stroke).
+
+Tests: new v53043 suite 25/25 (bento classes, live-value wiring to all
+three real pages, no-fake-rows, prompt editor, handlers preserved,
+icons); grid 32/39 — same 7 baseline, zero regressions. Builds pass
+(CF 9.4s); Switch Model / Current Engine / focus-within editor class
+confirmed in compiled chunks.
