@@ -67,6 +67,15 @@ function storedHistory(requestMessages, storedUserMsg) {
     .map(m => {
       const out = { role: m.role, content: m.content }
       if (m.fileQuestion) out.fileQuestion = m.fileQuestion
+      // v5.30.45 — durable image refs survive every re-save (url only;
+      // base64 never enters the DB)
+      if (m.image && typeof m.image.url === 'string' && m.image.url) {
+        out.image = {
+          url: String(m.image.url).slice(0, 500),
+          prompt: String(m.image.prompt || '').slice(0, 300),
+          size: String(m.image.size || '').slice(0, 20),
+        }
+      }
       return out
     })
   const tail = storedUserMsg || (base.length
@@ -74,6 +83,50 @@ function storedHistory(requestMessages, storedUserMsg) {
     : null)
   return tail ? [...head, tail] : head
 }
+
+// ── v5.30.45 — durable chat-image persistence ─────────────────────────
+// Generated images used to exist ONLY as base64 data-URLs in the live
+// client state. The session save stores text-only {role, content}, so the
+// image died the moment the app closed or the user switched sessions.
+// Bytes now land in a public Supabase Storage bucket ('chat-images') and
+// the durable URL rides with the message — renders identically after a
+// reload, and the DB never stores megabytes of base64.
+const CHAT_IMAGE_BUCKET = 'chat-images'
+
+async function persistChatImage(admin, ownerId, sessionId, dataUrl) {
+  try {
+    const m = /^data:(image\/[a-z0-9.+-]+);base64,([A-Za-z0-9+/=]+)$/i.exec(String(dataUrl || ''))
+    if (!m || !admin || !ownerId || !sessionId) return null
+    const mime = m[1].toLowerCase()
+    const ext = mime.includes('png') ? 'png' : mime.includes('webp') ? 'webp' : 'jpg'
+    const bytes = Uint8Array.from(atob(m[2]), c => c.charCodeAt(0))
+    if (bytes.length < 1000 || bytes.length > 12 * 1024 * 1024) return null
+    try { await admin.storage.createBucket(CHAT_IMAGE_BUCKET, { public: true }) } catch { /* already exists */ }
+    const path = `${ownerId}/${sessionId}/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`
+    const up = await admin.storage.from(CHAT_IMAGE_BUCKET).upload(path, bytes, { contentType: mime, upsert: false })
+    if (up.error) {
+      console.warn(`[chat] image persist failed: ${String(up.error.message).slice(0, 140)}`)
+      return null
+    }
+    const pub = admin.storage.from(CHAT_IMAGE_BUCKET).getPublicUrl(path)
+    return pub?.data?.publicUrl || null
+  } catch (e) {
+    console.warn(`[chat] image persist error: ${String(e?.message || e).slice(0, 140)}`)
+    return null
+  }
+}
+
+// ── v5.30.45 — per-turn tool budget ───────────────────────────────────
+// An over-eager turn that chains tool call after tool call used to run
+// until the edge isolate died → generic "Something went wrong". The turn
+// now carries a hard execution cap and a wall-clock budget; exceeded or
+// hung tools get structured fallback text the model can reason about, and
+// synthesis ALWAYS happens (progress report + offer to continue).
+const MAX_TOOL_EXECUTIONS_PER_TURN = 10
+const TOOL_WALL_BUDGET_MS = 90_000
+const TOOL_TIMEOUT_MS = 45_000        // non-exec tools
+const EXEC_TOOL_TIMEOUT_MS = 120_000  // code execution legitimately runs long
+const TOOL_BUDGET_EXCEEDED_NOTE = 'Tool budget for this turn is exhausted. Do NOT attempt more tool work in this reply. Synthesize NOW: summarize exactly what was completed so far, state what could not run and why, and offer to continue in the next message.'
 
 // ── Artifact Extraction ──
 function extractArtifacts(text) {
@@ -1299,6 +1352,8 @@ async function processChat(req, body, _send, conn) {
 
       const toolResults = {}
       let salvagedPayloads = 0
+      let toolExecCount = 0
+      const toolWallStart = Date.now()
 
       // Execute all tool calls
       const EXEC_TOOLS = new Set(['execute_code', 'sandbox_exec', 'run_code', 'run_on_gpu'])
@@ -1365,9 +1420,26 @@ async function processChat(req, body, _send, conn) {
           }
         }
 
+        // v5.30.45 — budget gate BEFORE execution: count + wall clock
+        if (toolExecCount >= MAX_TOOL_EXECUTIONS_PER_TURN || (Date.now() - toolWallStart) > TOOL_WALL_BUDGET_MS) {
+          toolResults[toolCall.id] = TOOL_BUDGET_EXCEEDED_NOTE
+          if (send && EXEC_TOOLS.has(toolName)) {
+            try { send({ type: 'status', tool: toolName, phase: 'done', output: 'Tool budget reached — wrapping up this reply.', exit_code: 1, success: false }) } catch {}
+          }
+          continue
+        }
+        toolExecCount++
+
         if (handler) {
           try {
-            const toolResult = await handler(args, toolContext)
+            // v5.30.45 — per-tool timeout: a hung provider no longer hangs
+            // the whole turn. The race releases synthesis; the underlying
+            // fetch is reaped by the runtime.
+            const timeoutMs = EXEC_TOOLS.has(toolName) ? EXEC_TOOL_TIMEOUT_MS : TOOL_TIMEOUT_MS
+            const toolResult = await Promise.race([
+              handler(args, toolContext),
+              new Promise((_, rej) => setTimeout(() => rej(new Error(`tool timed out after ${Math.round(timeoutMs / 1000)}s`)), timeoutMs)),
+            ])
             toolResults[toolCall.id] = toolResult
             // v5.13: exec tools emit a done frame with the output so the
             // terminal can show the result before switching back to chat.
@@ -1531,33 +1603,12 @@ async function processChat(req, body, _send, conn) {
         artifacts = extractArtifacts(reply)
       }
 
-      // Save session. Identity comes from the verified JWT (chatUser),
-      // never the client-supplied body userId.
-      // interruptedFinalized: the disconnect guard already saved the partial
-      // reply — re-saving here would duplicate the user + assistant rows.
-      if (chatUser?.id && sessionId && !interruptedFinalized) {
-        try {
-          const { data: session } = await admin
-            .from('chat_sessions')
-            .select('messages')
-            .eq('id', sessionId)
-            .eq('user_id', chatUser.id)
-            .single()
-
-          // Mirror the normal path: store a filename-only image reference,
-          // not megabytes of base64, so history stays cheap to load.
-          let storedUserMsg = { ...messages.slice(-1)[0] }
-          if (hasImage) {
-            storedUserMsg = { role: 'user', content: `[Image: ${imageFileName}]${imageText ? '\n' + imageText : ''}` }
-          }
-
-          await admin.from('chat_sessions').upsert({
-            id: sessionId, user_id: chatUser.id,
-            messages: [...storedHistory(messages, storedUserMsg), { role: 'assistant', content: reply }],
-            updated_at: new Date().toISOString()
-          }, { onConflict: 'id' })
-        } catch (_) {}
-      }
+      // v5.30.45 — the session save moved below the response-metadata loop
+      // (see the save after artifacts): image persistence (response.imageUrl)
+      // is produced inside that loop, and the saved assistant message must
+      // carry the durable ref. Saving here saved before the image existed —
+      // generated images were never persisted server-side at all; they died
+      // on every reload and session switch.
 
       // Build response metadata
       // v5.30.33 — usage: the synthesis call that produced the visible reply,
@@ -1626,6 +1677,10 @@ async function processChat(req, body, _send, conn) {
               response.imageGenerated = true
               response.imageData = `data:image/png;base64,${shotResult.base64}`
               response.imagePrompt = shotResult.prompt || shotResult.url
+              // v5.30.45 — durable copy in Storage; the data-URL stays for
+              // instant render, the URL is what survives reloads.
+              const persisted = await persistChatImage(admin, chatUser?.id || userId, sessionId, response.imageData)
+              if (persisted) response.imageUrl = persisted
             }
           } catch {}
         }
@@ -1636,6 +1691,8 @@ async function processChat(req, body, _send, conn) {
               response.imageGenerated = true
               response.imageData = `data:image/jpeg;base64,${imgResult.base64}`
               response.imagePrompt = imgResult.prompt
+              const persisted = await persistChatImage(admin, chatUser?.id || userId, sessionId, response.imageData)
+              if (persisted) response.imageUrl = persisted
             }
           } catch {}
         }
@@ -1666,6 +1723,39 @@ async function processChat(req, body, _send, conn) {
       }
       const cleanArtifacts = sanitizeArtifactList(artifacts)
       if (cleanArtifacts.length > 0) response.artifacts = cleanArtifacts
+
+      // Save session (v5.30.45 — moved here from above the metadata loop:
+      // the durable image ref (response.imageUrl) only exists after that
+      // loop ran, so the saved assistant message finally carries it).
+      // Identity comes from the verified JWT (chatUser), never the
+      // client-supplied body userId.
+      // interruptedFinalized: the disconnect guard already saved the partial
+      // reply — re-saving here would duplicate the user + assistant rows.
+      if (chatUser?.id && sessionId && !interruptedFinalized) {
+        try {
+          // Mirror the normal path: store a filename-only image reference,
+          // not megabytes of base64, so history stays cheap to load.
+          let storedUserMsg = { ...messages.slice(-1)[0] }
+          if (hasImage) {
+            storedUserMsg = { role: 'user', content: `[Image: ${imageFileName}]${imageText ? '\n' + imageText : ''}` }
+          }
+
+          const assistantMsg = { role: 'assistant', content: reply }
+          if (response.imageUrl) {
+            assistantMsg.image = {
+              url: response.imageUrl,
+              prompt: String(response.imagePrompt || '').slice(0, 300),
+              size: String(response.imageSize || '').slice(0, 20),
+            }
+          }
+
+          await admin.from('chat_sessions').upsert({
+            id: sessionId, user_id: chatUser.id,
+            messages: [...storedHistory(messages, storedUserMsg), assistantMsg],
+            updated_at: new Date().toISOString()
+          }, { onConflict: 'id' })
+        } catch (_) {}
+      }
       // Background wiki ingest (non-blocking — fire and forget)
       ingestToWiki(admin, { userMessage: lastUserMsg.content, assistantReply: reply, userId })
       if (send) {

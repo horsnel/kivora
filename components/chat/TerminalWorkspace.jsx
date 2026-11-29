@@ -25,7 +25,7 @@ function fmtSize(n) {
   return `${(b / 1048576).toFixed(1)} MB`
 }
 
-export default function TerminalWorkspace({ visible, getToken, t, refreshKey = 0 }) {
+export default function TerminalWorkspace({ visible, getToken, t, refreshKey = 0, workspace = 'default' }) {
   const [files, setFiles] = useState(null) // null = loading
   const [signedOut, setSignedOut] = useState(false)
   const [failed, setFailed] = useState(false)
@@ -40,7 +40,9 @@ export default function TerminalWorkspace({ visible, getToken, t, refreshKey = 0
     setSignedOut(false)
     try {
       const token = (await getToken?.()) || ''
-      const res = await fetch('/api/vfs', { headers: token ? { Authorization: `Bearer ${token}` } : {} })
+      // v5.30.45 — per-chat isolation: the workspace is keyed to the chat
+      // session id, so one conversation's files never leak into another.
+      const res = await fetch('/api/vfs?workspace=' + encodeURIComponent(workspace), { headers: token ? { Authorization: `Bearer ${token}` } : {} })
       if (res.status === 401) {
         setSignedOut(true)
         setFiles([])
@@ -52,7 +54,7 @@ export default function TerminalWorkspace({ visible, getToken, t, refreshKey = 0
     } catch {
       setFailed(true)
     }
-  }, [getToken])
+  }, [getToken, workspace])
 
   useEffect(() => {
     liveRef.current = visible
@@ -69,7 +71,7 @@ export default function TerminalWorkspace({ visible, getToken, t, refreshKey = 0
     setBusy(f.path)
     try {
       const token = (await getToken?.()) || ''
-      const res = await fetch(`/api/vfs?download=1&path=${encodeURIComponent(f.path)}`, { headers: token ? { Authorization: `Bearer ${token}` } : {} })
+      const res = await fetch(`/api/vfs?download=1&path=${encodeURIComponent(f.path)}&workspace=${encodeURIComponent(workspace)}`, { headers: token ? { Authorization: `Bearer ${token}` } : {} })
       if (!res.ok) throw new Error()
       const blob = await res.blob()
       const url = URL.createObjectURL(blob)
@@ -88,7 +90,7 @@ export default function TerminalWorkspace({ visible, getToken, t, refreshKey = 0
     setBusy(f.path)
     try {
       const token = (await getToken?.()) || ''
-      const res = await fetch(`/api/vfs?path=${encodeURIComponent(f.path)}`, {
+      const res = await fetch(`/api/vfs?path=${encodeURIComponent(f.path)}&workspace=${encodeURIComponent(workspace)}`, {
         method: 'DELETE',
         headers: token ? { Authorization: `Bearer ${token}` } : {},
       })

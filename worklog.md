@@ -2384,3 +2384,38 @@ the offline page per mockup deepseek_html_20261129_4c5783.html.
 Tests: new v53044 suite 24/24; grid 33/40 — same 7 baseline, zero
 regressions. Builds pass (CF 8.6s); drag config in compiled chunks,
 circle-close variant absent, offline.html in worker assets with new copy.
+
+## v5.30.45 — backend error-proofing: image persistence, graceful degradation, workspace isolation
+
+Three user-reported bugs, all root-caused and fixed.
+
+1. IMAGES DIED ON RELOAD/SESSION SWITCH — both session-save paths stored
+   text-only {role, content}; generated images lived only as base64 in
+   client state. Fix: persistChatImage() uploads bytes to a PUBLIC
+   'chat-images' Storage bucket ({owner}/{session}/{ts}.jpg, size-guarded
+   1KB..12MB) → durable publicUrl in the done event + msg.imageUrl +
+   msg.image ref; render/preview prefer imageData||imageUrl; loads map
+   msg.image back to renderable fields; storedHistory + the session save
+   (MOVED below the metadata loop — it previously ran BEFORE the image
+   existed) carry {image:{url,prompt,size}}. Base64 never enters the DB.
+2. "SOMETHING WENT WRONG" WALL / OVER-EAGER TURNS — per-turn tool budget
+   (10 executions / 90s wall clock) with a structured note the model
+   synthesizes into a progress report + continue offer; per-tool timeout
+   race (45s standard / 120s exec) so a hung provider can't hang the
+   turn; error card shows the server's honest text when card-sized.
+   Payload diet: requests no longer re-upload display-only base64
+   (imageData/userImageData rode along on EVERY follow-up of an image
+   chat) — clean {role, content, fileQuestion?, image?} bodies.
+3. WORKSPACE LEAKED ACROSS CHATS — /api/vfs defaults to workspace
+   'default' and no caller passed one. sessionId is now the workspace
+   everywhere: notes save, terminal listing, download, delete
+   (uuid matches WORKSPACE_RE). Old files stay in 'default' (invisible
+   per chat) — isolation is the point.
+
+Tests: new v53045 suite 26/26 (persist path, save-order — it caught the
+save block initially swapped in place BEFORE the metadata loop, fixed —
+budget/timeout wiring, client lifecycle, request diet, isolation,
+regression guards). v528 updated for the intentional workspace param.
+Grid 34/41 = exact 7-baseline. Builds pass (CF 8.5s); chat.func.js
+carries chat-images + budget note; client chunk carries the workspace
+param.

@@ -188,6 +188,15 @@ function normalizeMessage(m) {
     if (clean) msg[key] = clean
     else delete msg[key]
   }
+  // v5.30.45 — durable image refs (chat-images Storage bucket) saved in
+  // chat_sessions render exactly like live-generated images after a reload
+  // or session switch. The base64 copy is gone; the URL is the truth.
+  if (msg.image && typeof msg.image === 'object' && typeof msg.image.url === 'string' && msg.image.url) {
+    msg.isImage = true
+    msg.imageUrl = msg.image.url
+    msg.imagePrompt = typeof msg.image.prompt === 'string' ? msg.image.prompt : ''
+    msg.imageSize = typeof msg.image.size === 'string' && msg.image.size ? msg.image.size : '1024x1024'
+  }
   return msg
 }
 
@@ -1414,6 +1423,14 @@ export default function ChatClient() {
       msg.imagePrompt = data.imagePrompt
       msg.imageModel = 'flux'
       msg.imageSize = '1024x1024'
+      // v5.30.45 — durable URL (Supabase Storage 'chat-images'): survives
+      // app closes and session switches. imageData stays for instant
+      // render; the ref rides in msg.image on every future request so the
+      // server-side session save keeps the image alive across turns.
+      if (data.imageUrl) {
+        msg.imageUrl = data.imageUrl
+        msg.image = { url: data.imageUrl, prompt: String(data.imagePrompt || '').slice(0, 300), size: '1024x1024' }
+      }
     }
     const liveArtifacts = sanitizeArtifactsList(data.artifacts)
     if (liveArtifacts) msg.artifacts = liveArtifacts
@@ -1717,7 +1734,17 @@ export default function ChatClient() {
         },
         signal: controller.signal,
         body: JSON.stringify({
-          messages: newMessages,
+          // v5.30.45 — the request carries CLEAN conversation state: no
+          // display-only base64 (imageData / userImageData rode along and
+          // re-uploaded megabytes on every follow-up of an image chat).
+          // The durable image ref (url only) rides along so server-side
+          // session saves keep the image alive across turns.
+          messages: newMessages.map(m => {
+            const out = { role: m.role, content: m.content }
+            if (m.fileQuestion) out.fileQuestion = m.fileQuestion
+            if (m.image && typeof m.image.url === 'string' && m.image.url) out.image = m.image
+            return out
+          }),
           sessionId: sid,
           userId: user?.id || null,
           model: wasImage ? undefined : model, // Vision model is auto-selected by API
@@ -1910,7 +1937,10 @@ export default function ChatClient() {
       return { tone: 'quota', icon: 'clock', title: 'Slow down there', body: 'Too many requests in a row — try again in a few seconds.', actionLabel: msg.upgradeUrl ? 'Sign in for more' : null, actionHref: msg.upgradeUrl || null }
     }
     if (msg.notice === 'error' || msg.isError) {
-      return { tone: 'error', icon: 'warning', title: 'Something went wrong', body: 'That request hit a snag on our side — one more try usually sorts it.', actionLabel: 'Try again', onAction: () => send(messages.slice(0, i)) }
+      // v5.30.45 — the server's graceful-degradation text is honest and
+      // actionable; show it instead of a canned wall when it's card-sized.
+      const serverDetail = typeof msg.content === 'string' ? msg.content.trim() : ''
+      return { tone: 'error', icon: 'warning', title: 'Something went wrong', body: serverDetail && serverDetail.length <= 140 ? serverDetail : 'That request hit a snag on our side — one more try usually sorts it.', actionLabel: 'Try again', onAction: () => send(messages.slice(0, i)) }
     }
     if (msg.quotaExceeded) {
       return { tone: 'quota', icon: 'alert', title: user ? 'Credits used up' : 'Free usage limit reached', body: msg.content, actionLabel: user ? 'Upgrade plan' : 'Sign in for more', actionHref: msg.upgradeUrl || (user ? '/pricing' : '/auth') }
@@ -2011,7 +2041,7 @@ export default function ChatClient() {
       const res = await authFetch('/api/vfs', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ path: `notes/${workspaceFilename()}`, content: String(content || ''), mime: 'text/markdown' }),
+        body: JSON.stringify({ path: `notes/${workspaceFilename()}`, content: String(content || ''), mime: 'text/markdown', workspace: sessionId || 'default' }),
       })
       const data = await res.json().catch(() => ({}))
       if (!res.ok || !data.ok) throw new Error(data.detail || data.error || 'save failed')
@@ -3181,6 +3211,7 @@ export default function ChatClient() {
               getToken={async () => user ? (await supabasePublic?.auth?.getSession())?.data?.session?.access_token || '' : ''}
               t={t}
               refreshKey={termWsKey}
+              workspace={sessionId || 'default'}
             />
 
             {/* xterm.js terminal */}
@@ -3439,7 +3470,7 @@ export default function ChatClient() {
                     {msg.role === 'assistant' ? (
                       notice ? (
                         <ChatNoticeCard {...notice} />
-                      ) : msg.isImage && msg.imageData ? (
+                      ) : msg.isImage && (msg.imageData || msg.imageUrl) ? (
                         <div className="max-w-md" data-image-card="true">
                           {/* v5.14 premium preview — gradient accent frame,
                               header strip, Lightbox full view, HUSH actions */}
@@ -3454,7 +3485,7 @@ export default function ChatClient() {
                                   <span className="text-[10px] text-[#525252]">flux · 1024px</span>
                                 </div>
                                 <button
-                                  onClick={() => { if (!bubbleClickGuard()) setPreviewImage(msg.imageData) }}
+                                  onClick={() => { if (!bubbleClickGuard()) setPreviewImage(msg.imageData || msg.imageUrl) }}
                                   className="text-[#525252] hover:text-white transition-colors cursor-pointer"
                                   title="View full size"
                                 >
@@ -3462,12 +3493,12 @@ export default function ChatClient() {
                                 </button>
                               </div>
                               <button
-                                onClick={() => { if (!bubbleClickGuard()) setPreviewImage(msg.imageData) }}
+                                onClick={() => { if (!bubbleClickGuard()) setPreviewImage(msg.imageData || msg.imageUrl) }}
                                 className="block w-full cursor-zoom-in"
                                 title="View full size"
                               >
                                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                                <img src={msg.imageData} alt={msg.imagePrompt || 'AI Generated'} className="w-full h-auto" />
+                                <img src={msg.imageData || msg.imageUrl} alt={msg.imagePrompt || 'AI Generated'} className="w-full h-auto" />
                               </button>
                               <div className="flex items-center gap-3 px-3.5 py-3 border-t border-white/[0.05]">
                                 <p className="text-[11px] leading-[1.5] text-[#737373] line-clamp-2 min-w-0 flex-1">
