@@ -219,6 +219,21 @@ function normalizeMessage(m) {
       }
     } else delete msg.deployFailed
   }
+  // v5.30.50 — hydrate the persisted task ledger (checkpoint steps the
+  // task board renders). Shape-guarded like every saved-message key.
+  if (msg.checkpoint != null) {
+    if (typeof msg.checkpoint === 'object' && !Array.isArray(msg.checkpoint) && Array.isArray(msg.checkpoint.steps)) {
+      const steps = msg.checkpoint.steps.slice(0, 20).map(s => (s && typeof s === 'object' && !Array.isArray(s)) ? {
+        seq: Number(s.seq) || 0,
+        tool: String(s.tool || 'step').slice(0, 40),
+        ok: s.ok !== false,
+        note: String(s.note || '').slice(0, 160),
+      } : null).filter(Boolean)
+      if (steps.length > 0) {
+        msg.checkpoint = { steps, total: Number(msg.checkpoint.total) || steps.length }
+      } else delete msg.checkpoint
+    } else delete msg.checkpoint
+  }
   // v5.30.45 — durable image refs (chat-images Storage bucket) saved in
   // chat_sessions render exactly like live-generated images after a reload
   // or session switch. The base64 copy is gone; the URL is the truth.
@@ -393,14 +408,15 @@ function ImageGeneratingCard() {
   )
 }
 
-// ── v5.30.49 Reasoning block (chain-of-thought UI) ──────────────
+// ── v5.30.50 Reasoning block (Hybrid Agent UI mockup, block 1) ──
 // The model's planning text (<think>/<thought> blocks, peeled off the
-// stream server-side) and generic tool activity render here instead of
-// flashing by as raw content. While the turn streams, the block stays
-// OPEN with a pulsing dot + spinner; once the final answer lands it
-// collapses to a quiet 'View reasoning process' summary line. Exec tools
-// and image generation keep their dedicated surfaces (Live Terminal /
-// shimmer card) — this block covers reasoning text and every other tool.
+// stream server-side) and generic tool activity render as the mockup's
+// reasoning CARD: #141414 surface, white/10 border, red left edge on the
+// header button, transcript lines as step rows (green check for finished
+// lines, red spinner + typing-dots for the live one). Open while the turn
+// streams ('Thinking process...'), collapsed to 'View reasoning process'
+// after the answer (v5.30.49 behavior kept). Exec tools and image
+// generation keep their dedicated surfaces (terminal card / shimmer).
 function ReasoningBlock({ text, streaming, tool }) {
   const [open, setOpen] = useState(!!streaming)
   useEffect(() => {
@@ -409,51 +425,379 @@ function ReasoningBlock({ text, streaming, tool }) {
   const transcript = String(text || '')
   const hasText = !!transcript.trim()
   if (!hasText && !tool) return null
+  // Transcript lines become mockup step rows; keep the tail (the newest
+  // steps matter most) so a long chain-of-thought can't flood the card.
+  const lines = hasText ? transcript.split('\n').map(l => l.trim()).filter(Boolean) : []
+  const shown = lines.slice(-8)
   return (
     <div className="mb-1.5 max-w-full" data-reasoning-block={streaming ? 'live' : 'done'}>
-      <div className="rounded-lg bg-[#0a0a0a] border-l-2 border-red-500 px-3 py-2.5">
+      <div className="turn show bg-[#141414] border border-white/10 rounded-2xl overflow-hidden w-full">
         <button
           onClick={() => setOpen(o => !o)}
-          className="flex items-center gap-2 text-[12px] text-gray-400 hover:text-gray-200 transition-colors cursor-pointer"
+          className="w-full flex items-center justify-between p-3.5 hover:bg-white/5 transition-colors border-l-2 border-red-500 cursor-pointer"
           data-reasoning-toggle="true"
         >
-          {streaming ? (
-            <>
-              <span className="inline-block w-1.5 h-1.5 rounded-full bg-red-500 animate-pulse shrink-0" data-reasoning-pulse="true" />
-              <svg className="animate-spin shrink-0" width="12" height="12" viewBox="0 0 24 24" fill="none" data-reasoning-spinner="true">
-                <circle cx="12" cy="12" r="9" stroke="#404040" strokeWidth="2.5" />
-                <path d="M21 12a9 9 0 0 0-9-9" stroke="#ef4444" strokeWidth="2.5" strokeLinecap="round" />
-              </svg>
-              <span>{tool ? `Working — ${tool}` : 'Reasoning'}</span>
-            </>
-          ) : (
-            <>
-              <svg
-                width="12"
-                height="12"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                className="shrink-0 transition-transform"
-                style={{ transform: open ? 'rotate(90deg)' : 'rotate(0deg)' }}
-              >
-                <polyline points="9 18 15 12 9 6" />
-              </svg>
-              <span>View reasoning process</span>
-            </>
-          )}
+          <div className="flex items-center gap-3 min-w-0">
+            {streaming ? (
+              <>
+                <svg className="animate-spin shrink-0" width="16" height="16" viewBox="0 0 24 24" fill="none" data-reasoning-spinner="true">
+                  <circle cx="12" cy="12" r="9" stroke="#404040" strokeWidth="2.5" />
+                  <path d="M21 12a9 9 0 0 0-9-9" stroke="#ef4444" strokeWidth="2.5" strokeLinecap="round" />
+                </svg>
+                <span className="text-[13px] font-medium text-gray-300 truncate">{tool ? `Working — ${tool}` : 'Thinking process...'}</span>
+              </>
+            ) : (
+              <>
+                <svg className="shrink-0" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#ef4444" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M12 2l1.8 6.2L20 10l-6.2 1.8L12 18l-1.8-6.2L4 10l6.2-1.8L12 2z" />
+                </svg>
+                <span className="text-[13px] font-medium text-gray-300">View reasoning process</span>
+              </>
+            )}
+          </div>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-gray-500 transition-transform duration-300 shrink-0" style={{ transform: open ? 'rotate(0deg)' : 'rotate(180deg)' }}>
+            <polyline points="18 15 12 9 6 15" />
+          </svg>
         </button>
         {open && hasText && (
-          <div
-            className="mt-2 text-[13px] text-gray-400 leading-relaxed whitespace-pre-wrap break-words max-h-48 overflow-y-auto"
-            data-reasoning-text="true"
-          >
-            {transcript}
+          <div className="px-4 pb-4 pt-1 flex flex-col gap-3" data-reasoning-text="true">
+            {shown.map((line, idx) => {
+              const isActive = streaming && idx === shown.length - 1
+              return isActive ? (
+                <div key={idx} className="flex items-start gap-3">
+                  <svg className="animate-spin shrink-0 mt-0.5" width="16" height="16" viewBox="0 0 24 24" fill="none">
+                    <circle cx="12" cy="12" r="9" stroke="#404040" strokeWidth="2.5" />
+                    <path d="M21 12a9 9 0 0 0-9-9" stroke="#ef4444" strokeWidth="2.5" strokeLinecap="round" />
+                  </svg>
+                  <p className="text-[13px] text-red-400 font-medium break-words min-w-0">
+                    {line}
+                    <span className="typing-dots" data-reasoning-pulse="true" />
+                  </p>
+                </div>
+              ) : (
+                <div key={idx} className="flex items-start gap-3 step-animate">
+                  <svg className="shrink-0 mt-0.5" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#22c55e" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                    <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" />
+                    <polyline points="22 4 12 14.01 9 11.01" />
+                  </svg>
+                  <p className="text-[13px] text-gray-300 font-medium break-words min-w-0">{line}</p>
+                </div>
+              )
+            })}
+            {lines.length > shown.length && (
+              <p className="text-[12px] text-gray-500">+{lines.length - shown.length} earlier steps</p>
+            )}
           </div>
         )}
+      </div>
+    </div>
+  )
+}
+
+// ── v5.30.50 Hybrid Agent components (mockup blocks 2/3a/3b/4/5) ──
+// Every block renders ONLY when its real data exists — the mockup's
+// timed `.turn` reveal becomes data-driven mounting; `turn show` at
+// mount keeps the fadeIn, display:none never applies.
+
+// Block 2 — Replit task board. Data: the recorder checkpoint ledger
+// (persisted msg.checkpoint.steps, merged server-side) or the live
+// status-event pipeline while the turn streams.
+function AgentTaskBoard({ tasks, streaming, total }) {
+  const list = Array.isArray(tasks) ? tasks.filter(s => s && typeof s === 'object') : []
+  if (list.length === 0) return null
+  const activeCount = list.filter(s => s.active).length
+  const okCount = list.filter(s => s.ok && !s.active).length
+  const badge = streaming
+    ? `${activeCount} Active`
+    : `${list.length} step${list.length === 1 ? '' : 's'}`
+  const grandTotal = Number(total) || list.length
+  return (
+    <div className="mb-1.5 max-w-full turn show" data-task-board={streaming ? 'live' : 'done'}>
+      <div className="bg-[#141414] border border-white/10 rounded-2xl p-4">
+        <div className="flex items-center justify-between mb-3">
+          <h3 className="text-[13px] font-semibold text-white flex items-center gap-2">
+            <svg className="shrink-0" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#ef4444" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="3" width="7" height="7" /><rect x="14" y="3" width="7" height="7" /><rect x="14" y="14" width="7" height="7" /><rect x="3" y="14" width="7" height="7" /></svg>
+            Project Tasks
+          </h3>
+          <span className="text-[10px] bg-red-500/10 text-red-500 px-2 py-0.5 rounded border border-red-500/20">{badge}</span>
+        </div>
+        <div className="flex gap-2 task-scroll pb-2">
+          {list.slice(-8).map((s, idx) => {
+            const label = s.active ? 'Active' : (s.ok ? 'Ready' : 'Failed')
+            const labelColor = s.active ? 'text-red-400' : (s.ok ? 'text-green-400' : 'text-red-400')
+            const progress = s.active && grandTotal > 0 ? Math.min(100, Math.max(8, Math.round(((Number(s.seq) || idx + 1) / grandTotal) * 100))) : null
+            return (
+              <div key={idx} className={`task-card w-40 bg-[#1a1a1a] border border-white/5 rounded-xl p-3 ${(!s.ok && !s.active) ? 'opacity-60' : ''}`}>
+                <div className="flex items-center justify-between mb-2">
+                  <span className={`text-[10px] font-bold uppercase tracking-wider ${labelColor}`}>{label}</span>
+                  {s.active ? (
+                    <svg className="animate-spin" width="12" height="12" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" stroke="#404040" strokeWidth="2.5" /><path d="M21 12a9 9 0 0 0-9-9" stroke="#ef4444" strokeWidth="2.5" strokeLinecap="round" /></svg>
+                  ) : s.ok ? (
+                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#22c55e" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" /><polyline points="22 4 12 14.01 9 11.01" /></svg>
+                  ) : (
+                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-gray-500"><circle cx="12" cy="12" r="10" strokeDasharray="4 4" /></svg>
+                  )}
+                </div>
+                <p className="text-[12px] font-medium text-white leading-tight break-words">{s.tool}</p>
+                {s.note && <p className="text-[10px] text-gray-500 mt-1 leading-snug break-words line-clamp-2">{s.note}</p>}
+                {progress != null && (
+                  <div className="mt-2 h-1 w-full bg-white/10 rounded-full overflow-hidden">
+                    <div className="h-full bg-red-500 transition-all duration-500" style={{ width: `${progress}%` }} />
+                  </div>
+                )}
+              </div>
+            )
+          })}
+        </div>
+        {okCount > 0 && streaming && (
+          <p className="text-[10px] text-gray-500 mt-1">{okCount} completed so far</p>
+        )}
+      </div>
+    </div>
+  )
+}
+
+// Block 3a — Bolt terminal (inline). Data: the real exec lifecycle events
+// (code → output → exit code) for the live turn; the honest compact
+// summary from the persisted flags after a reload. The full Live Terminal
+// drawer keeps its auto-switch behavior — this card is the in-conversation
+// record so the flow can switch back to cards/text seamlessly.
+function AgentTerminalCard({ lines, running, lang }) {
+  if (!running && (!Array.isArray(lines) || lines.length === 0)) return null
+  return (
+    <div className="mb-1.5 max-w-full turn show" data-agent-terminal="true">
+      <div className="bg-[#141414] border border-white/10 rounded-xl overflow-hidden font-mono text-[11px]">
+        <div className="bg-[#1a1a1a] px-3 py-2 flex items-center gap-2 border-b border-white/5">
+          <svg className="shrink-0" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{ color: '#a3a3a3' }}><polyline points="4 17 10 11 4 5" /><line x1="12" y1="19" x2="20" y2="19" /></svg>
+          <span className="text-gray-400 font-semibold">Terminal</span>
+        </div>
+        <div className="p-3 text-gray-400 leading-loose max-h-44 overflow-y-auto">
+          {(lines || []).slice(-9).map((l, idx) => l.active ? (
+            <div key={idx} className="text-red-500 flex items-center gap-1 mt-1">
+              <svg className="animate-spin" width="12" height="12" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" stroke="#404040" strokeWidth="2.5" /><path d="M21 12a9 9 0 0 0-9-9" stroke="#ef4444" strokeWidth="2.5" strokeLinecap="round" /></svg>
+              {l.text}
+              <span className="w-1.5 h-3 bg-gray-400 cursor-blink inline-block ml-1" />
+            </div>
+          ) : (
+            <div key={idx} className="break-words">
+              {l.ok && <span className="text-green-400">✓ </span>}
+              {l.error ? <span className="text-red-500">{l.text}</span> : l.text}
+            </div>
+          ))}
+          {running && lang && <span className="text-gray-500">({lang})</span>}
+        </div>
+      </div>
+    </div>
+  )
+}
+
+// Block 3b — Bolt file tree. Data: the real persistent workspace listing
+// (/api/vfs — the same source the terminal drawer renders), fetched after
+// a live exec auto-saves files server-side.
+function AgentFileTree({ files }) {
+  const list = Array.isArray(files) ? files.filter(f => f && f.path) : []
+  if (list.length === 0) return null
+  const shown = list.slice(0, 6)
+  return (
+    <div className="mb-1.5 max-w-full turn show" data-agent-files="true">
+      <div className="bg-[#141414] border border-white/10 rounded-xl overflow-hidden">
+        <div className="px-3 py-2 flex items-center justify-between border-b border-white/5">
+          <div className="flex items-center gap-2">
+            <svg className="shrink-0" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{ color: '#a3a3a3' }}><path d="M13 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z" /><polyline points="13 2 13 9 20 9" /></svg>
+            <span className="text-[12px] font-medium text-gray-300">Files</span>
+          </div>
+          <span className="text-[10px] text-gray-500">{list.length} file{list.length === 1 ? '' : 's'}</span>
+        </div>
+        <div className="p-2 flex flex-col gap-0.5 text-[12px] font-mono text-gray-400">
+          {shown.map((f, idx) => (
+            <div key={idx} className="flex items-center gap-2 px-2 py-1 hover:bg-white/5 rounded cursor-pointer min-w-0">
+              <svg className="shrink-0" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#ef4444" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="16 18 22 12 16 6" /><polyline points="8 6 2 12 8 18" /></svg>
+              <span className="truncate min-w-0">{String(f.path).split('/').pop()}</span>
+              {f.size > 0 && <span className="text-[10px] text-gray-500 ml-auto shrink-0">{f.size > 1024 ? `${(f.size / 1024).toFixed(1)} KB` : `${f.size} B`}</span>}
+            </div>
+          ))}
+          {list.length > shown.length && (
+            <div className="px-2 py-1 text-[10px] text-gray-500">+{list.length - shown.length} more in workspace</div>
+          )}
+        </div>
+      </div>
+    </div>
+  )
+}
+
+// v5.30.50 — pure display diff between two artifact versions (module
+// scope so tests can eval it). Prefix/suffix trim is O(n): the unchanged
+// head/tail collapse and the middle is the replaced region — honest
+// +/- counts without a full LCS on code that can be hundreds of KB.
+function computeArtifactDiff(oldCode, newCode) {
+  const a = String(oldCode || '').split('\n')
+  const b = String(newCode || '').split('\n')
+  let start = 0
+  while (start < a.length && start < b.length && a[start] === b[start]) start++
+  let endA = a.length - 1
+  let endB = b.length - 1
+  while (endA >= start && endB >= start && a[endA] === b[endB]) { endA--; endB-- }
+  const removed = a.slice(start, endA + 1)
+  const added = b.slice(start, endB + 1)
+  return {
+    removed,
+    added,
+    contextBefore: a.slice(Math.max(0, start - 2), start),
+    contextAfter: a.slice(endA + 1, endA + 3),
+    firstLine: Math.max(0, start - 2) + 1,
+    same: removed.length === 0 && added.length === 0,
+  }
+}
+
+// v5.30.50 — find the previous assistant artifact this one replaces (same
+// title, earlier in the conversation, different code).
+function findPrevArtifact(msgs, idx, artifact) {
+  if (!artifact || typeof artifact.code !== 'string' || !artifact.code.trim()) return null
+  const title = String(artifact.title || '')
+  if (!Array.isArray(msgs)) return null
+  for (let i = idx - 1; i >= 0; i--) {
+    const m = msgs[i]
+    if (!m || m.role !== 'assistant' || !Array.isArray(m.artifacts)) continue
+    for (let j = m.artifacts.length - 1; j >= 0; j--) {
+      const cand = m.artifacts[j]
+      if (cand && typeof cand.code === 'string' && String(cand.title || '') === title && cand.code.trim()) return cand
+    }
+  }
+  return null
+}
+
+// Block 4 — Cursor diff view. Real trigger: this turn's artifact replaces
+// an earlier artifact with the same title. Accept keeps the new version
+// and dismisses the review; Reject reruns the turn.
+function ArtifactDiffCard({ title, diff, onAccept, onReject, canAct }) {
+  if (!diff || diff.same) return null
+  const CAP = 8
+  const removedShown = diff.removed.slice(0, CAP)
+  const addedShown = diff.added.slice(0, CAP)
+  const addedTotal = diff.added.length
+  const removedTotal = diff.removed.length
+  return (
+    <div className="mb-1.5 max-w-full turn show" data-artifact-diff="true">
+      <div className="bg-[#141414] border border-white/10 rounded-xl overflow-hidden">
+        <div className="px-3 py-2 bg-[#1a1a1a] flex items-center justify-between border-b border-white/5">
+          <div className="flex items-center gap-2 min-w-0">
+            <svg className="shrink-0" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#ef4444" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="16 18 22 12 16 6" /><polyline points="8 6 2 12 8 18" /></svg>
+            <span className="text-[12px] font-medium text-gray-300 font-mono truncate">{title || 'artifact'}</span>
+          </div>
+          <span className="text-[10px] text-gray-500 shrink-0 ml-2">+{addedTotal} -{removedTotal}</span>
+        </div>
+        <div className="p-3 font-mono text-[12px] leading-loose bg-[#0a0a0a] overflow-x-auto">
+          {diff.contextBefore.map((line, idx) => (
+            <div key={`cb${idx}`} className="text-gray-500 opacity-50 px-2 whitespace-pre">{line.length > 80 ? line.slice(0, 80) + '…' : line}</div>
+          ))}
+          {removedShown.map((line, idx) => (
+            <div key={`r${idx}`} className="diff-line-remove px-2 text-red-300 whitespace-pre"><span className="opacity-50 mr-2">-</span>{line.length > 80 ? line.slice(0, 80) + '…' : line}</div>
+          ))}
+          {removedTotal > removedShown.length && <div className="px-2 text-gray-500 opacity-50">… {removedTotal - removedShown.length} more removed</div>}
+          {addedShown.map((line, idx) => (
+            <div key={`a${idx}`} className="diff-line-add px-2 text-green-300 whitespace-pre"><span className="opacity-50 mr-2">+</span>{line.length > 80 ? line.slice(0, 80) + '…' : line}</div>
+          ))}
+          {addedTotal > addedShown.length && <div className="px-2 text-gray-500 opacity-50">… {addedTotal - addedShown.length} more added</div>}
+          {diff.contextAfter.map((line, idx) => (
+            <div key={`ca${idx}`} className="text-gray-500 opacity-50 px-2 whitespace-pre">{line.length > 80 ? line.slice(0, 80) + '…' : line}</div>
+          ))}
+        </div>
+        <div className="px-3 py-2 border-t border-white/5 flex items-center justify-end gap-2 bg-[#141414]">
+          <button
+            onClick={onReject}
+            disabled={!canAct}
+            className="px-3 py-1.5 bg-transparent hover:bg-white/5 text-gray-400 text-[11px] font-medium rounded transition-colors flex items-center gap-1 disabled:opacity-40 cursor-pointer"
+          >
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M18 6 6 18" /><path d="m6 6 12 12" /></svg>
+            Reject
+          </button>
+          <button
+            onClick={onAccept}
+            disabled={!canAct}
+            className="px-3 py-1.5 bg-green-500/10 hover:bg-green-500/20 border border-green-500/20 text-green-400 text-[11px] font-medium rounded transition-colors flex items-center gap-1 disabled:opacity-40 cursor-pointer"
+          >
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="20 6 9 17 4 12" /></svg>
+            Accept
+          </button>
+        </div>
+      </div>
+    </div>
+  )
+}
+
+// Block 5 — Replit/Z.ai artifact preview. Real data: msg.artifacts (the
+// saved artifact cards). HTML artifacts render a real sandboxed preview
+// iframe; every other type gets the mockup's skeleton surface. The
+// deploy-failure pill (v5.30.49) lives in the footer where the mockup
+// puts its status line.
+function ArtifactPreviewCard({ artifact, onOpen, deployFailed, onRetry, canRetry }) {
+  const type = String(artifact?.type || 'unknown')
+  const title = String(artifact?.title || '')
+  const isHtml = type === 'html' && typeof artifact?.code === 'string' && artifact.code.trim()
+  return (
+    <div className="mb-1.5 max-w-full turn show" data-artifact-preview={type.toLowerCase()}>
+      <div className="bg-[#141414] border border-white/10 rounded-2xl overflow-hidden">
+        <div className="px-4 py-2.5 bg-[#1a1a1a] flex items-center justify-between border-b border-white/5">
+          <div className="flex items-center gap-2 min-w-0">
+            <svg className="shrink-0" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#ef4444" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="2" y="3" width="20" height="14" rx="2" ry="2" /><line x1="8" y1="21" x2="16" y2="21" /><line x1="12" y1="17" x2="12" y2="21" /></svg>
+            <span className="text-[12px] font-medium text-gray-300 truncate">Live Preview: {title || type.toUpperCase()}</span>
+          </div>
+          <button
+            onClick={onOpen}
+            className="text-[11px] text-white bg-white/10 px-2 py-1 rounded hover:bg-white/20 transition-colors shrink-0 cursor-pointer"
+          >
+            Open
+          </button>
+        </div>
+        {isHtml ? (
+          <div className="h-32 overflow-hidden border-b border-white/5 bg-white relative">
+            <iframe
+              srcDoc={artifact.code}
+              sandbox="allow-scripts"
+              title={title || `${type} artifact preview`}
+              className="w-[400%] h-[400%] origin-top-left scale-[0.25] border-0 pointer-events-none"
+            />
+          </div>
+        ) : (
+          <div className="h-32 bg-gradient-to-br from-gray-900 to-black flex items-center justify-center border-b border-white/5 relative">
+            <div className="absolute top-4 left-4 w-8 h-8 rounded-full bg-red-500/20" />
+            <div className="absolute top-4 left-14 h-2 w-20 bg-white/10 rounded" />
+            <div className="text-center">
+              <div className="w-24 h-2 bg-white/20 rounded mx-auto mb-2" />
+              <div className="w-16 h-2 bg-white/10 rounded mx-auto" />
+            </div>
+          </div>
+        )}
+        <div className="px-4 py-3 flex items-center justify-between gap-2">
+          {deployFailed ? (
+            <span
+              className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-amber-500/[0.07] border border-amber-500/25 text-[11px] text-amber-300/90 min-w-0"
+              data-deploy-pill="true"
+              title={deployFailed.timedOut
+                ? 'Deployment timed out. The HTML artifact is saved, but the live preview could not be generated.'
+                : 'The deployment failed — the artifact is saved. Retry the turn to deploy again.'}
+            >
+              <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="shrink-0"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z" /><line x1="12" y1="9" x2="12" y2="13" /><line x1="12" y1="17" x2="12.01" y2="17" /></svg>
+              <span className="truncate">Status: Deploy Failed{deployFailed.timedOut ? ' (timed out)' : ''}</span>
+              <button
+                onClick={onRetry}
+                disabled={!canRetry}
+                className="inline-flex items-center gap-1 font-medium text-amber-200 hover:text-amber-100 disabled:opacity-50 transition-colors cursor-pointer shrink-0"
+              >
+                (Retry)
+              </button>
+            </span>
+          ) : (
+            <span className="text-[11px] text-gray-500 truncate min-w-0">{type.toUpperCase()} artifact{title ? ` · ${title}` : ''}</span>
+          )}
+          <button
+            onClick={onOpen}
+            className="text-[11px] font-medium text-white bg-white/10 px-3 py-1.5 rounded-lg hover:bg-white/20 transition-colors flex items-center gap-1 shrink-0 cursor-pointer"
+          >
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="18" cy="18" r="3" /><circle cx="6" cy="6" r="3" /><path d="M6 21V9a9 9 0 0 0 9 9" /></svg>
+            Apply Changes
+          </button>
+        </div>
       </div>
     </div>
   )
@@ -469,8 +813,8 @@ function ReasoningBlock({ text, streaming, tool }) {
 // a 28px icon: `before:` pseudo extends the tap zone) and touch-action
 // manipulation (no 300ms delay / double-tap-zoom interference on mobile).
 const AB_HIT = "relative before:content-[''] before:absolute before:-inset-1.5 before:rounded-md [touch-action:manipulation]"
-const AB_BTN = `w-7 h-7 flex items-center justify-center rounded-lg text-[#525252] hover:text-[#e2e2e2] hover:bg-white/[0.05] transition-colors disabled:opacity-40 ${AB_HIT}`
-const AB_BTN_ACTIVE = `w-7 h-7 flex items-center justify-center rounded-lg text-[#e2e2e2] bg-white/[0.08] transition-colors ${AB_HIT}`
+const AB_BTN = `w-7 h-7 flex items-center justify-center rounded-lg text-gray-500 hover:text-gray-300 hover:bg-white/[0.05] transition-colors disabled:opacity-40 ${AB_HIT}`
+const AB_BTN_ACTIVE = `w-7 h-7 flex items-center justify-center rounded-lg text-gray-300 bg-white/[0.08] transition-colors ${AB_HIT}`
 
 // v5.30.17 — sanitize a persisted feedback map (chat_sessions.feedback jsonb
 // is keyed by message index as a STRING after a JSONB round-trip; indexes
@@ -690,6 +1034,21 @@ export default function ChatClient() {
   const [liveReasoning, setLiveReasoning] = useState('')
   const liveReasoningRef = useRef('')
   const [liveToolName, setLiveToolName] = useState(null)
+  // v5.30.50 — Hybrid Agent live surfaces for the streaming turn: task
+  // cards (status events), the inline exec terminal (exec/done events)
+  // and the workspace file listing (fetched after a live exec). Tasks and
+  // exec hand over to their persisted equivalents when the turn settles;
+  // files stay on the last row until the next send (no per-message
+  // attribution exists — the card only claims the live truth).
+  const [liveTasks, setLiveTasks] = useState([])
+  const [liveExec, setLiveExec] = useState(null)
+  const liveExecRef = useRef(null)
+  useEffect(() => { liveExecRef.current = liveExec }, [liveExec])
+  const [liveFiles, setLiveFiles] = useState(null)
+  // v5.30.50 — artifact diff reviews the user dismissed (Accept): keyed
+  // by message index; a rerun/refresh brings the review back with the
+  // turn's next version.
+  const [diffDismissed, setDiffDismissed] = useState({})
 
   // Settings navigation helpers with slide direction
   const settingsPush = useCallback((page) => {
@@ -1515,6 +1874,15 @@ export default function ChatClient() {
       }
       else msg.notice = 'error'
     }
+    // v5.30.50 — successful turns carry the tool ledger for the Hybrid
+    // Agent task board (failed turns attach it through the notice branch
+    // above, which already renders the steps on the notice card).
+    if (!msg.notice && data.checkpoint && typeof data.checkpoint === 'object' && Array.isArray(data.checkpoint.steps) && data.checkpoint.steps.length > 0) {
+      msg.checkpoint = {
+        steps: data.checkpoint.steps.slice(0, 20),
+        total: Number(data.checkpoint.total) || data.checkpoint.steps.length,
+      }
+    }
     if (data.searchUsed) {
       msg.searchUsed = true
       msg.searchQuery = data.searchQuery || ''
@@ -1786,6 +2154,11 @@ export default function ChatClient() {
     const requestId = (retryConvo && lastRequestIdRef.current) ? lastRequestIdRef.current : crypto.randomUUID()
     lastRequestIdRef.current = requestId
     if (!retryConvo && !q && !attachedFile) return
+    // v5.30.50 — a fresh turn resets the Hybrid Agent live surfaces: the
+    // workspace listing belongs to the previous turn (cleared), and stale
+    // diff dismissals must not hide the next turn's review.
+    setLiveFiles(null)
+    setDiffDismissed({})
 
     // Hoisted so the retry path (retryConvo set) skips straight to the fetch
     let newMessages = retryConvo || null
@@ -1970,16 +2343,47 @@ export default function ChatClient() {
               // shows the live activity line (image tools keep their own
               // shimmer card; exec tools are handed to the terminal below).
               if (evt.tool !== 'screenshot_page') setLiveToolName(String(evt.tool).slice(0, 40))
+              // v5.30.50 — its task board card (Active, spinner, progress)
+              if (evt.tool !== 'screenshot_page' && evt.tool !== 'generate_image') {
+                setLiveTasks(prev => [...prev.slice(-11), { tool: String(evt.tool).slice(0, 40), active: true, ok: null, note: '' }])
+              }
             } else if (evt.type === 'status' && evt.phase === 'exec') {
               // v5.13 — AI called an exec tool: auto-switch to Live Terminal
               // and mirror the process (code → executing → output).
               setLiveToolName(null) // the terminal card owns the surface now
               openTerminalForExec(evt)
+              // v5.30.50 — the inline Bolt terminal card mirrors the run
+              setLiveExec({
+                lang: LANG_NAMES[evt.language_id] || 'code',
+                code: String(evt.code || '').split('\n').slice(0, 12).join('\n'),
+                running: true,
+                output: '',
+                exitCode: null,
+                success: true,
+              })
             } else if (evt.type === 'status' && evt.phase === 'done') {
               // v5.13 — exec finished: show the output in the terminal, then
               // auto-return to the conversation after a short read window.
               setLiveToolName(null)
               finishTerminalExec(evt)
+              // v5.30.50 — mark the task card done, attach the real output to
+              // the inline terminal card, refresh the workspace listing when
+              // an exec ran (its auto-save puts new files there).
+              const okNow = evt.success !== false
+              setLiveTasks(prev => {
+                const next = prev.slice()
+                for (let k = next.length - 1; k >= 0; k--) {
+                  if (next[k].active && (!evt.tool || next[k].tool === evt.tool)) {
+                    next[k] = { ...next[k], active: false, ok: okNow, note: okNow ? '' : String(evt.output || 'failed').replace(/\s+/g, ' ').slice(0, 120) }
+                    break
+                  }
+                }
+                return next
+              })
+              setLiveExec(prev => prev
+                ? { ...prev, running: false, output: String(evt.output || ''), exitCode: evt.exit_code, success: okNow }
+                : prev)
+              if (liveExecRef.current) refreshAgentFiles()
             }
           })
         } finally {
@@ -1993,6 +2397,11 @@ export default function ChatClient() {
         liveReasoningRef.current = ''
         setLiveReasoning('')
         setLiveToolName(null)
+        // v5.30.50 — the live task cards / exec terminal hand over to their
+        // persisted equivalents (msg.checkpoint ledger / codeExecuted flags);
+        // the workspace listing stays on the last row until the next send.
+        setLiveTasks([])
+        setLiveExec(null)
         const data = finalEvent || {}
 
         // ── Empty-response auto-retry ──
@@ -2013,6 +2422,8 @@ export default function ChatClient() {
           liveReasoningRef.current = ''
           setLiveReasoning('')
           setLiveToolName(null)
+          setLiveTasks([])
+          setLiveExec(null)
           abortRef.current = null
           setLoading(false)
           sendingRef.current = false
@@ -2075,6 +2486,10 @@ export default function ChatClient() {
       liveReasoningRef.current = ''
       setLiveReasoning('')
       setLiveToolName(null)
+      // v5.30.50 — live task cards / exec terminal follow the same rule:
+      // what the stop cut off is not claimed as persisted state.
+      setLiveTasks([])
+      setLiveExec(null)
       if (err?.name === 'AbortError') {
         flushAssistantDelta() // land the tail the stop button cut off
         if (streamedReasoning.trim()) {
@@ -2641,6 +3056,27 @@ export default function ChatClient() {
     } else {
       termQueueRef.current.push({ text, color, nl })
     }
+  }
+
+  // v5.30.50 — refresh the workspace listing for the inline Files card.
+  // Same endpoint the terminal drawer renders (TerminalWorkspace); signed-in
+  // users get the real files an exec auto-saved, anonymous ones 401 and the
+  // card simply doesn't render (no invented data).
+  const refreshAgentFiles = async () => {
+    try {
+      const token = user ? ((await supabasePublic?.auth?.getSession())?.data?.session?.access_token || '') : ''
+      const res = await fetch('/api/vfs?workspace=' + encodeURIComponent(sessionId || 'default'), {
+        headers: token ? { Authorization: `Bearer ${token}` } : {},
+      })
+      if (!res.ok) return
+      const d = await res.json()
+      if (d.ok && Array.isArray(d.files) && d.files.length) {
+        setLiveFiles(d.files.slice(0, 12).map(f => ({
+          path: String(f.path || f.name || '').slice(0, 120),
+          size: Number(f.size) || 0,
+        })))
+      }
+    } catch { /* listing is best-effort — the drawer remains the source of truth */ }
   }
 
   // Exec start: switch to terminal, echo the code being executed
@@ -3611,16 +4047,9 @@ export default function ChatClient() {
                         <span className="text-[11px] text-[#525252]">Searched: &quot;{msg.searchQuery}&quot;</span>
                       </div>
                     )}
-                    {msg.role === 'assistant' && msg.codeExecuted && (
-                      <div className="flex items-center gap-1.5 mb-1.5">
-                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke={msg.gpuUsed ? "#a78bfa" : msg.remoteExecUsed ? "#60a5fa" : msg.sandboxUsed ? "#f59e0b" : "#4ade80"} strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
-                          <polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/>
-                        </svg>
-                        <span className={`text-[11px] ${msg.gpuUsed ? 'text-[#a78bfa]/70' : msg.remoteExecUsed ? 'text-[#60a5fa]/70' : msg.sandboxUsed ? 'text-[#f59e0b]/70' : 'text-[#4ade80]/70'}`}>
-                          {msg.gpuUsed ? `GPU executed (${msg.accelerator || 'T4'})` : msg.remoteExecUsed ? `Remote executed (${msg.execLanguage || 'python'})` : msg.sandboxUsed ? 'Sandbox executed' : 'Code executed'}
-                        </span>
-                      </div>
-                    )}
+                    {/* v5.30.50 — the compact "Code executed" pill retired: the
+                        inline Bolt terminal card (below) carries the same
+                        flags with the mockup's terminal surface. */}
                     {msg.role === 'assistant' && msg.downloadFile && (
                       <div className="mb-1.5">
                         <button
@@ -3698,6 +4127,77 @@ export default function ChatClient() {
                         tool={isStreamingRow && !msg.reasoning ? liveToolName : null}
                       />
                     )}
+                    {/* ── v5.30.50 Hybrid Agent blocks (mockup order 2/3a/3b/4) ──
+                        Each block mounts only when its real data exists: the
+                        task board from the live status pipeline or the
+                        persisted checkpoint ledger; the terminal from the
+                        real exec lifecycle events (or the honest flags after
+                        a reload); the Files card from the real workspace
+                        listing; the diff review only when this turn's
+                        artifact replaces an earlier same-titled one. ── */}
+                    {msg.role === 'assistant' && (isStreamingRow
+                      ? liveTasks.length > 0
+                      : (!notice && msg.checkpoint && Array.isArray(msg.checkpoint.steps) && msg.checkpoint.steps.length > 0)) && (
+                      <AgentTaskBoard
+                        tasks={isStreamingRow ? liveTasks : msg.checkpoint.steps}
+                        streaming={isStreamingRow}
+                        total={isStreamingRow ? liveTasks.length : msg.checkpoint.total}
+                      />
+                    )}
+                    {msg.role === 'assistant' && (isStreamingRow && liveExec ? (
+                      <AgentTerminalCard
+                        running={liveExec.running}
+                        lang={liveExec.lang}
+                        lines={(() => {
+                          const ls = []
+                          if (liveExec.code) ls.push({ text: `$ ${liveExec.code.split('\n')[0].slice(0, 120)}` })
+                          if (!liveExec.running) {
+                            String(liveExec.output || '').split('\n').filter(Boolean).slice(0, 8).forEach(l => ls.push({ text: l.slice(0, 160), ok: liveExec.success }))
+                            if (liveExec.success === false) ls.push({ text: `[Exit code: ${liveExec.exitCode != null ? liveExec.exitCode : 1}]`, error: true })
+                            else ls.push({ text: '[Done]', ok: true })
+                          }
+                          return ls
+                        })()}
+                      />
+                    ) : (!isStreamingRow && msg.codeExecuted ? (
+                      <AgentTerminalCard
+                        running={false}
+                        lang={null}
+                        lines={[{
+                          text: msg.gpuUsed
+                            ? `Executed ${msg.execLanguage || 'code'} on ${msg.accelerator || 'T4'}`
+                            : msg.remoteExecUsed
+                              ? `Executed ${msg.execLanguage || 'python'} remotely`
+                              : msg.sandboxUsed
+                                ? 'Executed in sandbox'
+                                : 'Executed code',
+                          ok: true,
+                        }]}
+                      />
+                    ) : null))}
+                    {msg.role === 'assistant' && Array.isArray(liveFiles) && liveFiles.length > 0 && i === messages.length - 1 && (
+                      <AgentFileTree files={liveFiles} />
+                    )}
+                    {msg.role === 'assistant' && !notice && !isStreamingRow && Array.isArray(msg.artifacts) && msg.artifacts.length > 0 && (() => {
+                      for (const art of msg.artifacts) {
+                        if (diffDismissed[i] === String(art.title || '')) continue
+                        const prev = findPrevArtifact(messages, i, art)
+                        if (!prev || prev.code === art.code) continue
+                        const d = computeArtifactDiff(prev.code, art.code)
+                        if (d && !d.same) {
+                          return (
+                            <ArtifactDiffCard
+                              title={art.title}
+                              diff={d}
+                              canAct={!loading}
+                              onAccept={() => setDiffDismissed(prev => ({ ...prev, [i]: String(art.title || '') }))}
+                              onReject={() => rerunFrom(i)}
+                            />
+                          )
+                        }
+                      }
+                      return null
+                    })()}
                     {/* ── v5.30.48 Generation incomplete card ──
                         The server never saves a broken artifact: a reply cut
                         mid-artifact (or over the persistence cap) lands here
@@ -3726,27 +4226,30 @@ export default function ChatClient() {
                         </div>
                       </div>
                     )}
+                    {/* ── v5.30.50 Artifact preview card (mockup block 5) ──
+                        Replaces the small artifact chips: real sandboxed
+                        iframe for HTML artifacts, the mockup's skeleton for
+                        other types, Open/Apply wired to the artifact panel,
+                        and the v5.30.49 deploy-failure pill in the footer. ── */}
                     {msg.role === 'assistant' && Array.isArray(msg.artifacts) && msg.artifacts.length > 0 && (
-                      <div className="flex flex-wrap gap-1.5 mb-1.5">
-                        {msg.artifacts.map((artifact, aIdx) => (
-                          <button
+                      <div className="flex flex-col gap-1.5 mb-1.5 w-full">
+                        {msg.artifacts.slice(0, 3).map((artifact, aIdx) => (
+                          <ArtifactPreviewCard
                             key={aIdx}
-                            onClick={() => { setActiveArtifact(artifact); setArtifactPanelOpen(true) }}
-                            className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-gradient-to-r from-red-500/10 to-rose-500/10 border border-red-500/20 hover:border-red-500/40 text-[11px] text-red-300 hover:text-red-200 transition-colors cursor-pointer"
-                          >
-                            <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z"/></svg>
-                            <span>View {artifact.type.toUpperCase()} Artifact</span>
-                            <span className="text-red-400/50">&middot; {artifact.title}</span>
-                          </button>
+                            artifact={artifact}
+                            onOpen={() => { setActiveArtifact(artifact); setArtifactPanelOpen(true) }}
+                            deployFailed={aIdx === 0 ? msg.deployFailed : null}
+                            onRetry={() => rerunFrom(i)}
+                            canRetry={!loading}
+                          />
                         ))}
                       </div>
                     )}
-                    {/* ── v5.30.49 deploy-failure status pill ──
-                        The deploy_site call failed or timed out but the build
-                        itself is saved (the artifact cards above). Small,
-                        non-intrusive amber pill with an inline Retry; the
-                        tooltip carries the full honest sentence. ── */}
-                    {msg.role === 'assistant' && msg.deployFailed && (
+                    {/* ── v5.30.49 deploy-failure status pill (fallback) ──
+                        Lives in the artifact preview footer when an artifact
+                        card rendered; this standalone pill covers the rare
+                        deployFailed row without artifacts. ── */}
+                    {msg.role === 'assistant' && msg.deployFailed && !(Array.isArray(msg.artifacts) && msg.artifacts.length > 0) && (
                       <div className="flex items-center gap-1.5 mb-1.5" data-deploy-pill="true">
                         <span
                           className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-amber-500/[0.07] border border-amber-500/25 text-[11px] text-amber-300/90"
@@ -4035,6 +4538,29 @@ export default function ChatClient() {
         {!terminalMode && (
         <div className="shrink-0 px-[min(5vw,48px)] pb-[max(16px,env(safe-area-inset-bottom))] pt-2" style={{ overflow: 'visible' }}>
           <div className="max-w-[960px] mx-auto" style={{ overflow: 'visible' }}>
+            {/* ── v5.30.50 Hybrid Agent composer chrome (mockup bottom bar) ──
+                Mode pills: the platform's REAL focus modes bound to the same
+                focusMode state the toolbar dropdown uses — the mockup's
+                Z.ai pill row, zero invented behavior. Renders once the
+                conversation exists (the empty state keeps its starters). ── */}
+            {messages.length > 0 && (
+              <div className="flex gap-2 mb-3 overflow-x-auto scrollbar-none pb-1" data-mode-pills="true">
+                {FOCUS_MODES.map((m) => {
+                  const activeMode = focusMode === m.id
+                  return (
+                    <button
+                      key={m.id}
+                      onClick={() => setFocusMode(m.id)}
+                      className={`whitespace-nowrap px-3 py-1.5 rounded-full text-[11px] font-medium flex items-center gap-1.5 transition-colors cursor-pointer border ${activeMode ? 'bg-red-600/10 border border-red-500/20 text-red-400' : 'bg-[#1a1a1a] border border-white/5 text-gray-400 hover:bg-[#222]'}`}
+                      title={t(m.descKey)}
+                    >
+                      <m.Icon size={12} className="shrink-0" />
+                      <span>{t(m.labelKey)}</span>
+                    </button>
+                  )
+                })}
+              </div>
+            )}
             {/* Suggestion pills — above chat bar, single scrollable row */}
             {messages.length === 0 && (
               <div className="flex gap-2 mb-3 overflow-x-auto scrollbar-none pb-0.5 animate-fade-up">
@@ -4050,27 +4576,36 @@ export default function ChatClient() {
                 ))}
               </div>
             )}
-            {/* ── v5.30.17 reply-reference chip ("@-mention") ──
-                Names the message being replied to; the quoted excerpt rides
-                out with the next send as blockquote context. Dismiss with ×. */}
-            {replyRef && (
-              <div data-reply-chip="true" className="mb-2 flex items-center">
-                <div className="flex items-center gap-2 bg-white/[0.04] border border-white/[0.06] rounded-lg px-2.5 py-1.5 text-[12px] max-w-full">
-                  <IconQuote size={12} className="shrink-0 text-[#FF3366]" />
-                  <span className="truncate min-w-0 text-[#737373]">
-                    <span className="text-[#e2e2e2] font-medium">{t('chat.reply.mention')} {mentionLabel(messages[replyRef.index]?.role)}</span>
-                    {' · '}
-                    <span>“{replyRef.excerpt}”</span>
-                  </span>
-                  <button
-                    onClick={() => setReplyRef(null)}
-                    className="ml-0.5 shrink-0 text-[#525252] hover:text-[#e2e2e2] transition-colors"
-                    aria-label={t('chat.reply.cancel')}
-                    title={t('chat.reply.cancel')}
-                  >
-                    <IconClose size={10} />
-                  </button>
-                </div>
+            {/* ── v5.30.50 @ Mention context bar (mockup) — the real
+                reply-reference chip in the mockup's pill skin, plus the
+                Add-context button wired to the real file picker. The quoted
+                excerpt still rides out with the next send. ── */}
+            {messages.length > 0 && (
+              <div className="mb-3 flex items-center gap-2">
+                {replyRef && (
+                  <div data-reply-chip="true" className="px-2.5 py-1 bg-red-500/10 border border-red-500/20 rounded-md text-[11px] font-mono text-red-500 flex items-center gap-1.5 max-w-full min-w-0">
+                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="shrink-0"><circle cx="12" cy="12" r="4" /><path d="M16 8v5a3 3 0 0 0 6 0v-1a10 10 0 1 0-3.92 7.94" /></svg>
+                    <span className="truncate min-w-0">
+                      {t('chat.reply.mention')} {mentionLabel(messages[replyRef.index]?.role)} · {replyRef.excerpt}
+                    </span>
+                    <button
+                      onClick={() => setReplyRef(null)}
+                      className="ml-1 shrink-0 hover:text-white transition-colors cursor-pointer"
+                      aria-label={t('chat.reply.cancel')}
+                      title={t('chat.reply.cancel')}
+                    >
+                      <IconClose size={10} />
+                    </button>
+                  </div>
+                )}
+                <button
+                  onClick={() => fileInputRef.current?.click()}
+                  className="px-2.5 py-1 bg-[#1a1a1a] border border-white/5 rounded-md text-[11px] font-medium text-gray-400 flex items-center gap-1.5 hover:bg-[#222] transition-colors shrink-0 cursor-pointer"
+                  title="Add context"
+                >
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="shrink-0"><circle cx="12" cy="12" r="4" /><path d="M16 8v5a3 3 0 0 0 6 0v-1a10 10 0 1 0-3.92 7.94" /></svg>
+                  <span>Add context</span>
+                </button>
               </div>
             )}
             {/* Voice toast notification */}

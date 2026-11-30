@@ -227,6 +227,33 @@ function classifyGenerationFailure(err) {
   return 'provider'
 }
 
+// ── v5.30.50 Hybrid Agent task board ──────────────────────────
+// The checkpoint ledger (every planned/executed tool step, v5.30.46) used
+// to reach the client ONLY through genRecorder.fail on recorded failures.
+// The task board renders it on every turn that ran tools, so the ledger is
+// read back out of the recorder snapshot and merged into the done payload,
+// the disconnect-guard finish and the graceful-stop payload — the live
+// event, the reconnect buffer and the saved message all carry the same
+// steps the client renders.
+function recorderCheckpoint(genRecorder) {
+  try {
+    const meta = genRecorder?.snapshot?.().meta
+    const cp = meta && typeof meta === 'object' && !Array.isArray(meta) ? meta.checkpoint : null
+    if (cp && typeof cp === 'object' && Array.isArray(cp.steps) && cp.steps.length > 0) {
+      return {
+        steps: cp.steps.slice(-20).map(s => (s && typeof s === 'object') ? {
+          seq: Number(s.seq) || 0,
+          tool: String(s.tool || 'step').slice(0, 40),
+          ok: s.ok !== false,
+          note: String(s.note || '').replace(/\s+/g, ' ').trim().slice(0, 160),
+        } : null).filter(Boolean),
+        total: Number(cp.total) || cp.steps.length,
+      }
+    }
+  } catch {}
+  return null
+}
+
 // ── v5.30.49 Reasoning tap ─────────────────────────────────────
 // Reasoning models (gpt-oss planning pass, qwen thinking mode) leak
 // <think>…</think> / <thought>…</thought> blocks into the STREAM. Until
@@ -1387,7 +1414,7 @@ async function processChat(req, body, _send, conn) {
             }, { onConflict: 'id' })
           } catch (_) {}
         }
-        try { await genRecorder?.finish({ reply, model, interrupted: true, searchUsed: false, ...(cleanDg.length > 0 ? { artifacts: cleanDg } : {}), ...(incompleteArtifact ? { artifactIncomplete: incompleteArtifact } : {}) }) } catch {}
+        try { await genRecorder?.finish({ reply, model, interrupted: true, searchUsed: false, ...(recorderCheckpoint(genRecorder) ? { checkpoint: recorderCheckpoint(genRecorder) } : {}), ...(cleanDg.length > 0 ? { artifacts: cleanDg } : {}), ...(incompleteArtifact ? { artifactIncomplete: incompleteArtifact } : {}) }) } catch {}
         try { await pushIfDisconnected({ title: 'Kivora', body: 'Your reply is ready.', url: '/chat' }, { force: true }) } catch {}
         console.warn(`[chat] disconnect guard finalized session ${sessionId || '?'} with ${reply.length} chars`)
       },
@@ -1412,6 +1439,9 @@ async function processChat(req, body, _send, conn) {
         const incompleteArtifact = detectIncompleteArtifact(raw0) || findOversizedArtifact(artifactsG)
         const cleanG = persistableArtifacts(artifactsG)
         const reasoningText = reasoningCapture?.reasoning?.() || ''
+        // v5.30.50 — the task ledger rides the graceful stop too: a turn cut
+        // mid-task shows exactly which steps completed on the task board.
+        const taskLedgerG = recorderCheckpoint(genRecorder)
         // No visible draft AND nothing partially built — nothing to keep;
         // fall through to the honest terminal error card.
         if (!reply.trim() && cleanG.length === 0 && !incompleteArtifact) return false
@@ -1424,6 +1454,7 @@ async function processChat(req, body, _send, conn) {
           model,
           searchUsed: false,
           ...(stopped ? { generationStopped: true, stopReason: failureKind } : {}),
+          ...(taskLedgerG ? { checkpoint: taskLedgerG } : {}),
           ...(cleanG.length > 0 ? { artifacts: sanitizeArtifactList(cleanG) } : {}),
           ...(incompleteArtifact ? { artifactIncomplete: incompleteArtifact } : {}),
           ...(reasoningText ? { reasoning: reasoningText } : {}),
@@ -1444,6 +1475,7 @@ async function processChat(req, body, _send, conn) {
             if (cleanG.length > 0) assistantMsg.artifacts = cleanG
             if (incompleteArtifact) assistantMsg.artifactIncomplete = incompleteArtifact
             if (reasoningText) assistantMsg.reasoning = reasoningText
+            if (taskLedgerG) assistantMsg.checkpoint = taskLedgerG
             if (stopped) assistantMsg.generationStopped = true
             await admin.from('chat_sessions').upsert({
               id: sessionId, user_id: chatUser.id,
@@ -2061,6 +2093,10 @@ async function processChat(req, body, _send, conn) {
       const cleanArtifacts = sanitizeArtifactList(persistableArtifacts(artifacts))
       if (cleanArtifacts.length > 0) response.artifacts = cleanArtifacts
       if (incompleteArtifact) response.artifactIncomplete = incompleteArtifact
+      // v5.30.50 — the task board: expose the checkpoint ledger on successful
+      // turns that ran tools (it used to ride failures only).
+      const taskLedger = recorderCheckpoint(genRecorder)
+      if (taskLedger) response.checkpoint = taskLedger
 
       // Save session (v5.30.45 — moved here from above the metadata loop:
       // the durable image ref (response.imageUrl) only exists after that
@@ -2087,6 +2123,7 @@ async function processChat(req, body, _send, conn) {
           if (incompleteArtifact) assistantMsg.artifactIncomplete = incompleteArtifact
           if (turnReasoning) assistantMsg.reasoning = turnReasoning
           if (deployFailed) assistantMsg.deployFailed = deployFailed
+          if (taskLedger) assistantMsg.checkpoint = taskLedger
           if (response.imageUrl) {
             assistantMsg.image = {
               url: response.imageUrl,

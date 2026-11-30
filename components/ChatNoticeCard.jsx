@@ -3,18 +3,19 @@
 import Link from 'next/link'
 
 // ── Chat Notice Card ───────────────────────────────────────────
-// In-chat notification card that mirrors the ComingSoonPopup design
-// language: dark neutral surface (#111 / #262626 border, rounded-2xl),
-// centered tinted icon badge, bold title, muted body and a full-width
-// action button. Used for upgrade nudges, quota / daily-limit notices
-// and error messages inside the AI chat stream.
+// In-chat notification card. v5.30.50 — reskinned onto the Kivora Hybrid
+// Agent UI mockup's ACTION CARD (block 7): #141414 surface, white/10
+// border, rounded-2xl, left-aligned tinted icon circle, white title,
+// gray-400 body and the white pill CTA (bg-white text-black rounded-xl,
+// active:scale-95). Used for upgrade nudges, quota / daily-limit notices,
+// checkpoint resumes, graceful-stop cards and error messages inside the
+// AI chat stream.
 //
-// v5.30.49 — the dedicated red error treatment is RETIRED. A failure now
-// reads on the platform's neutral card (matching the Kivora Offline
-// mockup): calm surface, muted icon, white title, #a3a3a3 body and the
-// platform's white pill CTA. The `error` tone keeps a faint red tint on
-// the icon badge only (the platform's single accent), and the new
-// `stopped` tone (graceful saved-draft card) is fully neutral.
+// v5.30.49 — the dedicated red error treatment is RETIRED. A failure reads
+// on the platform's neutral card: calm surface, tinted icon badge only,
+// white title, gray body and the platform's white pill CTA. The `error`
+// tone keeps a faint red tint on the icon circle (the platform's single
+// accent); the `stopped` tone (graceful saved-draft card) is fully neutral.
 
 const ICON_PATHS = {
   bolt: (
@@ -57,8 +58,8 @@ const ICON_PATHS = {
 }
 
 const TONES = {
-  upgrade: { badge: 'bg-red-950/30 border-red-900/30', color: '#ef4444' },
-  quota: { badge: 'bg-amber-950/30 border-amber-900/30', color: '#f59e0b' },
+  upgrade: { badge: 'bg-red-500/10 border-red-500/20', color: '#ef4444' },
+  quota: { badge: 'bg-amber-500/10 border-amber-500/20', color: '#f59e0b' },
   // v5.30.49 — calm failure: neutral card, faint red tint on the badge only
   // (the platform's accent), white pill CTA below.
   error: { badge: 'bg-red-500/[0.07] border-red-500/20', color: '#f87171' },
@@ -66,7 +67,7 @@ const TONES = {
   stopped: { badge: 'bg-white/[0.04] border-white/[0.06]', color: '#a3a3a3' },
   // v5.30.46 — checkpoint: calm, non-alarming surface for "stopped mid-task,
   // nothing lost". Deliberately NOT the red error treatment.
-  checkpoint: { badge: 'bg-sky-950/30 border-sky-900/40', color: '#38bdf8' },
+  checkpoint: { badge: 'bg-sky-500/10 border-sky-500/20', color: '#38bdf8' },
 }
 
 export default function ChatNoticeCard({
@@ -81,41 +82,44 @@ export default function ChatNoticeCard({
 }) {
   const t = TONES[tone] || TONES.error
   const glyph = ICON_PATHS[icon] || ICON_PATHS.warning
-  // v5.30.49 — failure-family tones (error / stopped) use the platform's
-  // white pill CTA (Kivora Offline mockup language); the other tones keep
-  // the existing dark action button.
-  const pillCta = tone === 'error' || tone === 'stopped'
   const stepList = Array.isArray(steps) ? steps.filter(s => s && typeof s === 'object') : []
   return (
     <div
-      // One calm neutral surface for every tone — the platform card.
-      className="bg-[#111] border border-[#262626] rounded-2xl px-6 py-6 max-w-sm text-center shadow-2xl"
+      // One calm neutral surface for every tone — the mockup's action card.
+      className="turn show bg-[#141414] border border-white/10 rounded-2xl p-4 mt-1 max-w-full"
       data-chat-notice={tone}
     >
-      <div className={`w-14 h-14 border rounded-2xl flex items-center justify-center mx-auto mb-4 ${t.badge}`}>
-        <svg
-          width="26"
-          height="26"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke={t.color}
-          strokeWidth="2"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        >
-          {glyph}
-        </svg>
+      <div className="flex items-center gap-3 mb-3">
+        <div className={`w-8 h-8 rounded-full border flex items-center justify-center shrink-0 ${t.badge}`}>
+          <svg
+            width="15"
+            height="15"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke={t.color}
+            strokeWidth="2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          >
+            {glyph}
+          </svg>
+        </div>
+        <h3 className="text-[14px] font-semibold text-white">{title}</h3>
       </div>
-      <h3 className="text-white text-[15px] font-bold mb-2">{title}</h3>
-      {body && <p className="text-[13px] leading-relaxed mb-4 break-words text-[#a3a3a3]">{body}</p>}
-      {/* v5.30.46 — checkpoint step list: what completed / what failed */}
+      {body && <p className="text-[13px] text-gray-400 mb-4 leading-relaxed break-words">{body}</p>}
+      {/* v5.30.46 — checkpoint step list: what completed / what failed
+          (mockup step rows: green check / red spinner) */}
       {stepList.length > 0 && (
-        <ul className="mb-4 space-y-1.5 text-left" data-checkpoint-steps="true">
+        <ul className="mb-4 space-y-2 text-left" data-checkpoint-steps="true">
           {stepList.slice(0, 8).map((s, idx) => (
-            <li key={idx} className="flex items-start gap-2 text-[12px] leading-snug">
-              <span className={`mt-0.5 shrink-0 inline-flex w-3.5 h-3.5 rounded-full border items-center justify-center text-[9px] font-bold ${s.ok ? 'border-emerald-500/60 text-emerald-400' : 'border-amber-500/60 text-amber-400'}`}>{s.ok ? '✓' : '!'}</span>
-              <span className="text-[#a3a3a3] break-words">
-                <span className="text-[#e5e5e5] font-medium">{s.tool}</span>{s.note ? ` — ${s.note}` : ''}
+            <li key={idx} className="flex items-start gap-2.5 text-[13px] leading-snug step-animate">
+              {s.ok ? (
+                <svg className="shrink-0 mt-0.5" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#22c55e" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" /><polyline points="22 4 12 14.01 9 11.01" /></svg>
+              ) : (
+                <svg className="animate-spin shrink-0 mt-0.5" width="16" height="16" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" stroke="#404040" strokeWidth="2.5" /><path d="M21 12a9 9 0 0 0-9-9" stroke="#ef4444" strokeWidth="2.5" strokeLinecap="round" /></svg>
+              )}
+              <span className="text-gray-400 break-words min-w-0">
+                <span className="text-gray-300 font-medium">{s.tool}</span>{s.note ? ` — ${s.note}` : ''}
               </span>
             </li>
           ))}
@@ -124,11 +128,7 @@ export default function ChatNoticeCard({
       {actionLabel && actionHref && (
         <Link
           href={actionHref}
-          className={
-            pillCta
-              ? 'block w-full py-2.5 bg-white hover:bg-[#e5e5e5] text-black rounded-full text-sm font-semibold transition-colors'
-              : 'block w-full py-2.5 bg-[#1a1a1a] border border-[#262626] hover:border-[#3a3a3a] text-white rounded-xl text-sm font-medium transition-colors'
-          }
+          className="flex w-full py-2.5 bg-white text-black text-[13px] font-semibold rounded-xl active:scale-95 transition-transform items-center justify-center gap-1.5"
         >
           {actionLabel}
         </Link>
@@ -136,11 +136,7 @@ export default function ChatNoticeCard({
       {actionLabel && !actionHref && onAction && (
         <button
           onClick={onAction}
-          className={
-            pillCta
-              ? 'w-full py-2.5 bg-white hover:bg-[#e5e5e5] text-black rounded-full text-sm font-semibold transition-colors active:scale-[0.98]'
-              : 'w-full py-2.5 bg-[#1a1a1a] border border-[#262626] hover:border-[#3a3a3a] text-white rounded-xl text-sm font-medium transition-colors'
-          }
+          className="w-full py-2.5 bg-white text-black text-[13px] font-semibold rounded-xl active:scale-95 transition-transform flex items-center justify-center"
         >
           {actionLabel}
         </button>

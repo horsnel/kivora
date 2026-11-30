@@ -73,8 +73,8 @@ ok('resume guarded against concurrent sends', /function resumeFromCheckpoint\(i\
 
 // ── notice card component ───────────────────────────────────────────
 console.log('── ChatNoticeCard: checkpoint tone ──')
-ok('calm checkpoint tone (NOT the red error surface)', card.includes("checkpoint: { badge: 'bg-sky-950/30 border-sky-900/40', color: '#38bdf8' }"))
-ok('layers icon + steps list rendered (ok/fail badges)', card.includes('layers: (') && card.includes('data-checkpoint-steps="true"') && card.includes("s.ok ? '✓' : '!'"))
+ok('calm checkpoint tone (NOT the red error surface)', card.includes("checkpoint: { badge: 'bg-sky-500/10 border-sky-500/20', color: '#38bdf8' }"))  // v5.30.50 — badge tints moved to the mockup's 10/20 scale on the action-card skin
+ok('layers icon + steps list rendered (mockup step rows: green check / red spinner)', card.includes('layers: (') && card.includes('data-checkpoint-steps="true"') && card.includes('step-animate') && card.includes('stroke="#22c55e"'))  // v5.30.50 — the ✓/! glyphs became the mockup's SVG step icons
 
 // ── regression guards ───────────────────────────────────────────────
 console.log('── regression guards ──')
