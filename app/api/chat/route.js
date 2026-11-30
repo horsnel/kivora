@@ -181,6 +181,36 @@ function stripArtifacts(text) {
     .trim()
 }
 
+// ── v5.30.48 Artifact persistence ──────────────────────────────
+// A reply cut mid-artifact (model hit its token ceiling) leaves an
+// unclosed <artifact> tail: extractArtifacts can't match it and the
+// strip deletes it — silently losing the user's request. Detect it and
+// surface an honest 'Generation incomplete' state (never save a broken
+// artifact). Oversized code gets the same treatment: JSONB rows are
+// cheap but history fetches are not, and a half-saved HTML file is
+// worse than none.
+const ARTIFACT_CODE_CAP = 512 * 1024
+function detectIncompleteArtifact(text) {
+  // Check the LAST opening tag: earlier artifacts may be properly closed
+  // while a trailing one was cut off. A close tag after the last open
+  // means everything matched and nothing is incomplete.
+  const s = String(text || '')
+  const opens = [...s.matchAll(/<artifact\s+type="(\w+)"\s+title="([^"]*)">/g)]
+  if (opens.length === 0) return null
+  const last = opens[opens.length - 1]
+  if (s.slice(last.index).includes('</artifact>')) return null
+  return { type: last[1], title: last[2], reason: 'cut-off' }
+}
+function findOversizedArtifact(list) {
+  if (!Array.isArray(list)) return null
+  const hit = Array.isArray(list) && list.find(a => a && typeof a === 'object' && typeof a.code === 'string' && a.code.length > ARTIFACT_CODE_CAP)
+  return hit ? { type: String(hit.type || 'unknown'), title: String(hit.title || ''), reason: 'artifact-too-large' } : null
+}
+function persistableArtifacts(list) {
+  if (!Array.isArray(list)) return []
+  return list.filter(a => a && typeof a === 'object' && !(typeof a.code === 'string' && a.code.length > ARTIFACT_CODE_CAP))
+}
+
 // ── Response payload schema guards ─────────────────────────────
 // The client renders artifacts via artifact.type.toUpperCase() and cards via
 // opp.url — a non-array or a non-object item crashes the whole chat page
@@ -1201,7 +1231,19 @@ async function processChat(req, body, _send, conn) {
       onDeadline: async () => {
         interruptedFinalized = true
         const raw = (() => { try { return genRecorder?.snapshot?.().content || '' } catch { return '' } })()
-        const reply = polishReply(raw)
+        const raw0 = polishReply(raw)
+        // v5.30.48 — the disconnect save now runs the full artifact
+        // pipeline: a drop AFTER the artifact streamed still persists the
+        // card (previously this site saved the raw blob / lost the payload
+        // entirely — the "renders, then disappears on reload" report), and
+        // a drop MID-artifact becomes an honest incomplete state.
+        const artifactsDg = extractArtifacts(raw0)
+        const reply = stripArtifacts(raw0)
+        const incompleteArtifact = detectIncompleteArtifact(raw0) || findOversizedArtifact(artifactsDg)
+        const assistantMsg = { role: 'assistant', content: reply }
+        const cleanDg = persistableArtifacts(artifactsDg)
+        if (cleanDg.length > 0) assistantMsg.artifacts = cleanDg
+        if (incompleteArtifact) assistantMsg.artifactIncomplete = incompleteArtifact
         if (!reply || !reply.trim()) {
           // Nothing usable streamed before the drop — record an honest
           // terminal state so a reconnecting client sees a notice instead of
@@ -1223,12 +1265,12 @@ async function processChat(req, body, _send, conn) {
             }
             await admin.from('chat_sessions').upsert({
               id: sessionId, user_id: chatUser.id,
-              messages: [...storedHistory(messages, storedUserMsg), { role: 'assistant', content: reply }],
+              messages: [...storedHistory(messages, storedUserMsg), assistantMsg],
               updated_at: new Date().toISOString(),
             }, { onConflict: 'id' })
           } catch (_) {}
         }
-        try { await genRecorder?.finish({ reply, model, interrupted: true, searchUsed: false }) } catch {}
+        try { await genRecorder?.finish({ reply, model, interrupted: true, searchUsed: false, ...(cleanDg.length > 0 ? { artifacts: cleanDg } : {}), ...(incompleteArtifact ? { artifactIncomplete: incompleteArtifact } : {}) }) } catch {}
         try { await pushIfDisconnected({ title: 'Kivora', body: 'Your reply is ready.', url: '/chat' }, { force: true }) } catch {}
         console.warn(`[chat] disconnect guard finalized session ${sessionId || '?'} with ${reply.length} chars`)
       },
@@ -1574,6 +1616,7 @@ async function processChat(req, body, _send, conn) {
       const isImageOnly = fastToolName === 'generate_image' || fastToolName === 'screenshot_page'
       let reply
       let artifacts = []
+      let incompleteArtifact = null
 
       if (isImageOnly) {
         // Fast path: skip second LLM call, return a minimal confirmation.
@@ -1670,6 +1713,10 @@ async function processChat(req, body, _send, conn) {
         }
         artifacts = extractArtifacts(reply)
       }
+      // v5.30.48 — a reply cut mid-artifact (or over the persistence cap)
+      // must NEVER save a broken artifact: mark it incomplete and surface
+      // the 'Generation incomplete' card with Retry instead.
+      incompleteArtifact = detectIncompleteArtifact(reply) || findOversizedArtifact(artifacts)
       // v5.30.47 — the artifact code now lives ONLY in the cards; the text
       // below the strip is what the done event, the save and the resume
       // buffer all carry.
@@ -1793,8 +1840,11 @@ async function processChat(req, body, _send, conn) {
           } catch {}
         }
       }
-      const cleanArtifacts = sanitizeArtifactList(artifacts)
+      // v5.30.48 — the live payload and the saved message carry the same
+      // persistable set; oversized artifacts degrade to the incomplete card.
+      const cleanArtifacts = sanitizeArtifactList(persistableArtifacts(artifacts))
       if (cleanArtifacts.length > 0) response.artifacts = cleanArtifacts
+      if (incompleteArtifact) response.artifactIncomplete = incompleteArtifact
 
       // Save session (v5.30.45 — moved here from above the metadata loop:
       // the durable image ref (response.imageUrl) only exists after that
@@ -1813,6 +1863,12 @@ async function processChat(req, body, _send, conn) {
           }
 
           const assistantMsg = { role: 'assistant', content: reply }
+          // v5.30.48 — structured artifact persistence: the extracted
+          // artifacts ride the saved message; the client hydrates them on
+          // reload (render-from-data, no re-parsing).
+          const cleanSaved = persistableArtifacts(artifacts)
+          if (cleanSaved.length > 0) assistantMsg.artifacts = cleanSaved
+          if (incompleteArtifact) assistantMsg.artifactIncomplete = incompleteArtifact
           if (response.imageUrl) {
             assistantMsg.image = {
               url: response.imageUrl,
@@ -1890,6 +1946,9 @@ async function processChat(req, body, _send, conn) {
       }
     }
     const artifacts = extractArtifacts(reply)
+    // v5.30.48 — incomplete detection BEFORE the strip (the strip deletes
+    // the evidence): a cut-off tail becomes the honest error state.
+    const incompleteArtifact = detectIncompleteArtifact(reply) || findOversizedArtifact(artifacts)
     // v5.30.47 — same strip on the non-streaming path (saved history + the
     // JSON response stay free of the raw artifact blob).
     reply = stripArtifacts(reply)
@@ -1911,9 +1970,14 @@ async function processChat(req, body, _send, conn) {
           storedUserMsg = { role: 'user', content: `[Image: ${imageFileName}]${imageText ? '\n' + imageText : ''}` }
         }
 
+        // v5.30.48 — artifacts persist on the JSON path too.
+        const assistantMsg = { role: 'assistant', content: reply }
+        const cleanSavedJson = persistableArtifacts(artifacts)
+        if (cleanSavedJson.length > 0) assistantMsg.artifacts = cleanSavedJson
+        if (incompleteArtifact) assistantMsg.artifactIncomplete = incompleteArtifact
         await admin.from('chat_sessions').upsert({
           id: sessionId, user_id: chatUser.id,
-          messages: [...storedHistory(messages, storedUserMsg), { role: 'assistant', content: reply }],
+          messages: [...storedHistory(messages, storedUserMsg), assistantMsg],
           updated_at: new Date().toISOString()
         }, { onConflict: 'id' })
       } catch (_) {}
@@ -1922,8 +1986,9 @@ async function processChat(req, body, _send, conn) {
     const response = { reply, model, searchUsed: false }
     const turnUsage = pickUsage(chat)
     if (turnUsage) response.usage = turnUsage
-    const cleanArtifactsJson = sanitizeArtifactList(artifacts)
+    const cleanArtifactsJson = sanitizeArtifactList(persistableArtifacts(artifacts))
     if (cleanArtifactsJson.length > 0) response.artifacts = cleanArtifactsJson
+    if (incompleteArtifact) response.artifactIncomplete = incompleteArtifact
     // Background wiki ingest (non-blocking — fire and forget)
     ingestToWiki(admin, { userMessage: lastUserMsg.content, assistantReply: reply, userId })
     if (send) {

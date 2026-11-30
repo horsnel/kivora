@@ -2478,3 +2478,32 @@ unclosed tail, multi-artifact). v53017 updated for the intentional
 strip+heal composition (92/92). Grid 36/43 = exact 7-baseline. Builds
 pass (CF 8.5s); func carries the strip regex + 10s persist ceiling,
 chunk carries the armor classes.
+
+## v5.30.48 — Persistent Canvas: structured artifact persistence
+
+The report: "artifact renders temporarily, disappears on reload — the UI
+can render it beautifully, the data doesn't persist." Diagnosis matched
+exactly: extractArtifacts pulled blocks into the LIVE payload only; all
+three session-save sites built the assistant message as {role, content}
+and dropped the payload. Worse, the disconnect-guard save ran NO extract
+and NO strip — a mid-turn drop wrote the raw blob (or lost it whole).
+
+Fixes (per the spec's persistence layer):
+1. ALL THREE save sites (main streaming, JSON, disconnect guard) now
+   persist artifacts in the saved message, size-capped at 512KB per
+   artifact (oversized → incomplete state, never a half-save).
+2. The disconnect guard runs the full extract+strip+persist pipeline —
+   the literal site of the reported bug.
+3. Cut-off detection (last-open-tag logic — the first draft flagged
+   CLOSED artifacts; the suite's functional check caught it pre-ship):
+   an unclosed tail becomes artifactIncomplete {type, title, reason} —
+   amber 'Generation incomplete' card with a working Retry (rerunFrom),
+   live AND after reload (normalizeMessage shape-guarded hydration).
+4. Render-from-data: stored artifacts hydrate via the existing
+   spread+sanitize; the strip's display guard keeps old rows clean.
+
+Tests: new v53048 suite 20/20 (functional detection incl. closed/unclosed/
+multi-artifact + cap filter). v53045 + v53047 assertions updated for the
+intentional assistantMsg shape (26/26, 18/18). Grid 37/44 = exact
+7-baseline. Builds pass (CF 8.6s); func carries the incomplete pipeline,
+chunk carries the card.

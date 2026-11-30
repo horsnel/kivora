@@ -51,8 +51,8 @@ ok('multiple artifacts all stripped', multi === 'and' && !multi.includes('<artif
 // ── route.js: strip wired on both paths ─────────────────────────────
 console.log('── route: artifact strip ──')
 ok('stripArtifacts defined (closed + unclosed + whitespace collapse)', route.includes('function stripArtifacts(text)') && route.includes('<artifact\\s+type=') && route.includes('[\\s\\S]*$/g') && route.includes(".replace(/\\n{3,}/g, '\\n\\n')"))
-ok('streaming path: strip after extraction (before done/save)', /artifacts = extractArtifacts\(reply\)\n      \}\n      \/\/ v5\.30\.47 — the artifact code now lives ONLY in the cards[\s\S]{0,220}reply = stripArtifacts\(reply\)/.test(route))
-ok('JSON path: strip before the session save', /const artifacts = extractArtifacts\(reply\)\n    \/\/ v5\.30\.47 — same strip on the non-streaming path[\s\S]{0,120}reply = stripArtifacts\(reply\)/.test(route))
+ok('streaming path: strip after extraction, incomplete detection between (v5.30.48)', /artifacts = extractArtifacts\(reply\)\n      \}\n[\s\S]{0,400}incompleteArtifact = detectIncompleteArtifact\(reply\) \|\| findOversizedArtifact\(artifacts\)\n[\s\S]{0,300}reply = stripArtifacts\(reply\)/.test(route))
+ok('JSON path: strip before the session save (incomplete detection precedes, v5.30.48)', /const artifacts = extractArtifacts\(reply\)\n[\s\S]{0,300}const incompleteArtifact = detectIncompleteArtifact\(reply\) \|\| findOversizedArtifact\(artifacts\)\n[\s\S]{0,250}reply = stripArtifacts\(reply\)/.test(route))
 
 // ── route.js: image tool resilience ────────────────────────────────
 console.log('── route: image resilience ──')

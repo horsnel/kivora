@@ -188,6 +188,18 @@ function normalizeMessage(m) {
     if (clean) msg[key] = clean
     else delete msg[key]
   }
+  // v5.30.48 — hydrate the persisted incomplete marker (stored rows), so a
+  // cut-off artifact shows its 'Generation incomplete' card after a reload
+  // too. Shape-guarded: drifted rows drop the key instead of crashing.
+  if (msg.artifactIncomplete != null) {
+    if (typeof msg.artifactIncomplete === 'object' && !Array.isArray(msg.artifactIncomplete)) {
+      msg.artifactIncomplete = {
+        type: String(msg.artifactIncomplete.type || 'unknown'),
+        title: String(msg.artifactIncomplete.title || ''),
+        reason: String(msg.artifactIncomplete.reason || 'cut-off'),
+      }
+    } else delete msg.artifactIncomplete
+  }
   // v5.30.45 — durable image refs (chat-images Storage bucket) saved in
   // chat_sessions render exactly like live-generated images after a reload
   // or session switch. The base64 copy is gone; the URL is the truth.
@@ -1457,6 +1469,15 @@ export default function ChatClient() {
     }
     const liveArtifacts = sanitizeArtifactsList(data.artifacts)
     if (liveArtifacts) msg.artifacts = liveArtifacts
+    // v5.30.48 — incomplete-artifact error state (the server never saves a
+    // broken artifact; the card offers Retry instead).
+    if (data.artifactIncomplete && typeof data.artifactIncomplete === 'object' && !Array.isArray(data.artifactIncomplete)) {
+      msg.artifactIncomplete = {
+        type: String(data.artifactIncomplete.type || 'unknown'),
+        title: String(data.artifactIncomplete.title || ''),
+        reason: String(data.artifactIncomplete.reason || 'cut-off'),
+      }
+    }
     const liveCards = sanitizeOpportunityCardsList(data.opportunityCards)
     if (liveCards) msg.opportunityCards = liveCards
     if (data.siteDeployed && data.deployUrl) {
@@ -3495,6 +3516,34 @@ export default function ChatClient() {
                           <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>
                         </svg>
                         <span className="text-[11px] text-[#60a5fa]/70">Read URL via {msg.urlReadSource || 'Jina'}</span>
+                      </div>
+                    )}
+                    {/* ── v5.30.48 Generation incomplete card ──
+                        The server never saves a broken artifact: a reply cut
+                        mid-artifact (or over the persistence cap) lands here
+                        as an error state with a working Retry. Calm amber —
+                        this is not the red error treatment. ── */}
+                    {msg.role === 'assistant' && msg.artifactIncomplete && !notice && !msg.isError && (
+                      <div className="mb-1.5 max-w-full" data-incomplete-card="true">
+                        <div className="rounded-xl border border-amber-500/25 bg-amber-500/[0.06] px-3.5 py-3">
+                          <div className="flex items-start gap-2.5">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#f59e0b" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="shrink-0 mt-0.5"><path d="M12 9v4M12 17h.01"/><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/></svg>
+                            <div className="min-w-0 flex-1">
+                              <p className="text-[13px] font-medium text-amber-300">Generation incomplete</p>
+                              <p className="text-[12px] text-[#a3a3a3] mt-0.5 break-words">
+                                The {String(msg.artifactIncomplete.type || 'artifact').toUpperCase()} artifact{msg.artifactIncomplete.title ? ` &ldquo;${msg.artifactIncomplete.title}&rdquo;` : ''} was cut off before it finished{msg.artifactIncomplete.reason === 'artifact-too-large' ? ' and is too large to save' : ''}. Nothing broken was saved.
+                              </p>
+                              <button
+                                onClick={() => rerunFrom(i)}
+                                disabled={loading}
+                                className="mt-2 inline-flex items-center gap-1.5 rounded-lg border border-amber-500/35 bg-amber-500/10 hover:bg-amber-500/20 px-3 py-1.5 text-[12px] font-medium text-amber-300 transition-colors disabled:opacity-50 cursor-pointer"
+                              >
+                                <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M1 4v6h6"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg>
+                                Retry
+                              </button>
+                            </div>
+                          </div>
+                        </div>
                       </div>
                     )}
                     {msg.role === 'assistant' && Array.isArray(msg.artifacts) && msg.artifacts.length > 0 && (
