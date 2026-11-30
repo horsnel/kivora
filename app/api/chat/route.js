@@ -1497,6 +1497,15 @@ async function processChat(req, body, _send, conn) {
       }
     }
 
+    // v5.30.51 — Agent Component Architecture on every turn: the model call
+    // itself is the compose step. The live Task Board card mounts before the
+    // first token (a real status event, not a demo timer) and flips to Ready
+    // when the visible reply is final — plain answers get the agent pipeline
+    // too, not only tool turns.
+    if (send) {
+      try { send({ type: 'status', tool: 'compose', phase: 'start' }) } catch {}
+    }
+
     let chat
     try {
       chat = send
@@ -2095,6 +2104,10 @@ async function processChat(req, body, _send, conn) {
       if (incompleteArtifact) response.artifactIncomplete = incompleteArtifact
       // v5.30.50 — the task board: expose the checkpoint ledger on successful
       // turns that ran tools (it used to ride failures only).
+      // v5.30.51 — the turn's last real step: the model composed the final
+      // visible reply after the tools ran. Recorded so the persisted board
+      // shows the full pipeline (plan → tools → compose).
+      genRecorder?.checkpoint({ seq: toolExecCount + 1, tool: 'compose', ok: true, note: 'final reply composed', total: toolTotal + 1 })
       const taskLedger = recorderCheckpoint(genRecorder)
       if (taskLedger) response.checkpoint = taskLedger
 
@@ -2142,6 +2155,8 @@ async function processChat(req, body, _send, conn) {
       // Background wiki ingest (non-blocking — fire and forget)
       ingestToWiki(admin, { userMessage: lastUserMsg.content, assistantReply: reply, userId })
       if (send) {
+        // v5.30.51 — the compose card flips to Ready when the reply is final.
+        try { send({ type: 'status', tool: 'compose', phase: 'done', success: true }) } catch {}
         await genRecorder?.finish(response)
         send({ type: 'done', ...response })
         await pushIfDisconnected({ title: 'Kivora', body: 'Your reply is ready.', url: '/chat' })
@@ -2211,6 +2226,13 @@ async function processChat(req, body, _send, conn) {
     // (only streamed turns capture one; the JSON path typically has none).
     const turnReasoning = reasoningCapture?.reasoning?.() || ''
 
+    // v5.30.51 — Agent Component Architecture on EVERY turn: a direct answer
+    // is a real compose step (the plan decided on zero tools, the model wrote
+    // the reply). The ledger rides the done payload and the saved message so
+    // the Task Board renders on plain turns too — live and after reload.
+    genRecorder?.checkpoint({ seq: 1, tool: 'compose', ok: true, note: 'direct answer — no tools needed', total: 1 })
+    const taskLedgerJson = recorderCheckpoint(genRecorder)
+
     // Save session. Identity comes from the verified JWT (chatUser),
     // never the client-supplied body userId.
     // interruptedFinalized: the disconnect guard already saved (see above).
@@ -2234,6 +2256,7 @@ async function processChat(req, body, _send, conn) {
         if (cleanSavedJson.length > 0) assistantMsg.artifacts = cleanSavedJson
         if (incompleteArtifact) assistantMsg.artifactIncomplete = incompleteArtifact
         if (turnReasoning) assistantMsg.reasoning = turnReasoning
+        if (taskLedgerJson) assistantMsg.checkpoint = taskLedgerJson
         await admin.from('chat_sessions').upsert({
           id: sessionId, user_id: chatUser.id,
           messages: [...storedHistory(messages, storedUserMsg), assistantMsg],
@@ -2249,9 +2272,13 @@ async function processChat(req, body, _send, conn) {
     const cleanArtifactsJson = sanitizeArtifactList(persistableArtifacts(artifacts))
     if (cleanArtifactsJson.length > 0) response.artifacts = cleanArtifactsJson
     if (incompleteArtifact) response.artifactIncomplete = incompleteArtifact
+    // v5.30.51 — the Task Board ledger rides the no-tools done payload too.
+    if (taskLedgerJson) response.checkpoint = taskLedgerJson
     // Background wiki ingest (non-blocking — fire and forget)
     ingestToWiki(admin, { userMessage: lastUserMsg.content, assistantReply: reply, userId })
     if (send) {
+      // v5.30.51 — the compose card flips to Ready when the reply is final.
+      try { send({ type: 'status', tool: 'compose', phase: 'done', success: true }) } catch {}
       await genRecorder?.finish(response)
       send({ type: 'done', ...response })
       await pushIfDisconnected({ title: 'Kivora', body: 'Your reply is ready.', url: '/chat' })

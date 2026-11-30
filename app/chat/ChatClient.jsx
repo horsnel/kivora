@@ -189,8 +189,8 @@ function normalizeMessage(m) {
     else delete msg[key]
   }
   // v5.30.48 — hydrate the persisted incomplete marker (stored rows), so a
-  // cut-off artifact shows its 'Generation incomplete' card after a reload
-  // too. Shape-guarded: drifted rows drop the key instead of crashing.
+  // cut-off artifact shows its Graceful Pause card after a reload too.
+  // Shape-guarded: drifted rows drop the key instead of crashing.
   if (msg.artifactIncomplete != null) {
     if (typeof msg.artifactIncomplete === 'object' && !Array.isArray(msg.artifactIncomplete)) {
       msg.artifactIncomplete = {
@@ -771,18 +771,18 @@ function ArtifactPreviewCard({ artifact, onOpen, deployFailed, onRetry, canRetry
         <div className="px-4 py-3 flex items-center justify-between gap-2">
           {deployFailed ? (
             <span
-              className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-amber-500/[0.07] border border-amber-500/25 text-[11px] text-amber-300/90 min-w-0"
+              className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#0c0c0c] border border-white/10 text-[11px] text-gray-300 min-w-0"
               data-deploy-pill="true"
               title={deployFailed.timedOut
                 ? 'Deployment timed out. The HTML artifact is saved, but the live preview could not be generated.'
                 : 'The deployment failed — the artifact is saved. Retry the turn to deploy again.'}
             >
-              <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="shrink-0"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z" /><line x1="12" y1="9" x2="12" y2="13" /><line x1="12" y1="17" x2="12.01" y2="17" /></svg>
+              <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="#ef4444" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="shrink-0"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z" /><line x1="12" y1="9" x2="12" y2="13" /><line x1="12" y1="17" x2="12.01" y2="17" /></svg>
               <span className="truncate">Status: Deploy Failed{deployFailed.timedOut ? ' (timed out)' : ''}</span>
               <button
                 onClick={onRetry}
                 disabled={!canRetry}
-                className="inline-flex items-center gap-1 font-medium text-amber-200 hover:text-amber-100 disabled:opacity-50 transition-colors cursor-pointer shrink-0"
+                className="inline-flex items-center gap-1 font-medium text-white hover:text-white/80 disabled:opacity-50 transition-colors cursor-pointer shrink-0"
               >
                 (Retry)
               </button>
@@ -4198,30 +4198,34 @@ export default function ChatClient() {
                       }
                       return null
                     })()}
-                    {/* ── v5.30.48 Generation incomplete card ──
+                    {/* ── v5.30.51 Kivora Graceful Pause card ──
                         The server never saves a broken artifact: a reply cut
                         mid-artifact (or over the persistence cap) lands here
-                        as an error state with a working Retry. Calm amber —
-                        this is not the red error treatment. ── */}
+                        as an error state with a working Retry. The v5.30.48
+                        amber warning is retired — the mockup's dark action
+                        card (bg-[#0c0c0c], red icon, white CTA) owns this
+                        surface. Never show the yellow default warning. ── */}
                     {msg.role === 'assistant' && msg.artifactIncomplete && !notice && !msg.isError && (
-                      <div className="mb-1.5 max-w-full" data-incomplete-card="true">
-                        <div className="rounded-xl border border-amber-500/25 bg-amber-500/[0.06] px-3.5 py-3">
-                          <div className="flex items-start gap-2.5">
-                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#f59e0b" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="shrink-0 mt-0.5"><path d="M12 9v4M12 17h.01"/><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/></svg>
-                            <div className="min-w-0 flex-1">
-                              <p className="text-[13px] font-medium text-amber-300">Generation incomplete</p>
-                              <p className="text-[12px] text-[#a3a3a3] mt-0.5 break-words">
-                                The {String(msg.artifactIncomplete.type || 'artifact').toUpperCase()} artifact{msg.artifactIncomplete.title ? ` &ldquo;${msg.artifactIncomplete.title}&rdquo;` : ''} was cut off before it finished{msg.artifactIncomplete.reason === 'artifact-too-large' ? ' and is too large to save' : ''}. Nothing broken was saved.
-                              </p>
-                              <button
-                                onClick={() => rerunFrom(i)}
-                                disabled={loading}
-                                className="mt-2 inline-flex items-center gap-1.5 rounded-lg border border-amber-500/35 bg-amber-500/10 hover:bg-amber-500/20 px-3 py-1.5 text-[12px] font-medium text-amber-300 transition-colors disabled:opacity-50 cursor-pointer"
-                              >
-                                <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M1 4v6h6"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg>
-                                Retry
-                              </button>
+                      <div className="mb-1.5 max-w-full" data-incomplete-card="true" data-graceful-pause="true">
+                        <div className="bg-[#0c0c0c] border border-white/10 rounded-2xl p-4">
+                          <div className="flex items-center gap-3 mb-3">
+                            <div className="w-8 h-8 rounded-full bg-red-500/10 border border-red-500/20 flex items-center justify-center shrink-0">
+                              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#ef4444" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="6" y="4" width="4" height="16" rx="1" /><rect x="14" y="4" width="4" height="16" rx="1" /></svg>
                             </div>
+                            <h3 className="text-[14px] font-semibold text-white">Generation paused</h3>
+                          </div>
+                          <p className="text-[13px] text-gray-400 mb-4 leading-relaxed break-words">
+                            The {String(msg.artifactIncomplete.type || 'artifact').toUpperCase()} artifact{msg.artifactIncomplete.title ? ` &ldquo;${msg.artifactIncomplete.title}&rdquo;` : ''} was cut off before it finished{msg.artifactIncomplete.reason === 'artifact-too-large' ? ' and is too large to save' : ''}. Nothing broken was saved — want me to try again?
+                          </p>
+                          <div className="flex gap-2">
+                            <button
+                              onClick={() => rerunFrom(i)}
+                              disabled={loading}
+                              className="flex-1 py-2.5 bg-white text-black text-[13px] font-semibold rounded-xl active:scale-95 transition-transform flex items-center justify-center gap-1.5 disabled:opacity-50 cursor-pointer"
+                            >
+                              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M1 4v6h6"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg>
+                              Retry
+                            </button>
                           </div>
                         </div>
                       </div>
@@ -4252,17 +4256,17 @@ export default function ChatClient() {
                     {msg.role === 'assistant' && msg.deployFailed && !(Array.isArray(msg.artifacts) && msg.artifacts.length > 0) && (
                       <div className="flex items-center gap-1.5 mb-1.5" data-deploy-pill="true">
                         <span
-                          className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-amber-500/[0.07] border border-amber-500/25 text-[11px] text-amber-300/90"
+                          className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#0c0c0c] border border-white/10 text-[11px] text-gray-300"
                           title={msg.deployFailed.timedOut
                             ? 'Deployment timed out. The HTML artifact is saved, but the live preview could not be generated.'
                             : 'The deployment failed — the artifact is saved. Retry the turn to deploy again.'}
                         >
-                          <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+                          <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="#ef4444" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
                           <span>Status: Deploy Failed{msg.deployFailed.timedOut ? ' (timed out)' : ''}</span>
                           <button
                             onClick={() => rerunFrom(i)}
                             disabled={loading}
-                            className="inline-flex items-center gap-1 font-medium text-amber-200 hover:text-amber-100 disabled:opacity-50 transition-colors cursor-pointer"
+                            className="inline-flex items-center gap-1 font-medium text-white hover:text-white/80 disabled:opacity-50 transition-colors cursor-pointer"
                           >
                             (Retry)
                           </button>
@@ -4538,13 +4542,39 @@ export default function ChatClient() {
         {!terminalMode && (
         <div className="shrink-0 px-[min(5vw,48px)] pb-[max(16px,env(safe-area-inset-bottom))] pt-2" style={{ overflow: 'visible' }}>
           <div className="max-w-[960px] mx-auto" style={{ overflow: 'visible' }}>
-            {/* ── v5.30.50 Hybrid Agent composer chrome (mockup bottom bar) ──
-                Mode pills: the platform's REAL focus modes bound to the same
-                focusMode state the toolbar dropdown uses — the mockup's
-                Z.ai pill row, zero invented behavior. Renders once the
-                conversation exists (the empty state keeps its starters). ── */}
-            {messages.length > 0 && (
-              <div className="flex gap-2 mb-3 overflow-x-auto scrollbar-none pb-1" data-mode-pills="true">
+            {/* ── v5.30.51 Hybrid Agent composer chrome (mockup bottom bar) ──
+                Mockup order, always visible: the @ context bar, then the Mode
+                pills, then the input. Mode pills are the platform's REAL
+                focus modes bound to the same focusMode state the toolbar
+                dropdown uses — zero invented behavior. The @ bar carries the
+                real reply-reference chip and the real file picker. ── */}
+            <div className="mb-3 flex items-center gap-2" data-context-bar="true">
+              {replyRef && (
+                <div data-reply-chip="true" className="px-2.5 py-1 bg-red-500/10 border border-red-500/20 rounded-md text-[11px] font-mono text-red-500 flex items-center gap-1.5 max-w-full min-w-0">
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="shrink-0"><circle cx="12" cy="12" r="4" /><path d="M16 8v5a3 3 0 0 0 6 0v-1a10 10 0 1 0-3.92 7.94" /></svg>
+                  <span className="truncate min-w-0">
+                    {t('chat.reply.mention')} {mentionLabel(messages[replyRef.index]?.role)} · {replyRef.excerpt}
+                  </span>
+                  <button
+                    onClick={() => setReplyRef(null)}
+                    className="ml-1 shrink-0 hover:text-white transition-colors cursor-pointer"
+                    aria-label={t('chat.reply.cancel')}
+                    title={t('chat.reply.cancel')}
+                  >
+                    <IconClose size={10} />
+                  </button>
+                </div>
+              )}
+              <button
+                onClick={() => fileInputRef.current?.click()}
+                className="px-2.5 py-1 bg-[#1a1a1a] border border-white/5 rounded-md text-[11px] font-medium text-gray-400 flex items-center gap-1.5 hover:bg-[#222] transition-colors shrink-0 cursor-pointer"
+                title="Add context"
+              >
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="shrink-0"><circle cx="12" cy="12" r="4" /><path d="M16 8v5a3 3 0 0 0 6 0v-1a10 10 0 1 0-3.92 7.94" /></svg>
+                <span>Add context</span>
+              </button>
+            </div>
+            <div className="flex gap-2 mb-3 overflow-x-auto scrollbar-none pb-1" data-mode-pills="true">
                 {FOCUS_MODES.map((m) => {
                   const activeMode = focusMode === m.id
                   return (
@@ -4560,7 +4590,6 @@ export default function ChatClient() {
                   )
                 })}
               </div>
-            )}
             {/* Suggestion pills — above chat bar, single scrollable row */}
             {messages.length === 0 && (
               <div className="flex gap-2 mb-3 overflow-x-auto scrollbar-none pb-0.5 animate-fade-up">
@@ -4574,38 +4603,6 @@ export default function ChatClient() {
                     <span>{t(labelKey)}</span>
                   </button>
                 ))}
-              </div>
-            )}
-            {/* ── v5.30.50 @ Mention context bar (mockup) — the real
-                reply-reference chip in the mockup's pill skin, plus the
-                Add-context button wired to the real file picker. The quoted
-                excerpt still rides out with the next send. ── */}
-            {messages.length > 0 && (
-              <div className="mb-3 flex items-center gap-2">
-                {replyRef && (
-                  <div data-reply-chip="true" className="px-2.5 py-1 bg-red-500/10 border border-red-500/20 rounded-md text-[11px] font-mono text-red-500 flex items-center gap-1.5 max-w-full min-w-0">
-                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="shrink-0"><circle cx="12" cy="12" r="4" /><path d="M16 8v5a3 3 0 0 0 6 0v-1a10 10 0 1 0-3.92 7.94" /></svg>
-                    <span className="truncate min-w-0">
-                      {t('chat.reply.mention')} {mentionLabel(messages[replyRef.index]?.role)} · {replyRef.excerpt}
-                    </span>
-                    <button
-                      onClick={() => setReplyRef(null)}
-                      className="ml-1 shrink-0 hover:text-white transition-colors cursor-pointer"
-                      aria-label={t('chat.reply.cancel')}
-                      title={t('chat.reply.cancel')}
-                    >
-                      <IconClose size={10} />
-                    </button>
-                  </div>
-                )}
-                <button
-                  onClick={() => fileInputRef.current?.click()}
-                  className="px-2.5 py-1 bg-[#1a1a1a] border border-white/5 rounded-md text-[11px] font-medium text-gray-400 flex items-center gap-1.5 hover:bg-[#222] transition-colors shrink-0 cursor-pointer"
-                  title="Add context"
-                >
-                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="shrink-0"><circle cx="12" cy="12" r="4" /><path d="M16 8v5a3 3 0 0 0 6 0v-1a10 10 0 1 0-3.92 7.94" /></svg>
-                  <span>Add context</span>
-                </button>
               </div>
             )}
             {/* Voice toast notification */}

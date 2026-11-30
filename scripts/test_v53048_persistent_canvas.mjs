@@ -68,7 +68,12 @@ ok('live payload uses the same persistable set (oversized degrades)', route.incl
 console.log('── client: capture + hydration + card ──')
 ok('live done handler captures artifactIncomplete (shape-guarded)', cc.includes('if (data.artifactIncomplete && typeof data.artifactIncomplete === \'object\' && !Array.isArray(data.artifactIncomplete))'))
 ok('normalizeMessage hydrates + shape-guards the marker (reload-proof)', cc.includes('msg.artifactIncomplete = {\n        type: String(msg.artifactIncomplete.type || \'unknown\'),') && cc.includes("} else delete msg.artifactIncomplete"))
-ok('Generation incomplete card: amber, Retry → rerunFrom(i)', cc.includes('data-incomplete-card="true"') && cc.includes('Generation incomplete') && cc.includes('onClick={() => rerunFrom(i)}') && cc.includes('border-amber-500/25 bg-amber-500/[0.06]') && cc.includes('Nothing broken was saved.'))
+// v5.30.51 — the card's SKIN was deliberately reskinned to the mockup's dark
+// action-card language (user rule: 'Never show the yellow default warning').
+// The amber classes and 'Generation incomplete' headline are replaced by the
+// Graceful Pause design (bg-[#0c0c0c], red pause icon, white Retry CTA); the
+// honest body copy and the working rerunFrom(i) retry are unchanged.
+ok('Generation paused card (v5.30.51 Graceful Pause skin), Retry → rerunFrom(i)', cc.includes('data-incomplete-card="true"') && cc.includes('data-graceful-pause="true"') && cc.includes('Generation paused') && cc.includes('onClick={() => rerunFrom(i)}') && cc.includes('bg-[#0c0c0c] border border-white/10 rounded-2xl p-4') && cc.includes('bg-white text-black') && cc.includes('Nothing broken was saved'))
 ok('hydration of stored artifacts unchanged (spread + sanitize)', cc.includes('const clean = key === \'artifacts\' ? sanitizeArtifactsList(arr) : sanitizeOpportunityCardsList(arr)'))
 
 // ── regression guards ───────────────────────────────────────────────
