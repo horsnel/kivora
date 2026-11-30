@@ -200,6 +200,25 @@ function normalizeMessage(m) {
       }
     } else delete msg.artifactIncomplete
   }
+  // v5.30.49 — reasoning transcript + graceful-stop / deploy-failure
+  // markers saved with the message. Same shape-guard discipline: a drifted
+  // row drops the key instead of crashing the chat page.
+  if (msg.reasoning != null) {
+    if (typeof msg.reasoning === 'string' && msg.reasoning.trim()) msg.reasoning = msg.reasoning.slice(0, 8000)
+    else delete msg.reasoning
+  }
+  if (msg.generationStopped != null) {
+    if (msg.generationStopped === true) msg.stopReason = typeof msg.stopReason === 'string' ? msg.stopReason.slice(0, 20) : 'provider'
+    else delete msg.generationStopped
+  }
+  if (msg.deployFailed != null) {
+    if (typeof msg.deployFailed === 'object' && !Array.isArray(msg.deployFailed)) {
+      msg.deployFailed = {
+        reason: String(msg.deployFailed.reason || 'deploy failed').slice(0, 120),
+        timedOut: msg.deployFailed.timedOut === true,
+      }
+    } else delete msg.deployFailed
+  }
   // v5.30.45 — durable image refs (chat-images Storage bucket) saved in
   // chat_sessions render exactly like live-generated images after a reload
   // or session switch. The base64 copy is gone; the URL is the truth.
@@ -369,6 +388,72 @@ function ImageGeneratingCard() {
             </div>
           </div>
         </div>
+      </div>
+    </div>
+  )
+}
+
+// ── v5.30.49 Reasoning block (chain-of-thought UI) ──────────────
+// The model's planning text (<think>/<thought> blocks, peeled off the
+// stream server-side) and generic tool activity render here instead of
+// flashing by as raw content. While the turn streams, the block stays
+// OPEN with a pulsing dot + spinner; once the final answer lands it
+// collapses to a quiet 'View reasoning process' summary line. Exec tools
+// and image generation keep their dedicated surfaces (Live Terminal /
+// shimmer card) — this block covers reasoning text and every other tool.
+function ReasoningBlock({ text, streaming, tool }) {
+  const [open, setOpen] = useState(!!streaming)
+  useEffect(() => {
+    if (streaming) setOpen(true)
+  }, [streaming])
+  const transcript = String(text || '')
+  const hasText = !!transcript.trim()
+  if (!hasText && !tool) return null
+  return (
+    <div className="mb-1.5 max-w-full" data-reasoning-block={streaming ? 'live' : 'done'}>
+      <div className="rounded-lg bg-[#0a0a0a] border-l-2 border-red-500 px-3 py-2.5">
+        <button
+          onClick={() => setOpen(o => !o)}
+          className="flex items-center gap-2 text-[12px] text-gray-400 hover:text-gray-200 transition-colors cursor-pointer"
+          data-reasoning-toggle="true"
+        >
+          {streaming ? (
+            <>
+              <span className="inline-block w-1.5 h-1.5 rounded-full bg-red-500 animate-pulse shrink-0" data-reasoning-pulse="true" />
+              <svg className="animate-spin shrink-0" width="12" height="12" viewBox="0 0 24 24" fill="none" data-reasoning-spinner="true">
+                <circle cx="12" cy="12" r="9" stroke="#404040" strokeWidth="2.5" />
+                <path d="M21 12a9 9 0 0 0-9-9" stroke="#ef4444" strokeWidth="2.5" strokeLinecap="round" />
+              </svg>
+              <span>{tool ? `Working — ${tool}` : 'Reasoning'}</span>
+            </>
+          ) : (
+            <>
+              <svg
+                width="12"
+                height="12"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                className="shrink-0 transition-transform"
+                style={{ transform: open ? 'rotate(90deg)' : 'rotate(0deg)' }}
+              >
+                <polyline points="9 18 15 12 9 6" />
+              </svg>
+              <span>View reasoning process</span>
+            </>
+          )}
+        </button>
+        {open && hasText && (
+          <div
+            className="mt-2 text-[13px] text-gray-400 leading-relaxed whitespace-pre-wrap break-words max-h-48 overflow-y-auto"
+            data-reasoning-text="true"
+          >
+            {transcript}
+          </div>
+        )}
       </div>
     </div>
   )
@@ -598,6 +683,13 @@ export default function ChatClient() {
   // running the generate_image tool (drives the shimmer placeholder card).
   const [streaming, setStreaming] = useState(false)
   const [imageGenerating, setImageGenerating] = useState(false)
+  // v5.30.49 — live chain-of-thought + generic tool activity for the
+  // Reasoning block (cleared the moment the turn settles; the persisted
+  // transcript rides msg.reasoning afterwards). The ref mirror lets the
+  // abort path preserve what already streamed without stale closures.
+  const [liveReasoning, setLiveReasoning] = useState('')
+  const liveReasoningRef = useRef('')
+  const [liveToolName, setLiveToolName] = useState(null)
 
   // Settings navigation helpers with slide direction
   const settingsPush = useCallback((page) => {
@@ -1478,6 +1570,21 @@ export default function ChatClient() {
         reason: String(data.artifactIncomplete.reason || 'cut-off'),
       }
     }
+    // v5.30.49 — reasoning transcript (collapsible block), the graceful-stop
+    // marker (calm saved-draft card) and the structured deploy failure
+    // (status pill) from the done payload / graceful finalize / resume meta.
+    const liveReasoning = typeof data.reasoning === 'string' ? data.reasoning.trim().slice(0, 8000) : ''
+    if (liveReasoning) msg.reasoning = liveReasoning
+    if (data.generationStopped === true) {
+      msg.generationStopped = true
+      msg.stopReason = typeof data.stopReason === 'string' ? data.stopReason.slice(0, 20) : 'provider'
+    }
+    if (data.deployFailed && typeof data.deployFailed === 'object' && !Array.isArray(data.deployFailed)) {
+      msg.deployFailed = {
+        reason: String(data.deployFailed.reason || 'deploy failed').slice(0, 120),
+        timedOut: data.deployFailed.timedOut === true,
+      }
+    }
     const liveCards = sanitizeOpportunityCardsList(data.opportunityCards)
     if (liveCards) msg.opportunityCards = liveCards
     if (data.siteDeployed && data.deployUrl) {
@@ -1845,6 +1952,11 @@ export default function ChatClient() {
               acc += evt.v
               accLenRef.current = acc.length // resume offset if the network drops
               scheduleFlush()
+            } else if (evt.type === 'reasoning') {
+              // v5.30.49 — chain-of-thought peeled off the stream server-side;
+              // renders in the collapsible Reasoning block, never the bubble.
+              liveReasoningRef.current = (liveReasoningRef.current + String(evt.v || '')).slice(-8000)
+              setLiveReasoning(liveReasoningRef.current)
             } else if (evt.type === 'done') {
               finalEvent = evt
             } else if (evt.type === 'error') {
@@ -1853,13 +1965,20 @@ export default function ChatClient() {
               // Server started the image tool — swap the generic thinking
               // indicator for a dedicated shimmer card.
               setImageGenerating(true)
+            } else if (evt.type === 'status' && evt.phase === 'start' && evt.tool) {
+              // v5.30.49 — a generic tool is running: the Reasoning block
+              // shows the live activity line (image tools keep their own
+              // shimmer card; exec tools are handed to the terminal below).
+              if (evt.tool !== 'screenshot_page') setLiveToolName(String(evt.tool).slice(0, 40))
             } else if (evt.type === 'status' && evt.phase === 'exec') {
               // v5.13 — AI called an exec tool: auto-switch to Live Terminal
               // and mirror the process (code → executing → output).
+              setLiveToolName(null) // the terminal card owns the surface now
               openTerminalForExec(evt)
             } else if (evt.type === 'status' && evt.phase === 'done') {
               // v5.13 — exec finished: show the output in the terminal, then
               // auto-return to the conversation after a short read window.
+              setLiveToolName(null)
               finishTerminalExec(evt)
             }
           })
@@ -1869,6 +1988,11 @@ export default function ChatClient() {
         }
         setStreaming(false)
         setImageGenerating(false)
+        // v5.30.49 — the turn settled: the live Reasoning block hands over to
+        // the persisted transcript (msg.reasoning) rendered collapsed.
+        liveReasoningRef.current = ''
+        setLiveReasoning('')
+        setLiveToolName(null)
         const data = finalEvent || {}
 
         // ── Empty-response auto-retry ──
@@ -1886,6 +2010,9 @@ export default function ChatClient() {
           // scheduled retry. Reset everything before handing off.
           setStreaming(false)
           setImageGenerating(false)
+          liveReasoningRef.current = ''
+          setLiveReasoning('')
+          setLiveToolName(null)
           abortRef.current = null
           setLoading(false)
           sendingRef.current = false
@@ -1941,8 +2068,25 @@ export default function ChatClient() {
     } catch (err) {
       setStreaming(false)
       setImageGenerating(false)
+      // v5.30.49 — a stopped turn keeps the reasoning it already thought
+      // through: stamp the live transcript into the last assistant message
+      // (the block collapses instead of vanishing), then clear the live state.
+      const streamedReasoning = liveReasoningRef.current
+      liveReasoningRef.current = ''
+      setLiveReasoning('')
+      setLiveToolName(null)
       if (err?.name === 'AbortError') {
         flushAssistantDelta() // land the tail the stop button cut off
+        if (streamedReasoning.trim()) {
+          setMessages(prev => {
+            const next = [...prev]
+            const last = next[next.length - 1]
+            if (last && last.role === 'assistant' && !last.reasoning) {
+              next[next.length - 1] = { ...last, reasoning: streamedReasoning.slice(-8000) }
+            }
+            return next
+          })
+        }
         // User pressed stop — keep whatever already streamed. If nothing
         // arrived yet, drop the empty assistant bubble instead of showing it.
         setMessages(prev => {
@@ -2020,11 +2164,34 @@ export default function ChatClient() {
         onAction: () => resumeFromCheckpoint(i),
       }
     }
+    if (msg.generationStopped && !msg.isError) {
+      // v5.30.49 — the graceful-degradation card: the turn died mid-stream
+      // (timeout / token limit) but the partial draft is SAVED — both on the
+      // server and in this bubble. Calm tone, retry one tap away. The
+      // artifactIncomplete case never lands here (the amber card owns it).
+      const isTimeout = msg.stopReason === 'timeout' || msg.stopReason === 'token-limit'
+      const firstArtifact = Array.isArray(msg.artifacts) ? msg.artifacts.find(a => a && typeof a === 'object') : null
+      const artifactWord = firstArtifact
+        ? (firstArtifact.type === 'html' ? 'HTML page' : `${String(firstArtifact.type || 'artifact').toUpperCase()} artifact`)
+        : 'reply'
+      return {
+        tone: 'stopped',
+        icon: 'hourglass',
+        title: isTimeout ? 'Still building' : 'Hit a snag',
+        body: isTimeout
+          ? `This ${artifactWord} is taking longer than usual to build. I saved the draft — would you like to try again?`
+          : "I hit a snag while building this. I've saved your progress so far. Would you like me to try again or continue from where I left off?",
+        actionLabel: 'Try again',
+        onAction: () => send(messages.slice(0, i)),
+      }
+    }
     if (msg.notice === 'error' || msg.isError) {
       // v5.30.45 — the server's graceful-degradation text is honest and
       // actionable; show it instead of a canned wall when it's card-sized.
+      // v5.30.49 — the 'Something went wrong' headline is retired: the card
+      // leads with the calm, human summary on the platform's neutral card.
       const serverDetail = typeof msg.content === 'string' ? msg.content.trim() : ''
-      return { tone: 'error', icon: 'warning', title: 'Something went wrong', body: serverDetail && serverDetail.length <= 140 ? serverDetail : 'That request hit a snag on our side — one more try usually sorts it.', actionLabel: 'Try again', onAction: () => send(messages.slice(0, i)) }
+      return { tone: 'error', icon: 'warning', title: 'Hit a snag', body: serverDetail && serverDetail.length <= 140 ? serverDetail : 'That request hit a snag on our side — one more try usually sorts it.', actionLabel: 'Try again', onAction: () => send(messages.slice(0, i)) }
     }
     if (msg.quotaExceeded) {
       return { tone: 'quota', icon: 'alert', title: user ? 'Credits used up' : 'Free usage limit reached', body: msg.content, actionLabel: user ? 'Upgrade plan' : 'Sign in for more', actionHref: msg.upgradeUrl || (user ? '/pricing' : '/auth') }
@@ -3518,6 +3685,19 @@ export default function ChatClient() {
                         <span className="text-[11px] text-[#60a5fa]/70">Read URL via {msg.urlReadSource || 'Jina'}</span>
                       </div>
                     )}
+                    {/* ── v5.30.49 Reasoning block ──
+                        Chain-of-thought + generic tool activity: open with a
+                        pulsing dot while the turn streams, collapsed to
+                        'View reasoning process' afterwards. Live text comes
+                        from the reasoning SSE events; persisted turns render
+                        msg.reasoning collapsed. ── */}
+                    {msg.role === 'assistant' && (msg.reasoning || (isStreamingRow && (liveReasoning || liveToolName))) && (
+                      <ReasoningBlock
+                        text={msg.reasoning || (isStreamingRow ? liveReasoning : '')}
+                        streaming={isStreamingRow && !msg.reasoning && !!(liveReasoning || liveToolName)}
+                        tool={isStreamingRow && !msg.reasoning ? liveToolName : null}
+                      />
+                    )}
                     {/* ── v5.30.48 Generation incomplete card ──
                         The server never saves a broken artifact: a reply cut
                         mid-artifact (or over the persistence cap) lands here
@@ -3559,6 +3739,31 @@ export default function ChatClient() {
                             <span className="text-red-400/50">&middot; {artifact.title}</span>
                           </button>
                         ))}
+                      </div>
+                    )}
+                    {/* ── v5.30.49 deploy-failure status pill ──
+                        The deploy_site call failed or timed out but the build
+                        itself is saved (the artifact cards above). Small,
+                        non-intrusive amber pill with an inline Retry; the
+                        tooltip carries the full honest sentence. ── */}
+                    {msg.role === 'assistant' && msg.deployFailed && (
+                      <div className="flex items-center gap-1.5 mb-1.5" data-deploy-pill="true">
+                        <span
+                          className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-amber-500/[0.07] border border-amber-500/25 text-[11px] text-amber-300/90"
+                          title={msg.deployFailed.timedOut
+                            ? 'Deployment timed out. The HTML artifact is saved, but the live preview could not be generated.'
+                            : 'The deployment failed — the artifact is saved. Retry the turn to deploy again.'}
+                        >
+                          <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+                          <span>Status: Deploy Failed{msg.deployFailed.timedOut ? ' (timed out)' : ''}</span>
+                          <button
+                            onClick={() => rerunFrom(i)}
+                            disabled={loading}
+                            className="inline-flex items-center gap-1 font-medium text-amber-200 hover:text-amber-100 disabled:opacity-50 transition-colors cursor-pointer"
+                          >
+                            (Retry)
+                          </button>
+                        </span>
                       </div>
                     )}
                     {/* Premium preview card for deployed sites (Replit/Claude/Kimi-style) */}

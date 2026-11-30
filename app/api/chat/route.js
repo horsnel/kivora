@@ -211,6 +211,108 @@ function persistableArtifacts(list) {
   return list.filter(a => a && typeof a === 'object' && !(typeof a.code === 'string' && a.code.length > ARTIFACT_CODE_CAP))
 }
 
+// ── v5.30.49 Graceful degradation ──────────────────────────────
+// Two failure classes used to land on the same fatal path: a provider
+// timeout (hung stream / dead upstream) and a token-limit abort. Both
+// carry partial streamed content in the recorder buffer, and both used
+// to be THROWN AWAY — the outer catch emitted a bare 503 error event,
+// the client painted the red 'Something went wrong' card, and the draft
+// the user watched build was never saved. classifyGenerationFailure()
+// sorts the error into a user-facing flavor so the graceful finalize can
+// pick the honest copy ("taking longer than usual" vs "hit a snag").
+function classifyGenerationFailure(err) {
+  const msg = String((err && (err.message || err.code)) || err || '')
+  if (/timed?[\s-]?out|timeout|ETIMEDOUT|ECONNABORTED|AbortError|aborted/i.test(msg)) return 'timeout'
+  if (/context length|maximum context|max.?tokens?|token limit|too many tokens|reduce the length/i.test(msg)) return 'token-limit'
+  return 'provider'
+}
+
+// ── v5.30.49 Reasoning tap ─────────────────────────────────────
+// Reasoning models (gpt-oss planning pass, qwen thinking mode) leak
+// <think>…</think> / <thought>…</thought> blocks into the STREAM. Until
+// now those blocks rode the delta events raw — the user watched raw
+// chain-of-thought flash by and watched it vanish again when the stripped
+// done payload replaced the buffer. The tap parses the stream across
+// chunk boundaries and re-emits reasoning text as { type: 'reasoning' }
+// events, so the client can render the collapsible Reasoning block while
+// ONLY the visible reply continues downstream to the delta channel and
+// the resume buffer (genRecorder.observe ignores reasoning events).
+function createReasoningTap(emit) {
+  // Longest tag we can be mid-way through: '</thought>' = 10 chars.
+  const OPEN_TAGS = ['<think>', '<thought>']
+  const CLOSE_TAGS = ['</think>', '</thought>']
+  const holdbackIndex = (buf) => {
+    const lower = buf.toLowerCase()
+    for (let i = Math.max(0, lower.length - 9); i < lower.length; i++) {
+      const s = lower.slice(i)
+      if (OPEN_TAGS.some(t => t.startsWith(s) && s.length < t.length)) return i
+      if (CLOSE_TAGS.some(t => t.startsWith(s) && s.length < t.length)) return i
+    }
+    return -1
+  }
+  let mode = 0 // 0 = visible text, 1 = inside a reasoning block
+  let tail = '' // carry-over across chunk boundaries (partial tags)
+  function consume(chunk) {
+    let buf = tail + String(chunk || '')
+    tail = ''
+    while (buf) {
+      if (mode === 0) {
+        const open = buf.match(/<(think|thought)>/i)
+        if (open && open.index > 0) {
+          emit({ type: 'delta', v: buf.slice(0, open.index) })
+          buf = buf.slice(open.index)
+        }
+        if (open) { // open tag at index 0 — strip it and switch mode
+          buf = buf.slice(open[0].length)
+          mode = 1
+          continue
+        }
+        const hold = holdbackIndex(buf)
+        if (hold === 0) { tail = buf; return }
+        if (hold > 0) { emit({ type: 'delta', v: buf.slice(0, hold) }); tail = buf.slice(hold); return }
+        emit({ type: 'delta', v: buf })
+        return
+      }
+      const close = buf.match(/<\/(?:think|thought)>/i)
+      if (close && close.index > 0) {
+        emit({ type: 'reasoning', v: buf.slice(0, close.index) })
+        buf = buf.slice(close.index + close[0].length)
+        mode = 0
+        continue
+      }
+      if (close) { buf = buf.slice(close[0].length); mode = 0; continue } // empty reasoning block
+      const hold = holdbackIndex(buf)
+      if (hold === 0) { tail = buf; return }
+      if (hold > 0) { emit({ type: 'reasoning', v: buf.slice(0, hold) }); tail = buf.slice(hold); return }
+      emit({ type: 'reasoning', v: buf })
+      return
+    }
+  }
+  function flush() {
+    if (!tail) { mode = 0; return }
+    emit({ type: mode === 1 ? 'reasoning' : 'delta', v: tail })
+    tail = ''
+    mode = 0
+  }
+  return { consume, flush }
+}
+
+// Wraps a tap with reasoning-text accumulation for persistence: the done
+// payload and the saved message carry the transcript (capped) so the
+// collapsible block survives reloads.
+function createReasoningCapture(deliver) {
+  let text = ''
+  const tap = createReasoningTap((evt) => {
+    if (evt && evt.type === 'reasoning' && typeof evt.v === 'string') text += evt.v
+    if (deliver) { try { deliver(evt) } catch {} }
+  })
+  return {
+    consume: (v) => tap.consume(v),
+    flush: () => tap.flush(),
+    reasoning: () => String(text || '').trim().slice(0, 8000),
+  }
+}
+
 // ── Response payload schema guards ─────────────────────────────
 // The client renders artifacts via artifact.type.toUpperCase() and cards via
 // opp.url — a non-array or a non-object item crashes the whole chat page
@@ -834,6 +936,16 @@ async function processChat(req, body, _send, conn) {
   // It used to be declared inside the try, so any LLM failure crashed the
   // catch itself ("admin is not defined") and escaped as a generic stream error.
   let admin = null
+  // v5.30.49 — the reasoning tap for this turn (created once `send` exists)
+  // and the graceful-finalize closure (created where the turn's save context
+  // is in scope). The outer catch runs both: a mid-stream timeout / token
+  // limit keeps the partial draft instead of painting the red error card.
+  let reasoningCapture = null
+  let gracefulFinalize = null
+  // v5.30.49 — structured deploy-failure marker (set by the tool loop when a
+  // deploy_site call fails or times out; rides the done payload + saved
+  // message so the client can render the non-intrusive status pill).
+  let deployFailed = null
 
   try {
     // Access Cloudflare Workers secrets via getEnvVar (process.env has empty values for secrets)
@@ -912,6 +1024,11 @@ async function processChat(req, body, _send, conn) {
         }
       }
     }
+    // v5.30.49 — the reasoning tap rides the wrapped send: <think>/<thought>
+    // blocks are peeled off the delta stream into reasoning events (the
+    // recorder ignores them, so resume content stays visible-text only) and
+    // the transcript is captured for the done payload + the saved message.
+    if (send) reasoningCapture = createReasoningCapture(send)
 
     // ── v5.30.46 idempotency — same requestId on a live generation ──
     // A retrying client (flaky network, double-fire from another tab) used
@@ -1276,11 +1393,87 @@ async function processChat(req, body, _send, conn) {
       },
     })
 
+    // ── v5.30.49 graceful finalize (invoked by the outer catch) ──
+    // A mid-stream timeout / token-limit crash used to DISCARD the partial
+    // reply and paint the red 'Something went wrong' card. This closure
+    // (the turn's full save context is in scope here) runs the SAME persist
+    // pipeline the disconnect guard uses: the draft is saved server-side,
+    // the recorder finishes (not fails — reconnecting clients get the
+    // saved-draft card, not a dead poll), and the still-connected client
+    // receives a calm done event with generationStopped instead of an error.
+    gracefulFinalize = async (failureKind) => {
+      const raw = (() => { try { return genRecorder?.snapshot?.().content || '' } catch { return '' } })()
+      if (!raw.trim()) return false
+      try {
+        reasoningCapture?.flush()
+        const raw0 = polishReply(raw)
+        const artifactsG = extractArtifacts(raw0)
+        const reply = stripArtifacts(raw0)
+        const incompleteArtifact = detectIncompleteArtifact(raw0) || findOversizedArtifact(artifactsG)
+        const cleanG = persistableArtifacts(artifactsG)
+        const reasoningText = reasoningCapture?.reasoning?.() || ''
+        // No visible draft AND nothing partially built — nothing to keep;
+        // fall through to the honest terminal error card.
+        if (!reply.trim() && cleanG.length === 0 && !incompleteArtifact) return false
+        // The amber 'Generation incomplete' card owns the retry story for a
+        // cut-off artifact; the calm stopped-card fires only for kept prose
+        // or finished artifacts without an incomplete marker.
+        const stopped = !incompleteArtifact && (!!reply.trim() || cleanG.length > 0)
+        const stopPayload = {
+          reply,
+          model,
+          searchUsed: false,
+          ...(stopped ? { generationStopped: true, stopReason: failureKind } : {}),
+          ...(cleanG.length > 0 ? { artifacts: sanitizeArtifactList(cleanG) } : {}),
+          ...(incompleteArtifact ? { artifactIncomplete: incompleteArtifact } : {}),
+          ...(reasoningText ? { reasoning: reasoningText } : {}),
+        }
+        if (chatUser?.id && sessionId && !interruptedFinalized) {
+          try {
+            const { data: session } = await admin
+              .from('chat_sessions')
+              .select('messages')
+              .eq('id', sessionId)
+              .eq('user_id', chatUser.id)
+              .single()
+            let storedUserMsg = { ...messages.slice(-1)[0] }
+            if (hasImage) {
+              storedUserMsg = { role: 'user', content: `[Image: ${imageFileName}]${imageText ? '\n' + imageText : ''}` }
+            }
+            const assistantMsg = { role: 'assistant', content: reply }
+            if (cleanG.length > 0) assistantMsg.artifacts = cleanG
+            if (incompleteArtifact) assistantMsg.artifactIncomplete = incompleteArtifact
+            if (reasoningText) assistantMsg.reasoning = reasoningText
+            if (stopped) assistantMsg.generationStopped = true
+            await admin.from('chat_sessions').upsert({
+              id: sessionId, user_id: chatUser.id,
+              messages: [...storedHistory(messages, storedUserMsg), assistantMsg],
+              updated_at: new Date().toISOString(),
+            }, { onConflict: 'id' })
+          } catch (_) {}
+        }
+        try { await genRecorder?.finish({ ...stopPayload, interrupted: true }) } catch {}
+        try { await pushIfDisconnected({ title: 'Kivora', body: 'Your draft is saved — the generation stopped early.', url: '/chat' }, { force: true }) } catch {}
+        if (send) {
+          try { send({ type: 'done', ...stopPayload }) } catch {}
+          return true
+        }
+        return false
+      } catch (gracefulErr) {
+        console.warn(`[chat] graceful finalize failed: ${String(gracefulErr?.message || gracefulErr).slice(0, 120)}`)
+        return false
+      }
+    }
+
     let chat
     try {
       chat = send
-        ? await aiChatComplete(llmParams, { onDelta: (v) => send({ type: 'delta', v }), stream: true })
+        ? await aiChatComplete(llmParams, { onDelta: (v) => (reasoningCapture ? reasoningCapture.consume(v) : send({ type: 'delta', v })), stream: true })
         : await aiChatComplete(llmParams, { stream: false })
+      // v5.30.49 — a streamed call that ended mid-<think> leaves the tap in
+      // reasoning mode; flush the held-back tail so the next streamed call
+      // (forced tool retry / post-tool synthesis) starts clean.
+      reasoningCapture?.flush()
     } catch (firstErr) {
       // If the first call hit a quota/rate-limit error, retry immediately —
       // groqChat already tries all providers, so a 15s wait is too long.
@@ -1308,8 +1501,9 @@ async function processChat(req, body, _send, conn) {
       }
       try {
         const forcedChat = send
-          ? await aiChatComplete(forcedParams, { onDelta: (v) => send({ type: 'delta', v }), stream: true })
+          ? await aiChatComplete(forcedParams, { onDelta: (v) => (reasoningCapture ? reasoningCapture.consume(v) : send({ type: 'delta', v })), stream: true })
           : await aiChatComplete(forcedParams, { stream: false })
+        reasoningCapture?.flush()
         const forcedMessage = forcedChat.choices[0].message
         if (forcedMessage.tool_calls && forcedMessage.tool_calls.length > 0) {
           // Update the message and chat references to the forced response
@@ -1574,6 +1768,15 @@ async function processChat(req, body, _send, conn) {
             // surface where it is genuinely useful.
             toolResults[toolCall.id] = `The tool "${toolName}" failed to execute: ${err.message}. Do NOT show this error text, stack details, or any technical jargon to the user. Briefly acknowledge the failure in natural language and offer a concrete next step — for a build task, retry with smaller sequential parts or a simpler approach.`
             genRecorder?.checkpoint({ seq: toolExecCount, tool: toolName, ok: false, note: String(err?.message || 'failed').replace(/\s+/g, ' ').slice(0, 140), total: toolTotal })
+            if (toolName === 'deploy_site') {
+              // v5.30.49 — a failed/timed-out deploy must not vanish into the
+              // model's prose: stamp the structured marker the client renders
+              // as the 'Status: Deploy Failed (Retry)' pill next to the card.
+              deployFailed = {
+                reason: String(err?.message || 'deploy failed').replace(/\s+/g, ' ').slice(0, 120),
+                timedOut: /timed?[\s-]?out|timeout/i.test(String(err?.message || '')),
+              }
+            }
             if (send && EXEC_TOOLS.has(toolName)) {
               try { send({ type: 'status', tool: toolName, phase: 'done', output: `Tool error: ${err.message}`, exit_code: 1, success: false }) } catch {}
             }
@@ -1656,8 +1859,9 @@ async function processChat(req, body, _send, conn) {
             : { reasoning_effort: 'low' }), // fast post-tool synthesis
         }
         const finalChat = send
-          ? await aiChatComplete(finalParams, { onDelta: (v) => send({ type: 'delta', v }), stream: true })
+          ? await aiChatComplete(finalParams, { onDelta: (v) => (reasoningCapture ? reasoningCapture.consume(v) : send({ type: 'delta', v })), stream: true })
           : await aiChatComplete(finalParams, { stream: false })
+        reasoningCapture?.flush()
         reply = polishReply(finalChat.choices[0].message.content)
         if (!reply || !String(reply).trim()) {
           // Empty second-pass reply — synthesize a COMPACT, human summary.
@@ -1735,6 +1939,12 @@ async function processChat(req, body, _send, conn) {
       const response = { reply, model: chat._provider === 'gemini' ? (chat.model || model) : model }
       const turnUsage = mergeUsage(pickUsage(chat), pickUsage(finalChat))
       if (turnUsage) response.usage = turnUsage
+      // v5.30.49 — the reasoning transcript + the structured deploy-failure
+      // marker ride the done payload and the saved message (the client
+      // renders the collapsible Reasoning block and the Deploy-Failed pill).
+      const turnReasoning = reasoningCapture?.reasoning?.() || ''
+      if (turnReasoning) response.reasoning = turnReasoning
+      if (deployFailed) response.deployFailed = deployFailed
       // Check which tools were used for UI indicators
       for (const toolCall of message.tool_calls) {
         const name = toolCall.function.name
@@ -1836,6 +2046,12 @@ async function processChat(req, body, _send, conn) {
               if (deployResult.html) response.deployHtml = deployResult.html
               if (deployResult.css)  response.deployCss  = deployResult.css
               if (deployResult.js)   response.deployJs   = deployResult.js
+            } else {
+              // v5.30.49 — structured deploy failure (see the tool-error site).
+              deployFailed = {
+                reason: String(deployResult?.error || 'deploy failed').replace(/\s+/g, ' ').slice(0, 120),
+                timedOut: /timed?[\s-]?out|timeout/i.test(String(deployResult?.error || '')),
+              }
             }
           } catch {}
         }
@@ -1869,6 +2085,8 @@ async function processChat(req, body, _send, conn) {
           const cleanSaved = persistableArtifacts(artifacts)
           if (cleanSaved.length > 0) assistantMsg.artifacts = cleanSaved
           if (incompleteArtifact) assistantMsg.artifactIncomplete = incompleteArtifact
+          if (turnReasoning) assistantMsg.reasoning = turnReasoning
+          if (deployFailed) assistantMsg.deployFailed = deployFailed
           if (response.imageUrl) {
             assistantMsg.image = {
               url: response.imageUrl,
@@ -1952,6 +2170,9 @@ async function processChat(req, body, _send, conn) {
     // v5.30.47 — same strip on the non-streaming path (saved history + the
     // JSON response stay free of the raw artifact blob).
     reply = stripArtifacts(reply)
+    // v5.30.49 — reasoning transcript for the saved message + JSON response
+    // (only streamed turns capture one; the JSON path typically has none).
+    const turnReasoning = reasoningCapture?.reasoning?.() || ''
 
     // Save session. Identity comes from the verified JWT (chatUser),
     // never the client-supplied body userId.
@@ -1975,6 +2196,7 @@ async function processChat(req, body, _send, conn) {
         const cleanSavedJson = persistableArtifacts(artifacts)
         if (cleanSavedJson.length > 0) assistantMsg.artifacts = cleanSavedJson
         if (incompleteArtifact) assistantMsg.artifactIncomplete = incompleteArtifact
+        if (turnReasoning) assistantMsg.reasoning = turnReasoning
         await admin.from('chat_sessions').upsert({
           id: sessionId, user_id: chatUser.id,
           messages: [...storedHistory(messages, storedUserMsg), assistantMsg],
@@ -1986,6 +2208,7 @@ async function processChat(req, body, _send, conn) {
     const response = { reply, model, searchUsed: false }
     const turnUsage = pickUsage(chat)
     if (turnUsage) response.usage = turnUsage
+    if (turnReasoning) response.reasoning = turnReasoning
     const cleanArtifactsJson = sanitizeArtifactList(persistableArtifacts(artifacts))
     if (cleanArtifactsJson.length > 0) response.artifacts = cleanArtifactsJson
     if (incompleteArtifact) response.artifactIncomplete = incompleteArtifact
@@ -2000,12 +2223,9 @@ async function processChat(req, body, _send, conn) {
     return Response.json(response)
   } catch (err) {
     console.error('[chat]', err)
-    // Record the crash so a reconnecting client gets the same terminal
-    // error instead of polling a buffer that will never resolve.
-    try { await genRecorder?.fail({ error: 'I hit a snag reaching the AI service. Please try again in a moment.' }) } catch {}
-    try { await pushIfDisconnected({ title: 'Kivora', body: 'A reply hit an error in the background — it\'s saved, tap to retry.', url: '/chat', tag: 'kivora-chat-error' }) } catch {}
 
-    // Refund credits on failure — the chat didn't complete
+    // Refund credits on failure — the chat didn't complete. Runs on BOTH
+    // paths below (the graceful saved-draft return and the terminal error).
     if (admin && chatUser?.id) {
       try {
         await refundCredits(admin, chatUser.id, CREDIT_COSTS[chatAction], chatAction,
@@ -2014,6 +2234,27 @@ async function processChat(req, body, _send, conn) {
         console.error('[chat] refund failed:', refundErr)
       }
     }
+
+    // ── v5.30.49 graceful degradation (no more 'Something went wrong') ──
+    // A timeout / token-limit / provider crash mid-stream used to discard
+    // the partial reply and paint the red error card. Whatever streamed
+    // lives in the recorder buffer: gracefulFinalize saves it (same persist
+    // pipeline as the disconnect guard), finishes the buffer with a calm
+    // payload, and emits a done event — the user keeps the draft. Only a
+    // turn with NOTHING usable falls through to the terminal error below,
+    // which the client now renders as the calm platform card as well.
+    if (send && gracefulFinalize) {
+      try {
+        if (await gracefulFinalize(classifyGenerationFailure(err))) return null
+      } catch (gracefulErr) {
+        console.warn(`[chat] graceful degradation fell through: ${String(gracefulErr?.message || gracefulErr).slice(0, 120)}`)
+      }
+    }
+
+    // Record the crash so a reconnecting client gets the same terminal
+    // error instead of polling a buffer that will never resolve.
+    try { await genRecorder?.fail({ error: 'I hit a snag reaching the AI service. Please try again in a moment.' }) } catch {}
+    try { await pushIfDisconnected({ title: 'Kivora', body: 'A reply hit an error in the background — it\'s saved, tap to retry.', url: '/chat', tag: 'kivora-chat-error' }) } catch {}
 
     if (err instanceof GroqError && err.code === 'GROQ_QUOTA_EXCEEDED') {
       return json({

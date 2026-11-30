@@ -9,10 +9,12 @@ import Link from 'next/link'
 // action button. Used for upgrade nudges, quota / daily-limit notices
 // and error messages inside the AI chat stream.
 //
-// v5.15 — the `error` tone got a bold dedicated treatment: deep red
-// gradient surface, glowing #FF3366 frame, oversized icon badge and a
-// solid accent action button, so a failure reads as a deliberate,
-// premium state — not a washed-out afterthought.
+// v5.30.49 — the dedicated red error treatment is RETIRED. A failure now
+// reads on the platform's neutral card (matching the Kivora Offline
+// mockup): calm surface, muted icon, white title, #a3a3a3 body and the
+// platform's white pill CTA. The `error` tone keeps a faint red tint on
+// the icon badge only (the platform's single accent), and the new
+// `stopped` tone (graceful saved-draft card) is fully neutral.
 
 const ICON_PATHS = {
   bolt: (
@@ -57,7 +59,11 @@ const ICON_PATHS = {
 const TONES = {
   upgrade: { badge: 'bg-red-950/30 border-red-900/30', color: '#ef4444' },
   quota: { badge: 'bg-amber-950/30 border-amber-900/30', color: '#f59e0b' },
-  error: { badge: 'bg-[#FF3366]/15 border-[#FF3366]/40', color: '#FF3366' },
+  // v5.30.49 — calm failure: neutral card, faint red tint on the badge only
+  // (the platform's accent), white pill CTA below.
+  error: { badge: 'bg-red-500/[0.07] border-red-500/20', color: '#f87171' },
+  // v5.30.49 — graceful saved-draft card: fully neutral, nothing alarming.
+  stopped: { badge: 'bg-white/[0.04] border-white/[0.06]', color: '#a3a3a3' },
   // v5.30.46 — checkpoint: calm, non-alarming surface for "stopped mid-task,
   // nothing lost". Deliberately NOT the red error treatment.
   checkpoint: { badge: 'bg-sky-950/30 border-sky-900/40', color: '#38bdf8' },
@@ -75,41 +81,33 @@ export default function ChatNoticeCard({
 }) {
   const t = TONES[tone] || TONES.error
   const glyph = ICON_PATHS[icon] || ICON_PATHS.warning
-  const isError = tone === 'error'
+  // v5.30.49 — failure-family tones (error / stopped) use the platform's
+  // white pill CTA (Kivora Offline mockup language); the other tones keep
+  // the existing dark action button.
+  const pillCta = tone === 'error' || tone === 'stopped'
   const stepList = Array.isArray(steps) ? steps.filter(s => s && typeof s === 'object') : []
   return (
     <div
-      className={
-        isError
-          ? // Bold error surface — deep red gradient + glowing accent frame
-            'relative overflow-hidden rounded-2xl border border-[#FF3366]/45 bg-gradient-to-b from-[#340d18] via-[#1d070d] to-[#12040a] px-6 py-7 max-w-sm text-center shadow-[0_0_40px_-8px_rgba(255,51,102,0.45)]'
-          : 'bg-[#111] border border-[#262626] rounded-2xl px-6 py-6 max-w-sm text-center shadow-2xl'
-      }
+      // One calm neutral surface for every tone — the platform card.
+      className="bg-[#111] border border-[#262626] rounded-2xl px-6 py-6 max-w-sm text-center shadow-2xl"
       data-chat-notice={tone}
     >
-      {/* Error tone: top accent hairline + corner aura */}
-      {isError && (
-        <>
-          <div className="absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-transparent via-[#FF3366] to-transparent" />
-          <div className="pointer-events-none absolute -top-16 left-1/2 h-32 w-56 -translate-x-1/2 rounded-full bg-[#FF3366]/25 blur-3xl" />
-        </>
-      )}
-      <div className={`w-14 h-14 border rounded-2xl flex items-center justify-center mx-auto mb-4 ${t.badge} ${isError ? 'shadow-[0_0_24px_-4px_rgba(255,51,102,0.6)]' : ''}`}>
+      <div className={`w-14 h-14 border rounded-2xl flex items-center justify-center mx-auto mb-4 ${t.badge}`}>
         <svg
           width="26"
           height="26"
           viewBox="0 0 24 24"
           fill="none"
           stroke={t.color}
-          strokeWidth={isError ? '2.4' : '2'}
+          strokeWidth="2"
           strokeLinecap="round"
           strokeLinejoin="round"
         >
           {glyph}
         </svg>
       </div>
-      <h3 className={`text-white mb-2 ${isError ? 'text-[17px] font-extrabold tracking-tight' : 'text-[15px] font-bold'}`}>{title}</h3>
-      {body && <p className={`text-[13px] leading-relaxed mb-4 break-words ${isError ? 'text-[#f4c9d3] font-medium' : 'text-[#a3a3a3]'}`}>{body}</p>}
+      <h3 className="text-white text-[15px] font-bold mb-2">{title}</h3>
+      {body && <p className="text-[13px] leading-relaxed mb-4 break-words text-[#a3a3a3]">{body}</p>}
       {/* v5.30.46 — checkpoint step list: what completed / what failed */}
       {stepList.length > 0 && (
         <ul className="mb-4 space-y-1.5 text-left" data-checkpoint-steps="true">
@@ -127,8 +125,8 @@ export default function ChatNoticeCard({
         <Link
           href={actionHref}
           className={
-            isError
-              ? 'block w-full py-3 bg-[#FF3366] hover:bg-[#ff1f57] text-white rounded-xl text-sm font-bold tracking-wide transition-colors shadow-[0_4px_20px_-4px_rgba(255,51,102,0.55)]'
+            pillCta
+              ? 'block w-full py-2.5 bg-white hover:bg-[#e5e5e5] text-black rounded-full text-sm font-semibold transition-colors'
               : 'block w-full py-2.5 bg-[#1a1a1a] border border-[#262626] hover:border-[#3a3a3a] text-white rounded-xl text-sm font-medium transition-colors'
           }
         >
@@ -139,8 +137,8 @@ export default function ChatNoticeCard({
         <button
           onClick={onAction}
           className={
-            isError
-              ? 'w-full py-3 bg-[#FF3366] hover:bg-[#ff1f57] text-white rounded-xl text-sm font-bold tracking-wide transition-colors shadow-[0_4px_20px_-4px_rgba(255,51,102,0.55)] active:scale-[0.98]'
+            pillCta
+              ? 'w-full py-2.5 bg-white hover:bg-[#e5e5e5] text-black rounded-full text-sm font-semibold transition-colors active:scale-[0.98]'
               : 'w-full py-2.5 bg-[#1a1a1a] border border-[#262626] hover:border-[#3a3a3a] text-white rounded-xl text-sm font-medium transition-colors'
           }
         >

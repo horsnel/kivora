@@ -83,7 +83,7 @@ ok('aiChatComplete sums continuation usage', routeSrc.includes('usage = mergeUsa
 ok('aiChatComplete returns usage', /choices: \[\{[\s\S]{0,420}\}\],\s*\.\.\.\(usage \? \{ usage \} : \{\}\),/.test(routeSrc))
 ok('tool path merges chat + finalChat usage', routeSrc.includes('mergeUsage(pickUsage(chat), pickUsage(finalChat))'))
 ok('normal path attaches chat usage', routeSrc.includes('const turnUsage = pickUsage(chat)'))
-ok('done frame count unchanged (3 sends)', (routeSrc.match(/type: 'done'/g) || []).length === 3)
+ok('done frame count: 4 sends (v5.30.49 adds the graceful-finalize done)', (routeSrc.match(/type: 'done'/g) || []).length === 4)
 
 // ── 3. Client: quota card spec ──────────────────────────────────────
 console.log('── ChatClient quota card spec ──')
