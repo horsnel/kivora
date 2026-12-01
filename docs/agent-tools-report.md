@@ -65,7 +65,8 @@
 - **OnlineCompiler.io** wired as the code-exec fast path (keyed free plan
   100k runs/month + keyless guest floor of 20 runs/hour): live-verified
   python-3.14 (sympy 1.14 / numpy 2.5) and nodejs-24 in 30-60ms. Key from
-  `ONLINECOMPILER_API_KEY` (provisioned key as the server-side default).
+  `ONLINECOMPILER_API_KEY` — a CF Pages secret since v5.30.58; the repo
+  carries no key material and the guest floor works without it.
 - **Six new tools** (registry 29 → 35) with `filterToolsByQuery` keyword
   routing. `computer_use` deliberately NOT implemented: Cloudflare Pages has
   no desktop runtime to drive — a fake tool would lie to the model.

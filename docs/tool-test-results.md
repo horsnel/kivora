@@ -59,7 +59,7 @@ Requested services were **live-verified first**; only real ones were wired:
 
 | Requested | Verdict | Evidence |
 |-----------|---------|----------|
-| `api.onlinecompiler.io` + provided key | **REAL — wired** | `POST /api/run-code-sync/` with `Authorization: <key>` ran python-3.14 (34ms) and nodejs-24 (56ms); **sympy 1.14.0 + numpy 2.5.4** on python-3.14, pandas 2.3.3 on the pandas variant; guest endpoint `/api/guest/run-code/` works keylessly (20 runs/hour, 5s limit). Wired as: new backend in `lib/runCode.js` chain (dedicated Judge0 → **OnlineCompiler** → Wandbox → public Judge0) and first leg for `calculate_math`/`format_json`/`color_palette` — restoring the keyless exec floor those three had lost. Key read from `ONLINECOMPILER_API_KEY` (provisioned key as server-side default) |
+| `api.onlinecompiler.io` + provided key | **REAL — wired** | `POST /api/run-code-sync/` with `Authorization: <key>` ran python-3.14 (34ms) and nodejs-24 (56ms); **sympy 1.14.0 + numpy 2.5.4** on python-3.14, pandas 2.3.3 on the pandas variant; guest endpoint `/api/guest/run-code/` works keylessly (20 runs/hour, 5s limit). Wired as: new backend in `lib/runCode.js` chain (dedicated Judge0 → **OnlineCompiler** → Wandbox → public Judge0) and first leg for `calculate_math`/`format_json`/`color_palette` — restoring the keyless exec floor those three had lost. Key read from `ONLINECOMPILER_API_KEY` — **moved to a CF Pages secret in v5.30.58 (no key material in the repo)** |
 | `browser_use`, `analyze_image`, `generate_speech`, `transcribe_audio`, `mcp_connect`, `delegate_agent` | **Implemented (6 new tools — registry is now 35/35)** | browser_use rides the verified in-house fetch/extract stack + fast-model reasoning; analyze_image uses the existing Groq `VISION_MODEL`; speech/STT use Groq `playai-tts`/`whisper-large-v3` (same env key); mcp_connect is a JSON-RPC streamable-HTTP client — live handshake verified against `mcp.deepwiki.com/mcp`; delegate_agent is a no-tools no-memory fast-model sub-agent. Keyword routing added in `filterToolsByQuery` |
 | `computer_use` | **Not implemented — honest skip** | Cloudflare Pages has no desktop/mouse/keyboard runtime to drive; a fake tool would lie to the model. Revisit only if a real desktop backend (e.g. self-hosted Playwright-over-VNC) is provisioned |
 | `websift` (self-hosted DuckDuckGo) | **NOT REAL — rejected** | No such service found; `websift.com` is parked at HugeDomains. web_search already has verified keyless coverage (Firecrawl search leg works without a key + DDG) |
@@ -67,6 +67,21 @@ Requested services were **live-verified first**; only real ones were wired:
 | Back4app deploy fallback | **Not wired — needs account, no clean API** | Real platform, but container deploys run through dashboard/GitHub/CLI with account tokens; not a tool-level fallback. Revisit as an env-gated leg if BACK4APP_TOKEN is provisioned |
 | `WebsitePublisher` deploy fallback | **NOT REAL — rejected** | `websitepublisher.com` is a blog ("Tips and Tricks for Success"); no deploy API. The `.ai` site is a consumer builder without a programmatic API |
 | r.jina.ai HTML-to-text fallback for read_url | **Rejected (blocked)** | Returns 401 "blocked ... bad IP reputation" for anonymous datacenter queries — same shared-IP class as production egress; the in-house reader is verified working and needs no fallback |
+
+## v5.30.58 — secret hardening (2026-12-01)
+
+- The OnlineCompiler key was removed from the repo entirely: `ocApiKey()`
+  reads **only** `ONLINECOMPILER_API_KEY` from the Cloudflare Pages env
+  (set it as an encrypted secret). The keyed attempt runs only when the
+  key is present; the **guest attempt is unconditional**, so the keyless
+  floor for `calculate_math`/`format_json`/`color_palette` survives even
+  before the secret is configured.
+- Audit harness keyed probes (`oc`, `oc-node`) now read
+  `process.env.ONLINECOMPILER_API_KEY` and are skipped with a note when
+  absent — the key never appears in code or output.
+- Security-regression suite `scripts/test_v53058_key_to_secret.mjs`
+  scans the repo (lib/scripts/app, excluding node_modules) and fails if
+  the key material ever reappears in a committed file.
 
 ## Verified free alternatives (all live-tested before recommending)
 

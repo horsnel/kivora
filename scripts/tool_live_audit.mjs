@@ -311,11 +311,15 @@ await t('alt', 'geocode', 'OSM Nominatim (keyless, for map/weather coords)')(asy
 
 // ── v5.30.57 new-tool backends ──
 console.log('── v5.30.57 ADDITIONS: OnlineCompiler / MCP / Groq backends ──')
-await t('oc', 'execute_code', 'OnlineCompiler keyed run (provisioned key, never printed)')(async () => {
-  const key = 'a01da4cda5f5195d8eaf2eb31b0c897d'
+// v5.30.58 — the OC key is a CF Pages secret and is NOT in the repo.
+// Keyed probes run only when the key is present in THIS environment
+// (export ONLINECOMPILER_API_KEY=... before running the audit).
+const OC_KEY = process.env.ONLINECOMPILER_API_KEY || null
+if (!OC_KEY) console.log('  – keyed OC probes skipped: ONLINECOMPILER_API_KEY not set here (CF Pages secret since v5.30.58) — guest floor still probed below')
+if (OC_KEY) await t('oc', 'execute_code', 'OnlineCompiler keyed run (key from env, never printed)')(async () => {
   const started = Date.now()
   const res = await fetch('https://api.onlinecompiler.io/api/run-code-sync/', {
-    method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: key },
+    method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: OC_KEY },
     body: JSON.stringify({ compiler: 'python-3.14', code: 'import sympy\nx = sympy.Symbol("x")\nprint(sympy.integrate(x**2, x))' }),
     signal: AbortSignal.timeout(45000),
   })
@@ -324,9 +328,9 @@ await t('oc', 'execute_code', 'OnlineCompiler keyed run (provisioned key, never 
   if (!String(d.output || '').includes('x**3/3')) throw new Error('unexpected output: ' + String(d.output).slice(0, 60))
   return `200 in ${Date.now() - started}ms, sympy integrate(x^2) -> ${String(d.output).trim().slice(0, 40)} (exit ${d.exit_code})`
 })
-await t('oc-node', 'execute_code', 'OnlineCompiler nodejs-24 (keyed)')(async () => {
+if (OC_KEY) await t('oc-node', 'execute_code', 'OnlineCompiler nodejs-24 (keyed)')(async () => {
   const res = await fetch('https://api.onlinecompiler.io/api/run-code-sync/', {
-    method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'a01da4cda5f5195d8eaf2eb31b0c897d' },
+    method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: OC_KEY },
     body: JSON.stringify({ compiler: 'nodejs-24', code: 'console.log(7*6)' }),
     signal: AbortSignal.timeout(45000),
   })
