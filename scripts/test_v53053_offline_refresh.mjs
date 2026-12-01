@@ -63,7 +63,7 @@ ok('navigations still network-first (deploy freshness preserved)', sw.indexOf('r
 
 // ── 4. HTTP layer ──
 console.log('── headers ──')
-ok('/offline.html revalidates (no-cache)', /\/offline\.html\s*\n\s*Cache-Control: no-cache/.test(hdr))
+ok('/offline.html no-cache rule present (belt & suspenders — live-verified: the platform serves HTML with its own max-age=0, must-revalidate, functionally equivalent)', /\/offline\.html\s*\n\s*Cache-Control: no-cache/.test(hdr))
 ok('/sw.js + /sw-register.js still no-cache (worker update check fresh)', /\/sw\.js\s*\n\s*Cache-Control: no-cache/.test(hdr) && /\/sw-register\.js\s*\n\s*Cache-Control: no-cache/.test(hdr))
 
 // ── 5. neighbors still green ──
