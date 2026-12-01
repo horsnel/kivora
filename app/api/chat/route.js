@@ -1337,6 +1337,11 @@ async function processChat(req, body, _send, conn) {
     const toolChoice = requiredTool && relevantTools.some(t => t.function.name === requiredTool)
       ? { type: 'function', function: { name: requiredTool } }
       : (relevantTools.length > 0 ? 'auto' : undefined)
+    // v5.30.55 — image-intent turns render ONLY the image card. When the
+    // forced tool is an image tool, the every-turn compose agent-UI events
+    // (v5.30.51) and the checkpoint ledger are suppressed so the working
+    // UI never rides alongside the card — live, resumed, or hydrated.
+    const imageIntentTurn = requiredTool === 'generate_image' || requiredTool === 'screenshot_page'
 
     const llmParams = {
       model,
@@ -1507,7 +1512,9 @@ async function processChat(req, body, _send, conn) {
     // first token (a real status event, not a demo timer) and flips to Ready
     // when the visible reply is final — plain answers get the agent pipeline
     // too, not only tool turns.
-    if (send) {
+    // v5.30.55 — image-intent turns are the exception: the image card is the
+    // only surface, so no compose card is mounted for them.
+    if (send && !imageIntentTurn) {
       try { send({ type: 'status', tool: 'compose', phase: 'start' }) } catch {}
     }
 
@@ -1691,7 +1698,10 @@ async function processChat(req, body, _send, conn) {
       const toolTotal = Array.isArray(message.tool_calls) ? message.tool_calls.length : 0
       // v5.30.46 — open the checkpoint ledger: the plan size is durable
       // before the first tool runs, so a crashed turn reports "0 of N".
-      genRecorder?.checkpoint({ seq: 0, tool: 'plan', ok: true, note: `${toolTotal} tool step${toolTotal === 1 ? '' : 's'} planned`, total: toolTotal })
+      // v5.30.55 — image-intent turns record no ledger at all: the image
+      // card is the only surface, and a hydrated board must not resurrect
+      // the working UI next to it after a reload.
+      if (!imageIntentTurn) genRecorder?.checkpoint({ seq: 0, tool: 'plan', ok: true, note: `${toolTotal} tool step${toolTotal === 1 ? '' : 's'} planned`, total: toolTotal })
 
       // Execute all tool calls
       const EXEC_TOOLS = new Set(['execute_code', 'sandbox_exec', 'run_code', 'run_on_gpu'])
@@ -1781,8 +1791,9 @@ async function processChat(req, body, _send, conn) {
               new Promise((_, rej) => setTimeout(() => rej(new Error(`tool timed out after ${Math.round(timeoutMs / 1000)}s`)), timeoutMs)),
             ])
             toolResults[toolCall.id] = toolResult
-            // v5.30.46 — durable step checkpoint (probe/resume renders it)
-            genRecorder?.checkpoint({
+            // v5.30.46 — durable step checkpoint (probe/resume renders it).
+            // v5.30.55 — not recorded for image-intent turns (see above).
+            if (!imageIntentTurn) genRecorder?.checkpoint({
               seq: toolExecCount,
               tool: toolName,
               ok: true,
@@ -2112,7 +2123,9 @@ async function processChat(req, body, _send, conn) {
       // v5.30.51 — the turn's last real step: the model composed the final
       // visible reply after the tools ran. Recorded so the persisted board
       // shows the full pipeline (plan → tools → compose).
-      genRecorder?.checkpoint({ seq: toolExecCount + 1, tool: 'compose', ok: true, note: 'final reply composed', total: toolTotal + 1 })
+      // v5.30.55 — skipped for image-intent turns: no ledger, no hydrated
+      // board — the image card is the only surface.
+      if (!imageIntentTurn) genRecorder?.checkpoint({ seq: toolExecCount + 1, tool: 'compose', ok: true, note: 'final reply composed', total: toolTotal + 1 })
       const taskLedger = recorderCheckpoint(genRecorder)
       if (taskLedger) response.checkpoint = taskLedger
 

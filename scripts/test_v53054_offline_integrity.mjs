@@ -25,8 +25,8 @@ const ok = (name, cond) => { if (cond) { pass++ } else { fail++; console.log('  
 
 // ── 1. version + no stale literals ──
 console.log('── version ──')
-ok("worker bumped to kivora-v21", sw.includes("const VERSION = 'kivora-v21'"))
-ok('no stale version literal survives (kivora-v19/v20 erased)', !sw.includes('kivora-v19') && !sw.includes('kivora-v20'))
+ok("worker bumped to kivora-v22 (precache grew in v5.30.55: retry wiring)", sw.includes("const VERSION = 'kivora-v22'"))
+ok('no stale version literal survives (kivora-v19/v20/v21 erased)', !sw.includes('kivora-v19') && !sw.includes('kivora-v20') && !sw.includes('kivora-v21'))
 ok('history documents the integrity fix', sw.includes('OFFLINE FALLBACK INTEGRITY') && sw.includes('v21 (v5.30.54)'))
 
 // ── 2. fetchFresh: reload-first, plain-fetch retry, null on double failure ──
@@ -69,7 +69,7 @@ ok('last resort is fully self-contained (auto-recover inline, zero network deps)
 console.log('── policy intact ──')
 ok('cookie-jar cache still version-independent', sw.includes("const JAR_CACHE = 'kivora-jar-v1'"))
 ok('proxy interception still precedes the navigation branch', sw.indexOf('/api/browser/proxy') !== -1 && sw.indexOf('/api/browser/proxy') < sw.indexOf("req.mode === 'navigate'"))
-ok('precache list unchanged (offline.html only)', sw.includes("const PRECACHE = ['/offline.html']"))
+ok('precache list grew with the retry wiring (v5.30.55)', sw.includes("const PRECACHE = ['/offline.html', '/offline-retry.js']"))
 ok('navigations still network-first (deploy freshness preserved)', sw.indexOf('return await fetch(req)') !== -1)
 ok('sw.js still parses as a classic script (syntax gate in CI runs node --check)', sw.length > 0)
 

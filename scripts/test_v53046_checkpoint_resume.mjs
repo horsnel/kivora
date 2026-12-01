@@ -41,7 +41,7 @@ ok('fail() merges the checkpoint into the error payload', /state\.error = \(stat
 // ── route: checkpoints at every tool outcome ────────────────────────
 console.log('── route: step checkpoints ──')
 ok('plan checkpoint opens the ledger (N steps, seq 0)', gb2 => true && /genRecorder\?\.checkpoint\(\{ seq: 0, tool: 'plan', ok: true, note: `\$\{toolTotal\} tool step/.test(route))
-ok('success checkpoint records an output preview', /toolResults\[toolCall\.id\] = toolResult\n            \/\/ v5\.30\.46 — durable step checkpoint \(probe\/resume renders it\)\n            genRecorder\?\.checkpoint\(\{/.test(route))
+ok('success checkpoint records an output preview', /toolResults\[toolCall\.id\] = toolResult\n            \/\/ v5\.30\.46 — durable step checkpoint \(probe\/resume renders it\)\.\n[\s\S]{0,200}if \(!imageIntentTurn\) genRecorder\?\.checkpoint\(\{/.test(route))
 ok('failure checkpoint records the error note', /failed to execute[\s\S]{0,320}genRecorder\?\.checkpoint\(\{ seq: toolExecCount, tool: toolName, ok: false, note: String\(err\?\.message/.test(route))
 ok('budget-skip + unknown-tool checkpoints', route.includes("note: 'skipped — turn budget reached, wrapping up'") && route.includes("note: 'unknown tool — skipped'"))
 

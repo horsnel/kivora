@@ -8,7 +8,11 @@
 <style>
   /* v5.30.44 — redesigned to the user's mockup (deepseek_html_20261129_4c5783).
      Deliberately self-contained (no Tailwind CDN): an offline page must
-     render with zero network requests. */
+     render with zero network requests.
+     v5.30.55 — the Retry + auto-recover wiring moved to the external
+     /offline-retry.js (precached by the service worker): the platform CSP
+     for HTML (script-src 'self', no 'unsafe-inline') silently blocked
+     inline handlers and inline scripts, so Retry never fired. */
   * { margin: 0; padding: 0; box-sizing: border-box; }
   html, body { height: 100%; }
   body {
@@ -56,12 +60,8 @@
   </svg>
   <h1>No internet connection</h1>
   <p>Check your network and try again.</p>
-  <button onclick="location.reload()">Retry</button>
+  <button id="retry" type="button">Retry</button>
 </div>
-<script>
-  // Auto-recover (kept from the previous design, now silent per the
-  // mockup's minimal layout): reload as soon as the network is back.
-  window.addEventListener('online', function () { location.reload(); });
-</script>
+<script src="/offline-retry.js"></script>
 </body>
 </html>

@@ -42,7 +42,7 @@ const startIdx = route.indexOf("send({ type: 'status', tool: 'compose', phase: '
 const callIdx = route.indexOf('aiChatComplete(llmParams')
 ok('compose start status event exists', startIdx !== -1)
 ok('compose start fires BEFORE the model call (real timeline)', startIdx !== -1 && callIdx !== -1 && startIdx < callIdx)
-ok('compose start guarded by send (legacy JSON clients unaffected)', /if \(send\) \{\n      try \{ send\(\{ type: 'status', tool: 'compose', phase: 'start' \}\) \} catch \{\}/.test(route))
+ok('compose start guarded by send (legacy JSON clients unaffected); v5.30.55 also gates image-intent turns', /if \(send && !imageIntentTurn\) \{\n      try \{ send\(\{ type: 'status', tool: 'compose', phase: 'start' \}\) \} catch \{\}/.test(route))
 ok('compose done fires on BOTH finish sites', (route.match(/tool: 'compose', phase: 'done', success: true/g) || []).length === 2)
 ok('tool path: compose ledger step recorded (plan → tools → compose)', route.includes("tool: 'compose', ok: true, note: 'final reply composed'"))
 ok('no-tools path: compose ledger step recorded (direct answer)', route.includes("tool: 'compose', ok: true, note: 'direct answer — no tools needed'"))

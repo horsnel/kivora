@@ -42,6 +42,10 @@
   Cache-Control: no-cache
 /sw-register.js
   Cache-Control: no-cache
+# v5.30.55 — the offline retry wiring rides the SW precache (cache-first);
+# HTTP-level revalidation keeps direct online loads fresh between bumps.
+/offline-retry.js
+  Cache-Control: no-cache
 
 # v5.30.53 — offline-fallback freshness. NOTE (live-verified): Cloudflare
 # Pages controls caching for HTML assets at the platform layer and ignores

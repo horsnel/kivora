@@ -61,6 +61,14 @@
 //   self-repairs the precache; and the last resort renders the offline
 //   design inline instead of bare text.
 //
+// v22 (v5.30.55) — RETRY WIRING: the offline page's Retry button and
+//   online→reload auto-recover moved to the external /offline-retry.js —
+//   the platform CSP for HTML (script-src 'self', no 'unsafe-inline')
+//   silently blocked the page's inline onclick and inline <script>, so
+//   Retry never fired. The script is now PRECACHED and served cache-first
+//   (below), and the precache list grew — which alone justifies the bump:
+//   installed workers only refetch the precache on reinstall.
+//
 //   1. /_next/static/*        → cache-first. These URLs are content-hashed
 //                               and served immutable (see public/_headers),
 //                               so a cache hit can never be stale.
@@ -76,7 +84,7 @@
 // Every respondWith() path resolves to a concrete Response — this worker can
 // never crash by resolving undefined (the v8 failure mode).
 
-const VERSION = 'kivora-v21'
+const VERSION = 'kivora-v22'
 const STATIC_CACHE = `${VERSION}-static`
 // v19 — version-INDEPENDENT: cookie jars must survive worker bumps
 // (previously every deploy silently signed the user out of every site).
@@ -84,7 +92,9 @@ const JAR_CACHE = 'kivora-jar-v1'
 const PROXY_CACHE = `${VERSION}-proxy-html`
 const PROXY_HTML_TTL = 60 * 1000
 const PROXY_HTML_MAX = 80
-const PRECACHE = ['/offline.html']
+// v22 — the retry wiring script rides the precache: an offline reload must
+// be able to wire the Retry button with zero network requests.
+const PRECACHE = ['/offline.html', '/offline-retry.js']
 
 // v5.30.54 — the never-should-happen last resort for navigations when
 // neither the precache nor the network has an offline page. It is the
@@ -317,6 +327,24 @@ self.addEventListener('fetch', (event) => {
     req.headers.get('Next-Router-Prefetch') ||
     req.headers.get('Next-Router-State-Tree')
   ) {
+    return
+  }
+
+  // ── v5.30.55 — offline retry wiring script: cache-first. Versioned by the
+  // worker bump (reinstall refetches the precache), so a cached hit can
+  // never be stale; while online a cache miss falls through to the network.
+  if (url.pathname === '/offline-retry.js') {
+    event.respondWith(
+      (async () => {
+        const hit = await caches.match(req)
+        if (hit) return hit
+        try {
+          return await fetch(req)
+        } catch {
+          return new Response('', { status: 504, headers: { 'Content-Type': 'text/javascript' } })
+        }
+      })()
+    )
     return
   }
 

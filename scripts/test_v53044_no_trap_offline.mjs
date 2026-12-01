@@ -30,6 +30,7 @@ const csp = read('components/ComingSoonPopup.jsx')
 const css = read('app/globals.css')
 const off = read('public/offline.html')
 const sw = read('public/sw.js')
+const retry = read('public/offline-retry.js')
 
 // ── 1. settings root header: no close X ─────────────────────────────
 console.log('── settings: no close X on root ──')
@@ -60,8 +61,8 @@ console.log('── offline page ──')
 ok('radial center glow on #050505 (mockup bg-texture)', off.includes('background-color: #050505') && off.includes('radial-gradient(circle at 50% 50%, #111 0%, #050505 60%)'))
 ok('wifi-off glyph (exact mockup path), 40px, gray-600', off.includes('M18.364 5.636a9 9 0 010 12.728') && off.includes('.icon { width: 40px; height: 40px; color: #4b5563'))
 ok('mockup copy: "No internet connection" + "Check your network and try again."', off.includes('<h1>No internet connection</h1>') && off.includes('<p>Check your network and try again.</p>'))
-ok('Retry white pill (bg #fff, black text, rounded-full, active scale)', off.includes('<button onclick="location.reload()">Retry</button>') && off.includes('background: #fff') && off.includes('border-radius: 9999px') && off.includes('transform: scale(0.95)'))
-ok('auto-recover on `online` event preserved (silent per mockup)', /addEventListener\('online', function \(\) \{ location.reload\(\); \}\);/.test(off))
+ok('Retry white pill (bg #fff, black text, rounded-full, active scale) — v5.30.55: id-based, wiring external', off.includes('<button id="retry" type="button">Retry</button>') && off.includes('background: #fff') && off.includes('border-radius: 9999px') && off.includes('transform: scale(0.95)') && off.includes('<script src="/offline-retry.js">'))
+ok('auto-recover on `online` event preserved (moved to /offline-retry.js by v5.30.55 — CSP blocks inline scripts)', /addEventListener\('online', function \(\) \{ location\.reload\(\) \}\)/.test(retry))
 ok('self-contained: no external requests (no CDN/script src/http links)', !/src="https?:/.test(off) && !/href="https?:/.test(off) && !/url\(https?:/.test(off))
 ok('service worker still serves offline.html (wiring untouched)', sw.includes('offline.html'))
 

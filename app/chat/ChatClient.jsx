@@ -2470,6 +2470,15 @@ export default function ChatClient() {
               // Server started the image tool — swap the generic thinking
               // indicator for a dedicated shimmer card.
               setImageGenerating(true)
+              // v5.30.55 — the image card is the ONLY surface for image
+              // turns: strip the compose agent-UI card + live activity line
+              // (mounted by the v5.30.51 every-turn compose status) so the
+              // working UI never rides alongside the card. This also covers
+              // auto-detected image turns the server cannot gate up-front.
+              setLiveToolName(null)
+              liveReasoningRef.current = ''
+              setLiveReasoning('')
+              setLiveTasks(prev => prev.filter(t => t.tool !== 'compose'))
             } else if (evt.type === 'status' && evt.phase === 'start' && evt.tool) {
               // v5.30.49 — a generic tool is running: the Reasoning block
               // shows the live activity line (image tools keep their own

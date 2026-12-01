@@ -22,6 +22,7 @@ import { readFileSync } from 'node:fs'
 import { execSync } from 'node:child_process'
 
 const off = readFileSync('/home/z/my-project/kivora/public/offline.html', 'utf8')
+const retry = readFileSync('/home/z/my-project/kivora/public/offline-retry.js', 'utf8')
 const sw = readFileSync('/home/z/my-project/kivora/public/sw.js', 'utf8')
 const hdr = readFileSync('/home/z/my-project/kivora/public/_headers', 'utf8')
 
@@ -39,13 +40,13 @@ ok('mockup white pill button (bg #fff, text #000, radius 9999px, active scale .9
 ok('mockup wrap geometry (max-w-sm 384px, px-8 32px)', off.includes('max-width: 384px') && off.includes('padding: 0 32px'))
 ok('zero old-design remnants (red gradient / mark block / old copy)', !off.includes('#e02020') && !off.includes('#a81c1c') && !off.includes('#dc2626') && !off.includes('#b91c1c') && !off.includes('border-radius: 16px') && !off.includes('Connection restored'))
 ok('zero network requests (offline page is fully self-contained)', !/<script[^>]+src=["']https?:/.test(off) && !/<link[^>]+href=["']https?:/.test(off))
-ok('silent auto-recover kept (reload on online event)', off.includes("addEventListener('online'"))
-ok('Retry actually retries (location.reload)', off.includes("onclick=\"location.reload()\""))
+ok('retry wiring is CSP-safe (external script, id-based; inline handlers are blocked by script-src without unsafe-inline)', off.includes('id="retry"') && off.includes('<script src="/offline-retry.js"') && !off.includes('onclick=') && !/<script>[\s\S]+<\/script>/.test(off))
+ok('retry + auto-recover live in /offline-retry.js (click reload + online reload)', retry.includes("getElementById('retry')") && retry.includes("location.reload()") && retry.includes("addEventListener('online'"))
 
-// ── 2. sw.js v21 — the freshness + integrity chain ──
-console.log('── service worker v21 ──')
-ok("VERSION bumped to kivora-v21 (offline-fallback integrity rides the freshness chain)", sw.includes("const VERSION = 'kivora-v21'"))
-ok('no stale worker-version literal survives', !sw.includes('kivora-v19') && !sw.includes('kivora-v20'))
+// ── 2. sw.js v22 — the freshness + integrity chain ──
+console.log('── service worker v22 ──')
+ok("VERSION bumped to kivora-v22 (precache grew: retry wiring rides it)", sw.includes("const VERSION = 'kivora-v22'"))
+ok('no stale worker-version literal survives', !sw.includes('kivora-v19') && !sw.includes('kivora-v20') && !sw.includes('kivora-v21'))
 ok('install fetches precache via fetchFresh (cache:\'reload\' → plain-fetch retry)', /PRECACHE\.map\(async \(url\) => \{\s*\n\s*const res = await fetchFresh\(url\)/.test(sw))
 ok('install fails loudly when the precache can\'t be fetched (install-must-fail)', /if \(!res\) throw new Error\(`precache fetch failed/.test(sw) && /throw new Error\('precache incomplete'\)/.test(sw))
 ok('no unguarded cache.add precache remains', !sw.includes('cache.add(url)'))
@@ -58,13 +59,13 @@ console.log('── policy intact ──')
 ok('cookie-jar cache still version-independent', sw.includes("const JAR_CACHE = 'kivora-jar-v1'"))
 ok('proxy interception still precedes the navigation branch', sw.indexOf('/api/browser/proxy') !== -1 && sw.indexOf('/api/browser/proxy') < sw.indexOf("req.mode === 'navigate'"))
 ok('activate purge still keeps jar + current static + proxy caches', /k !== STATIC_CACHE && k !== JAR_CACHE && k !== PROXY_CACHE && !k\.startsWith\('kivora-jar-'\)/.test(sw))
-ok('precache list unchanged (offline.html only)', sw.includes("const PRECACHE = ['/offline.html']"))
+ok('precache list = offline page + retry wiring', sw.includes("const PRECACHE = ['/offline.html', '/offline-retry.js']"))
 ok('navigations still network-first (deploy freshness preserved)', sw.indexOf('return await fetch(req)') !== -1)
 
 // ── 4. HTTP layer ──
 console.log('── headers ──')
 ok('/offline.html no-cache rule present (belt & suspenders — live-verified: the platform serves HTML with its own max-age=0, must-revalidate, functionally equivalent)', /\/offline\.html\s*\n\s*Cache-Control: no-cache/.test(hdr))
-ok('/sw.js + /sw-register.js still no-cache (worker update check fresh)', /\/sw\.js\s*\n\s*Cache-Control: no-cache/.test(hdr) && /\/sw-register\.js\s*\n\s*Cache-Control: no-cache/.test(hdr))
+ok('/sw.js + /sw-register.js + /offline-retry.js still no-cache (worker update check fresh)', /\/sw\.js\s*\n\s*Cache-Control: no-cache/.test(hdr) && /\/sw-register\.js\s*\n\s*Cache-Control: no-cache/.test(hdr) && /\/offline-retry\.js\s*\n\s*Cache-Control: no-cache/.test(hdr))
 
 // ── 5. neighbors still green ──
 console.log('── neighbor suites ──')
