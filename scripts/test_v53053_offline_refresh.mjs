@@ -42,12 +42,12 @@ ok('zero network requests (offline page is fully self-contained)', !/<script[^>]
 ok('silent auto-recover kept (reload on online event)', off.includes("addEventListener('online'"))
 ok('Retry actually retries (location.reload)', off.includes("onclick=\"location.reload()\""))
 
-// ── 2. sw.js v20 — the freshness fix ──
-console.log('── service worker v20 ──')
-ok("VERSION bumped to kivora-v20 (forces reinstall on every device)", sw.includes("const VERSION = 'kivora-v20'"))
-ok('no v19 version string survives', !sw.includes('kivora-v19'))
-ok('install fetches precache with cache:\'reload\' (no HTTP-cache staleness)', /PRECACHE\.map\(async \(url\) => \{\s*\n\s*const res = await fetch\(url, \{ cache: 'reload' \}\)/.test(sw))
-ok('install stores only successful responses (ok-guard)', /if \(res && res\.ok\) await cache\.put\(url, res\)/.test(sw))
+// ── 2. sw.js v21 — the freshness + integrity chain ──
+console.log('── service worker v21 ──')
+ok("VERSION bumped to kivora-v21 (offline-fallback integrity rides the freshness chain)", sw.includes("const VERSION = 'kivora-v21'"))
+ok('no stale worker-version literal survives', !sw.includes('kivora-v19') && !sw.includes('kivora-v20'))
+ok('install fetches precache via fetchFresh (cache:\'reload\' → plain-fetch retry)', /PRECACHE\.map\(async \(url\) => \{\s*\n\s*const res = await fetchFresh\(url\)/.test(sw))
+ok('install fails loudly when the precache can\'t be fetched (install-must-fail)', /if \(!res\) throw new Error\(`precache fetch failed/.test(sw) && /throw new Error\('precache incomplete'\)/.test(sw))
 ok('no unguarded cache.add precache remains', !sw.includes('cache.add(url)'))
 ok('navigation fallback serves the cached offline page', sw.includes("const offline = await caches.match('/offline.html')"))
 ok('navigation fallback self-revalidates the copy it serves', /fetch\('\/offline\.html', \{ cache: 'reload' \}\)[\s\S]{0,400}cache\.put\('\/offline\.html', fresh\.clone\(\)\)/.test(sw))

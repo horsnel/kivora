@@ -46,6 +46,21 @@
 //   now fetches with cache:'reload' (no HTTP-cache staleness) and the
 //   navigation fallback revalidates the copy it serves.
 //
+// v21 (v5.30.54) — OFFLINE FALLBACK INTEGRITY: fixes a flaw in the previous
+//   bump's install. Promise.allSettled + an ok-guard meant a FAILED
+//   /offline.html fetch (update check firing while the network was down —
+//   e.g. while testing offline mode — or a deploy hiccup) still counted as
+//   a successful install, so skipWaiting ran and the activate purge deleted
+//   the previous worker's cache: the ONLY copy of the working offline page.
+//   Devices were left with an empty precache and the bare-text fallback —
+//   "blank black screen with a lone Offline string". Now: install FAILS
+//   unless the offline page is provably cached (the browser discards the
+//   new worker and keeps the old one with its proven cache, retrying on the
+//   next update check); activate refuses to purge or claim unless the new
+//   precache exists; a fallback cache miss tries the network once and
+//   self-repairs the precache; and the last resort renders the offline
+//   design inline instead of bare text.
+//
 //   1. /_next/static/*        → cache-first. These URLs are content-hashed
 //                               and served immutable (see public/_headers),
 //                               so a cache hit can never be stale.
@@ -61,7 +76,7 @@
 // Every respondWith() path resolves to a concrete Response — this worker can
 // never crash by resolving undefined (the v8 failure mode).
 
-const VERSION = 'kivora-v20'
+const VERSION = 'kivora-v21'
 const STATIC_CACHE = `${VERSION}-static`
 // v19 — version-INDEPENDENT: cookie jars must survive worker bumps
 // (previously every deploy silently signed the user out of every site).
@@ -70,6 +85,13 @@ const PROXY_CACHE = `${VERSION}-proxy-html`
 const PROXY_HTML_TTL = 60 * 1000
 const PROXY_HTML_MAX = 80
 const PRECACHE = ['/offline.html']
+
+// v5.30.54 — the never-should-happen last resort for navigations when
+// neither the precache nor the network has an offline page. It is the
+// /offline.html design inlined (fully self-contained, zero network
+// requests), so even this path renders the real offline page — a previous
+// regression served bare text here ("blank screen, lone Offline string").
+const OFFLINE_LAST_RESORT_HTML = '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Kivora - Offline</title><style>*{margin:0;padding:0;box-sizing:border-box}html,body{height:100%}body{background-color:#050505;background-image:radial-gradient(circle at 50% 50%,#111 0%,#050505 60%);color:#d1d5db;font-family:-apple-system,BlinkMacSystemFont,\'Segoe UI\',Roboto,Inter,sans-serif;display:flex;align-items:center;justify-content:center;-webkit-tap-highlight-color:transparent}.wrap{width:100%;max-width:384px;padding:0 32px;text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:center}.icon{width:40px;height:40px;color:#4b5563;margin-bottom:24px}h1{font-size:18px;font-weight:500;color:#fff;margin-bottom:6px}p{font-size:13px;color:#6b7280;margin:0}button{margin-top:32px;padding:10px 32px;background:#fff;color:#000;border:none;cursor:pointer;font-size:14px;font-weight:500;border-radius:9999px;transition:transform .15s ease}button:active{transform:scale(0.95)}</style></head><body><div class="wrap"><svg class="icon" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M18.364 5.636a9 9 0 010 12.728m0 0l-2.829-2.829m2.829 2.829L21 21M15.536 8.464a5 5 0 010 7.072m0 0l-2.829-2.829m-4.243 2.829a4.978 4.978 0 01-1.414-2.83m-1.414-4.243l-2.829-2.829m2.829 2.829l2.829 2.829m3.536-7.071l-2.829 2.829"/></svg><h1>No internet connection</h1><p>Check your network and try again.</p><button onclick="location.reload()">Retry</button></div><script>window.addEventListener(\'online\',function(){location.reload()})</script></body></html>'
 
 // ── v5.30 cookie jar storage (Cache API as a tiny KV) ──
 // Keyed by the sanitized browser-session id from the proxy URL's `ks`
@@ -123,19 +145,41 @@ function kvCookiesForHost(jar, host) {
   }
 }
 
+// v5.30.54 — freshness-first fetch: cache:'reload' bypasses the HTTP cache
+// entirely; if that throws (some engines reject the cache option in worker
+// contexts) or lands non-ok, retry through the normal HTTP cache — a stale
+// copy beats NO copy. Returns null only when both attempts fail.
+async function fetchFresh(url) {
+  try {
+    const res = await fetch(url, { cache: 'reload' })
+    if (res && res.ok) return res
+  } catch {}
+  try {
+    const res = await fetch(url)
+    if (res && res.ok) return res
+  } catch {}
+  return null
+}
+
 self.addEventListener('install', (event) => {
   event.waitUntil(
     (async () => {
       const cache = await caches.open(STATIC_CACHE)
-      // Precache individually so one failure can't break install.
-      // v5.30.53 — cache:'reload' bypasses the HTTP cache entirely: the
-      // install fetch can never re-serve a /offline.html copy the browser
-      // (or an intermediary) already pinned. Only successful responses are
-      // stored, so a failed fetch can't overwrite a good cache with junk.
-      await Promise.allSettled(PRECACHE.map(async (url) => {
-        const res = await fetch(url, { cache: 'reload' })
-        if (res && res.ok) await cache.put(url, res)
+      // v5.30.54 — INSTALL-MUST-FAIL semantics (the v14-style guarantee,
+      // applied to the precache): if any precache URL cannot be fetched and
+      // stored, the install THROWS — the browser discards this worker and
+      // keeps the old one with its proven cache, retrying on the next
+      // update check. The previous bump's allSettled+ok-guard turned a
+      // failed fetch into a successful install, and the activate purge
+      // then destroyed the only working offline fallback. skipWaiting
+      // below is unreachable on failure, so a successful install now
+      // GUARANTEES a populated precache.
+      const results = await Promise.allSettled(PRECACHE.map(async (url) => {
+        const res = await fetchFresh(url)
+        if (!res) throw new Error(`precache fetch failed: ${url}`)
+        await cache.put(url, res)
       }))
+      if (results.some((r) => r.status === 'rejected')) throw new Error('precache incomplete')
       await self.skipWaiting()
     })()
   )
@@ -144,6 +188,15 @@ self.addEventListener('install', (event) => {
 self.addEventListener('activate', (event) => {
   event.waitUntil(
     (async () => {
+      // v5.30.54 — INTEGRITY GUARD: the purge below deletes every stale
+      // cache, including the previous worker's — which (before this fix)
+      // could still be the ONLY place a working /offline.html existed.
+      // Never purge, and never claim clients, unless the new precache
+      // provably holds the offline page. (Unreachable in practice since
+      // install now fails without it — this is the belt to the braces.)
+      const cache = await caches.open(STATIC_CACHE)
+      const hasOffline = await cache.match('/offline.html')
+      if (!hasOffline) return
       const keys = await caches.keys()
       // kivora-jar-* persists across versions (signed-in sessions survive
       // deploys); everything else stale is purged.
@@ -295,9 +348,28 @@ self.addEventListener('fetch', (event) => {
               return offline
             }
           } catch {}
-          return new Response('Offline', {
+          // v5.30.54 — cache MISS (install/activate can no longer create an
+          // empty-precache state, but a device upgrading out of the broken
+          // one may still carry it): try the network once and self-repair
+          // the precache before giving up.
+          try {
+            const fresh = await fetchFresh('/offline.html')
+            if (fresh) {
+              event.waitUntil((async () => {
+                try {
+                  const cache = await caches.open(STATIC_CACHE)
+                  await cache.put('/offline.html', fresh.clone())
+                } catch {}
+              })())
+              return fresh
+            }
+          } catch {}
+          // Last resort — never-should-happen, but it must never again be
+          // a bare-text page: render the offline design inline (fully
+          // self-contained, Retry, silent auto-recover on reconnect).
+          return new Response(OFFLINE_LAST_RESORT_HTML, {
             status: 503,
-            headers: { 'Content-Type': 'text/plain' },
+            headers: { 'Content-Type': 'text/html; charset=utf-8' },
           })
         }
       })()
