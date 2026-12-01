@@ -67,6 +67,11 @@ function storedHistory(requestMessages, storedUserMsg) {
     .map(m => {
       const out = { role: m.role, content: m.content }
       if (m.fileQuestion) out.fileQuestion = m.fileQuestion
+      // v5.30.52 — Context Tagger: the tagged file names persist so reloaded
+      // history still renders the blue @ chips (display-only metadata).
+      if (Array.isArray(m.contextFiles) && m.contextFiles.length > 0) {
+        out.contextFiles = m.contextFiles.slice(0, 10).map(n => String(n).slice(0, 120))
+      }
       // v5.30.45 — durable image refs survive every re-save (url only;
       // base64 never enters the DB)
       if (m.image && typeof m.image.url === 'string' && m.image.url) {

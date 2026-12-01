@@ -53,7 +53,11 @@ console.log('── images: client lifecycle ──')
 ok('done event stores imageUrl + durable msg.image ref', /if \(data\.imageUrl\) \{\n        msg\.imageUrl = data\.imageUrl\n        msg\.image = \{ url: data\.imageUrl/.test(cc))
 ok('normalizeMessage maps saved image refs back to renderable fields', /msg\.image\.url === 'string' && msg\.image\.url\) \{\n    msg\.isImage = true\n    msg\.imageUrl = msg\.image\.url/.test(cc))
 ok('render + preview prefer imageData || imageUrl', cc.includes('msg.isImage && (msg.imageData || msg.imageUrl)') && (cc.match(/setPreviewImage\(msg\.imageData \|\| msg\.imageUrl\)/g) || []).length >= 2 && cc.includes('<img src={msg.imageData || msg.imageUrl}'))
-ok('request body strips display-only base64 (no more MB re-uploads per turn)', cc.includes('messages: newMessages.map(m => {') && /const out = \{ role: m\.role, content: m\.content \}\n            if \(m\.fileQuestion\) out\.fileQuestion = m\.fileQuestion\n            if \(m\.image && typeof m\.image\.url === 'string' && m\.image\.url\) out\.image = m\.image/.test(cc) && !cc.includes('messages: newMessages,'))
+// v5.30.52 — the payload map also carries contextFiles (Context Tagger
+// names) between fileQuestion and image; the assertion's intent (whitelist
+// map, no raw newMessages) is unchanged, so the middle field is matched
+// flexibly instead of byte-exactly.
+ok('request body strips display-only base64 (no more MB re-uploads per turn)', cc.includes('messages: newMessages.map(m => {') && /const out = \{ role: m\.role, content: m\.content \}\n[\s\S]*?if \(m\.image && typeof m\.image\.url === 'string' && m\.image\.url\) out\.image = m\.image/.test(cc) && !cc.includes('messages: newMessages,'))
 
 // ── Fix 2: graceful degradation ─────────────────────────────────────
 console.log('── tools: budget + timeouts + honest errors ──')

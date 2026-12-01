@@ -94,9 +94,13 @@ ok('@ context bar exists and precedes the Mode pills (mockup order)', ctxIdx !==
 ok('context bar ungated (visible in fresh chats too)', !/messages\.length > 0 && \(\s*\n?\s*<div className="mb-3 flex items-center gap-2" data-context-bar/.test(cc))
 ok('mode pills ungated (visible in fresh chats too)', !/messages\.length > 0 && \(\s*\n?\s*<div className="flex gap-2 mb-3 overflow-x-auto scrollbar-none pb-1" data-mode-pills/.test(cc))
 ok('reply chip moved, not duplicated', (cc.match(/data-reply-chip="true"/g) || []).length === 1)
-ok("'Add context' wired once to the real file picker", (cc.match(/>Add context<\/span>/g) || []).length === 1 && (cc.match(/fileInputRef\.current\?\.click\(\)/g) || []).length >= 2)
-ok('mode pills bind the REAL focus modes', cc.includes('onClick={() => setFocusMode(m.id)}'))
-ok('mockup pill classes verbatim (active red, idle #1a1a1a)', cc.includes("'bg-red-600/10 border border-red-500/20 text-red-400'") && cc.includes("'bg-[#1a1a1a] border border-white/5 text-gray-400 hover:bg-[#222]'"))
+// v5.30.52 — 'Add context' is now the Context Tagger (workspace dropdown);
+// the device picker survives only as the dropdown's upload row (exactly one
+// fileInputRef click site). Pills moved to AGENT_MODES with toggle-off and
+// the user's red-500 active spec.
+ok("'Add context' opens the Context Tagger dropdown (upload row owns the picker)", cc.includes('data-context-menu="true"') && cc.includes('data-context-upload="true"') && (cc.match(/fileInputRef\.current\?\.click\(\)/g) || []).length === 1)
+ok('mode pills bind the REAL agent modes (toggle-off to All)', cc.includes("onClick={() => setFocusMode(activeMode ? 'All' : m.id)}"))
+ok('mockup pill classes verbatim (active red-500, idle #1a1a1a)', cc.includes("'bg-red-600/10 border-red-500/20 text-red-500'") && cc.includes("'bg-[#1a1a1a] border border-white/5 text-gray-400 hover:bg-[#222]'"))
 
 // ── 4. render pipeline integrity (real-data triggers untouched) ─────
 console.log('── client: render pipeline integrity ──')

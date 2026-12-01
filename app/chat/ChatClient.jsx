@@ -3,7 +3,7 @@ import Link from 'next/link'
 import { useState, useRef, useEffect, useCallback, useMemo } from 'react'
 import { usePathname, useRouter, useSearchParams } from 'next/navigation'
 import { AnimatePresence, motion, useDragControls } from 'framer-motion'
-import { IconSend, IconSpinner, IconCopy, IconCheck, IconChat, IconMenu, IconClose, IconUser, IconMoney, IconLightning, IconCode, IconBulb, IconBook, IconTool, IconGlobe, IconSearch, IconCompass, IconPaperclip, IconDownload, IconLock, IconFile, IconChevronDown, IconChevronRight, IconCpu, IconMicrophone, IconSliders, IconSettings, IconCopy as IconClipboard, IconWrite, IconFilter, IconRobot, IconTarget, IconDatabase, IconStack, IconSpeaker, IconArrowLeft, IconArrowRight, IconCube, IconLink, IconStar, IconThumbsUp, IconThumbsDown, IconRefresh, IconBookmark, IconBookmarkFill, IconQuote } from '@/components/Icons'
+import { IconSend, IconSpinner, IconCopy, IconCheck, IconChat, IconMenu, IconClose, IconUser, IconMoney, IconLightning, IconCode, IconBulb, IconBook, IconTool, IconGlobe, IconSearch, IconCompass, IconPaperclip, IconDownload, IconLock, IconFile, IconChevronDown, IconChevronRight, IconCpu, IconMicrophone, IconSliders, IconSettings, IconCopy as IconClipboard, IconWrite, IconFilter, IconRobot, IconTarget, IconDatabase, IconStack, IconSpeaker, IconArrowLeft, IconArrowRight, IconCube, IconLink, IconStar, IconThumbsUp, IconThumbsDown, IconRefresh, IconBookmark, IconBookmarkFill, IconQuote, IconTrending, IconVideo } from '@/components/Icons'
 import BackButton from '@/components/BackButton'
 import { useSessionTracker } from '@/lib/useSessionTracker'
 import { usePlan } from '@/lib/usePlan'
@@ -74,12 +74,6 @@ const ALLOWED_TEXT_EXTENSIONS = ['.txt', '.md', '.json', '.csv', '.js', '.py', '
 const ALLOWED_IMAGE_EXTENSIONS = ['.png', '.jpg', '.jpeg', '.gif', '.webp']
 const MAX_FILE_SIZE = 10 * 1024 * 1024 // 10MB
 
-const STARTERS = [
-  { labelKey: 'chat.starter.build', icon: IconCode },
-  { labelKey: 'chat.starter.earn', icon: IconMoney },
-  { labelKey: 'chat.starter.learn', icon: IconBulb },
-]
-
 // Morphing brand mark shapes — stroke-based, matching platform icon language (1.25 stroke, round caps)
 // All use viewBox="0 0 32 32" with stroke="currentColor"
 // Shape 0 (chat bubble) is the resting form — same icon as the sidebar nav link for the AI chat page
@@ -129,6 +123,52 @@ const PRO_MODES = [
   { id: 'reasoning', labelKey: 'chat.focus.reasoning', descKey: 'chat.focus.reasoning.desc', Icon: IconBulb, tint: '#FF3366' },
   { id: 'prosearch', labelKey: 'chat.focus.prosearch', descKey: 'chat.focus.prosearch.desc', Icon: IconGlobe, tint: '#2AABEE' },
 ]
+
+// v5.30.52 — Hybrid Agent mode pills (mockup bottom bar, exact labels and
+// order). REAL behavior: each id maps to a FOCUS_PROMPTS entry in
+// lib/systemPrompt.js injected through the same focusMode plumbing the
+// toolbar dropdown uses. Tapping the active pill clears back to 'All'.
+const AGENT_MODES = [
+  { id: 'Fullstack', labelKey: 'chat.agent_modes.fullstack', Icon: IconStack },
+  { id: 'Writing', labelKey: 'chat.agent_modes.writing', Icon: IconWrite },
+  { id: 'Data', labelKey: 'chat.agent_modes.data', Icon: IconTrending },
+  { id: 'PPT', labelKey: 'chat.agent_modes.ppt', Icon: IconVideo },
+]
+
+// v5.30.52 — Context Tagger: the selected workspace files ride the message
+// as [File: name] blocks (the format the API and model already parse from
+// the upload path). Pure + suite-eval'd: per-file and total caps keep a
+// multi-file tag from flooding the model's context window; binary files
+// (isBase64) are attached by reference only.
+const CTX_FILE_CAP = 80000   // per-file characters inlined into the prompt
+const CTX_TOTAL_CAP = 160000 // combined budget across all tagged files
+
+function buildContextPrefix(files, contents) {
+  if (!Array.isArray(files) || files.length === 0) return ''
+  let total = 0
+  const blocks = []
+  for (const f of files) {
+    if (!f || typeof f.name !== 'string' || !f.name) continue
+    const raw = typeof contents?.[f.path] === 'string' ? contents[f.path] : ''
+    if (!raw) {
+      blocks.push(`[File: ${f.name}]\n(binary or unreadable file — attached by reference only)`)
+      continue
+    }
+    let body = raw
+    if (body.length > CTX_FILE_CAP) body = body.slice(0, CTX_FILE_CAP) + '\n…[truncated]'
+    if (total + body.length > CTX_TOTAL_CAP) body = body.slice(0, Math.max(0, CTX_TOTAL_CAP - total)) + '\n…[truncated]'
+    total += body.length
+    blocks.push(`[File: ${f.name}]\n${body}`)
+  }
+  return blocks.length ? blocks.join('\n\n') + '\n\n' : ''
+}
+
+function fmtCtxSize(n) {
+  if (!Number.isFinite(n) || n == null) return ''
+  if (n >= 1048576) return `${(n / 1048576).toFixed(1)}MB`
+  if (n >= 1024) return `${(n / 1024).toFixed(1)}KB`
+  return `${n}B`
+}
 
 // ── Message normalization (crash defense) ──
 // chat_sessions rows written by older/legacy code paths can carry messages
@@ -218,6 +258,16 @@ function normalizeMessage(m) {
         timedOut: msg.deployFailed.timedOut === true,
       }
     } else delete msg.deployFailed
+  }
+  // v5.30.52 — Context Tagger: tagged file names saved with the user message
+  // (display-only metadata for the blue @ chips). Shape-guarded like every
+  // saved-message key: a drifted row drops the key instead of crashing.
+  if (msg.contextFiles != null) {
+    if (Array.isArray(msg.contextFiles)) {
+      const names = msg.contextFiles.map(n => (typeof n === 'string' ? n.slice(0, 120) : null)).filter(Boolean)
+      if (names.length > 0 && names.length <= 10) msg.contextFiles = names
+      else delete msg.contextFiles
+    } else delete msg.contextFiles
   }
   // v5.30.50 — hydrate the persisted task ledger (checkpoint steps the
   // task board renders). Shape-guarded like every saved-message key.
@@ -1049,6 +1099,56 @@ export default function ChatClient() {
   // by message index; a rerun/refresh brings the review back with the
   // turn's next version.
   const [diffDismissed, setDiffDismissed] = useState({})
+
+  // ── v5.30.52 Context Tagger ─────────────────────────────────────
+  // The @ "Add context" button no longer opens the device file picker —
+  // it opens a dropdown of the user's REAL workspace files (/api/vfs, the
+  // same source the Live Terminal drawer lists). Tagging a file renders a
+  // blue @ pill and inlines its content into the next send. ctxWorkspace
+  // pins the workspace the list came from so the send-time content reads
+  // hit the same workspace even when a fresh chat generated its session
+  // id in between.
+  const [ctxMenuOpen, setCtxMenuOpen] = useState(false)
+  const [wsFiles, setWsFiles] = useState([])
+  const [wsState, setWsState] = useState('idle') // idle|loading|ready|signedout|error
+  const [contextFiles, setContextFiles] = useState([]) // [{path, name, mime, size}]
+  const [ctxWorkspace, setCtxWorkspace] = useState('default')
+
+  const loadContextFiles = useCallback(async () => {
+    setWsState('loading')
+    try {
+      const token = user ? ((await supabasePublic?.auth?.getSession())?.data?.session?.access_token || '') : ''
+      const ws = sessionId || 'default'
+      setCtxWorkspace(ws)
+      const res = await fetch('/api/vfs?workspace=' + encodeURIComponent(ws), { headers: token ? { Authorization: `Bearer ${token}` } : {} })
+      if (res.status === 401) { setWsFiles([]); setWsState('signedout'); return }
+      const d = await res.json()
+      if (!d || !d.ok) { setWsFiles([]); setWsState('error'); return }
+      setWsFiles(Array.isArray(d.files) ? d.files.slice(0, 50) : [])
+      setWsState('ready')
+    } catch {
+      setWsFiles([]); setWsState('error')
+    }
+  }, [user, sessionId])
+
+  const toggleCtxMenu = useCallback(() => {
+    setCtxMenuOpen(open => {
+      if (!open) loadContextFiles()
+      return !open
+    })
+  }, [loadContextFiles])
+
+  const toggleContextFile = useCallback((f) => {
+    if (!f || typeof f.path !== 'string') return
+    setContextFiles(prev => {
+      if (prev.some(x => x.path === f.path)) return prev.filter(x => x.path !== f.path)
+      return [...prev, { path: f.path, name: String(f.path).split('/').pop() || f.path, mime: f.mime, size: f.size }]
+    })
+  }, [])
+
+  const removeContextFile = useCallback((path) => {
+    setContextFiles(prev => prev.filter(x => x.path !== path))
+  }, [])
 
   // Settings navigation helpers with slide direction
   const settingsPush = useCallback((page) => {
@@ -2153,7 +2253,7 @@ export default function ChatClient() {
     // same key instead of double-charging and racing two generations.
     const requestId = (retryConvo && lastRequestIdRef.current) ? lastRequestIdRef.current : crypto.randomUUID()
     lastRequestIdRef.current = requestId
-    if (!retryConvo && !q && !attachedFile) return
+    if (!retryConvo && !q && !attachedFile && contextFiles.length === 0) return
     // v5.30.50 — a fresh turn resets the Hybrid Agent live surfaces: the
     // workspace listing belongs to the previous turn (cleared), and stale
     // diff dismissals must not hide the next turn's review.
@@ -2197,8 +2297,35 @@ export default function ChatClient() {
         if (q) messageContent += '\n\n' + q
       }
     }
+    // v5.30.52 — Context Tagger: fetch every tagged workspace file's real
+    // content and prepend it as [File: …] blocks (the format the model
+    // already parses). Content reads hit the SAME workspace the menu listed
+    // (ctxWorkspace) even if a fresh chat generated its session id since.
+    let taggedFiles = []
+    if (contextFiles.length > 0) {
+      taggedFiles = contextFiles.slice()
+      try {
+        const token = user ? ((await supabasePublic?.auth?.getSession())?.data?.session?.access_token || '') : ''
+        const contents = {}
+        await Promise.all(taggedFiles.map(async (f) => {
+          try {
+            const res = await fetch(`/api/vfs?path=${encodeURIComponent(f.path)}&workspace=${encodeURIComponent(ctxWorkspace || sid || 'default')}`, { headers: token ? { Authorization: `Bearer ${token}` } : {} })
+            const d = await res.json()
+            if (d && d.ok && typeof d.content === 'string' && !d.isBase64) contents[f.path] = d.content
+          } catch {}
+        }))
+        const prefix = buildContextPrefix(taggedFiles, contents)
+        if (prefix) messageContent = prefix + messageContent
+      } catch {}
+    }
 
     const userMsg = { role: 'user', content: messageContent }
+    // v5.30.52 — the tagged file names ride the message so the bubble
+    // renders the blue @ chips after reload too (display-only metadata).
+    if (taggedFiles.length > 0) {
+      userMsg.contextFiles = taggedFiles.map(f => f.name).slice(0, 10)
+      if (q) userMsg.fileQuestion = q
+    }
     // Store image data separately for display rendering (avoids embedding base64 in content string for display)
     if (attachedIsImage && attachedContent) {
       userMsg.userImageData = attachedContent
@@ -2232,6 +2359,8 @@ export default function ChatClient() {
     // Clear attachment after sending
     setAttachedFile(null)
     setAttachedContent('')
+    // v5.30.52 — the tagged files rode along with this send; clear the pills
+    setContextFiles([])
     setAttachedIsImage(false)
 
     if (!firstMessageSent.current) {
@@ -2271,6 +2400,9 @@ export default function ChatClient() {
           messages: newMessages.map(m => {
             const out = { role: m.role, content: m.content }
             if (m.fileQuestion) out.fileQuestion = m.fileQuestion
+            // v5.30.52 — tagged-file names ride to the server so saved
+            // history keeps the blue @ chips (display-only metadata).
+            if (Array.isArray(m.contextFiles) && m.contextFiles.length > 0) out.contextFiles = m.contextFiles
             if (m.image && typeof m.image.url === 'string' && m.image.url) out.image = m.image
             return out
           }),
@@ -2967,7 +3099,7 @@ export default function ChatClient() {
     ? chatTitle(activeSession || { id: sessionId || 'draft', messages })
     : ''
 
-  const hasInput = input.trim().length > 0 || attachedFile
+  const hasInput = input.trim().length > 0 || attachedFile || contextFiles.length > 0
 
   const currentModel = ALL_MODELS.find(m => m.id === model) || MODELS[0]
 
@@ -3973,14 +4105,19 @@ export default function ChatClient() {
               let attachmentName = ''
 
               if (msg.role === 'user') {
-                const fileMatch = msg.content.match(/^\[File: (.+?)\]\n/)
-                if (fileMatch) {
+                // v5.30.52 — a message can now carry MULTIPLE [File: …]
+                // blocks (Context Tagger inlines every tagged workspace
+                // file). Strip ALL leading file headers so no raw header
+                // leaks into the bubble; the typed question (fileQuestion)
+                // stays the preferred display text.
+                const fileHeaders = [...msg.content.matchAll(/^\[File: ([^\]\n]+)\]\n/g)]
+                if (fileHeaders.length > 0) {
                   hasFileAttachment = true
-                  attachmentName = fileMatch[1]
-                  if (typeof msg.fileQuestion === 'string') {
+                  attachmentName = fileHeaders[0][1]
+                  if (typeof msg.fileQuestion === 'string' && msg.fileQuestion.trim()) {
                     displayContent = msg.fileQuestion
                   } else {
-                    const body = msg.content.replace(/^\[File: .+?\]\n/, '').replace(/^\n+/, '')
+                    const body = msg.content.replace(/^(?:\[File: [^\]\n]+\]\n?)+/, '').replace(/^\n+/, '')
                     displayContent = body.length > 400 ? `${body.slice(0, 400)}…` : body
                   }
                 }
@@ -4029,6 +4166,17 @@ export default function ChatClient() {
                           <IconFile size={10} />
                           <span>{attachmentName}</span>
                         </div>
+                      </div>
+                    )}
+                    {/* v5.30.52 — Context Tagger: the tagged workspace files
+                        persist as names and render as the blue @ chips */}
+                    {Array.isArray(msg.contextFiles) && msg.contextFiles.length > 0 && (
+                      <div className="flex flex-wrap items-center gap-1.5 mb-1.5 justify-end" data-context-files="true">
+                        {msg.contextFiles.map((n, k) => (
+                          <span key={k} className="px-2 py-0.5 bg-sky-500/10 border border-sky-500/20 rounded-md text-[11px] font-mono text-sky-400 flex items-center gap-1 max-w-[180px]">
+                            <span className="truncate min-w-0">@ {n}</span>
+                          </span>
+                        ))}
                       </div>
                     )}
                     {hasImageAttachment && !msg.userImageData && (
@@ -4542,13 +4690,29 @@ export default function ChatClient() {
         {!terminalMode && (
         <div className="shrink-0 px-[min(5vw,48px)] pb-[max(16px,env(safe-area-inset-bottom))] pt-2" style={{ overflow: 'visible' }}>
           <div className="max-w-[960px] mx-auto" style={{ overflow: 'visible' }}>
-            {/* ── v5.30.51 Hybrid Agent composer chrome (mockup bottom bar) ──
-                Mockup order, always visible: the @ context bar, then the Mode
-                pills, then the input. Mode pills are the platform's REAL
-                focus modes bound to the same focusMode state the toolbar
-                dropdown uses — zero invented behavior. The @ bar carries the
-                real reply-reference chip and the real file picker. ── */}
-            <div className="mb-3 flex items-center gap-2" data-context-bar="true">
+            {/* ── v5.30.52 Hybrid Agent composer chrome (mockup bottom bar) ──
+                Mockup order, always visible: the @ context bar (Context
+                Tagger — REAL workspace files, not the device picker), then
+                the Mode pills, then the input. The old starter pills row is
+                retired; blue @ pills mark every tagged file. ── */}
+            <div className="mb-3 flex flex-wrap items-center gap-2 relative" data-context-bar="true">
+              {contextFiles.map((cf) => (
+                <div
+                  key={cf.path}
+                  data-context-pill="true"
+                  className="px-2.5 py-1 bg-sky-500/10 border border-sky-500/20 rounded-md text-[11px] font-mono text-sky-400 flex items-center gap-1.5 max-w-[180px] min-w-0"
+                >
+                  <span className="truncate min-w-0">@ {cf.name}</span>
+                  <button
+                    onClick={() => removeContextFile(cf.path)}
+                    className="ml-0.5 shrink-0 hover:text-white transition-colors cursor-pointer"
+                    aria-label={`Remove ${cf.name} from context`}
+                    title={`Remove ${cf.name}`}
+                  >
+                    <IconClose size={10} />
+                  </button>
+                </div>
+              ))}
               {replyRef && (
                 <div data-reply-chip="true" className="px-2.5 py-1 bg-red-500/10 border border-red-500/20 rounded-md text-[11px] font-mono text-red-500 flex items-center gap-1.5 max-w-full min-w-0">
                   <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="shrink-0"><circle cx="12" cy="12" r="4" /><path d="M16 8v5a3 3 0 0 0 6 0v-1a10 10 0 1 0-3.92 7.94" /></svg>
@@ -4566,23 +4730,77 @@ export default function ChatClient() {
                 </div>
               )}
               <button
-                onClick={() => fileInputRef.current?.click()}
+                onClick={toggleCtxMenu}
+                aria-expanded={ctxMenuOpen}
+                data-context-add="true"
                 className="px-2.5 py-1 bg-[#1a1a1a] border border-white/5 rounded-md text-[11px] font-medium text-gray-400 flex items-center gap-1.5 hover:bg-[#222] transition-colors shrink-0 cursor-pointer"
-                title="Add context"
+                title={t('chat.context.add')}
               >
                 <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="shrink-0"><circle cx="12" cy="12" r="4" /><path d="M16 8v5a3 3 0 0 0 6 0v-1a10 10 0 1 0-3.92 7.94" /></svg>
-                <span>Add context</span>
+                <span>{t('chat.context.add')}</span>
               </button>
+
+              {/* ── Context Tagger dropdown: the user's real workspace files ── */}
+              {ctxMenuOpen && (
+                <>
+                  <div className="fixed inset-0 z-[45]" onClick={() => setCtxMenuOpen(false)} />
+                  <div
+                    data-context-menu="true"
+                    className="absolute bottom-full mb-2 left-0 z-[46] w-[min(340px,calc(100vw-40px))] max-h-[260px] overflow-y-auto bg-[#141414] border border-white/10 rounded-xl shadow-2xl p-1.5"
+                  >
+                    {wsState === 'loading' && (
+                      <div className="flex items-center gap-2 px-2.5 py-3 text-[12px] text-gray-500">
+                        <IconSpinner size={14} /> Loading workspace files…
+                      </div>
+                    )}
+                    {wsState === 'signedout' && (
+                      <div className="px-2.5 py-3 text-[12px] text-gray-400">{t('chat.context.signin')}</div>
+                    )}
+                    {wsState === 'error' && (
+                      <div className="px-2.5 py-3 text-[12px] text-gray-400">{t('chat.context.error')}</div>
+                    )}
+                    {wsState === 'ready' && wsFiles.length === 0 && (
+                      <div className="px-2.5 py-3 text-[12px] text-gray-500">{t('chat.context.empty')}</div>
+                    )}
+                    {wsState === 'ready' && wsFiles.map((f) => {
+                      const selected = contextFiles.some(x => x.path === f.path)
+                      return (
+                        <button
+                          key={f.path}
+                          data-context-file={f.path}
+                          onClick={() => toggleContextFile(f)}
+                          className={`w-full flex items-center gap-2 px-2.5 py-2 rounded-lg text-[12px] cursor-pointer transition-colors text-left ${selected ? 'bg-sky-500/10 text-sky-300' : 'text-gray-300 hover:bg-white/5'}`}
+                        >
+                          <IconFile size={12} className="shrink-0" />
+                          <span className="truncate min-w-0 flex-1 font-mono">{String(f.path).split('/').pop()}</span>
+                          {f.size != null && <span className="text-[10px] text-gray-600 shrink-0">{fmtCtxSize(f.size)}</span>}
+                          {selected && <IconCheck size={12} className="shrink-0 text-sky-400" />}
+                        </button>
+                      )
+                    })}
+                    <div className="border-t border-white/5 mt-1 pt-1">
+                      <button
+                        data-context-upload="true"
+                        onClick={() => { setCtxMenuOpen(false); fileInputRef.current?.click() }}
+                        className="w-full flex items-center gap-2 px-2.5 py-2 rounded-lg text-[12px] text-gray-400 hover:bg-white/5 hover:text-gray-200 cursor-pointer transition-colors text-left"
+                      >
+                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="shrink-0"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                        <span>{t('chat.context.upload')}</span>
+                      </button>
+                    </div>
+                  </div>
+                </>
+              )}
             </div>
             <div className="flex gap-2 mb-3 overflow-x-auto scrollbar-none pb-1" data-mode-pills="true">
-                {FOCUS_MODES.map((m) => {
+                {AGENT_MODES.map((m) => {
                   const activeMode = focusMode === m.id
                   return (
                     <button
                       key={m.id}
-                      onClick={() => setFocusMode(m.id)}
-                      className={`whitespace-nowrap px-3 py-1.5 rounded-full text-[11px] font-medium flex items-center gap-1.5 transition-colors cursor-pointer border ${activeMode ? 'bg-red-600/10 border border-red-500/20 text-red-400' : 'bg-[#1a1a1a] border border-white/5 text-gray-400 hover:bg-[#222]'}`}
-                      title={t(m.descKey)}
+                      onClick={() => setFocusMode(activeMode ? 'All' : m.id)}
+                      className={`whitespace-nowrap px-3 py-1.5 rounded-full text-[11px] font-medium flex items-center gap-1.5 transition-colors cursor-pointer border ${activeMode ? 'bg-red-600/10 border-red-500/20 text-red-500' : 'bg-[#1a1a1a] border border-white/5 text-gray-400 hover:bg-[#222]'}`}
+                      title={t('chat.agent_modes.hint')}
                     >
                       <m.Icon size={12} className="shrink-0" />
                       <span>{t(m.labelKey)}</span>
@@ -4590,21 +4808,6 @@ export default function ChatClient() {
                   )
                 })}
               </div>
-            {/* Suggestion pills — above chat bar, single scrollable row */}
-            {messages.length === 0 && (
-              <div className="flex gap-2 mb-3 overflow-x-auto scrollbar-none pb-0.5 animate-fade-up">
-                {STARTERS.map(({ labelKey, icon: Icon }) => (
-                  <button
-                    key={labelKey}
-                    onClick={() => setInput(t(labelKey))}
-                    className="flex items-center gap-2 bg-transparent border border-[#1f1f1f] text-[#737373] hover:bg-[#0f0f0f] hover:border-[#2a2a2a] hover:text-white hover:-translate-y-px px-4 py-2 rounded-full text-[13px] font-normal cursor-pointer transition-all duration-200 tracking-[-0.01em] whitespace-nowrap shrink-0"
-                  >
-                    <Icon size={13} className="shrink-0" />
-                    <span>{t(labelKey)}</span>
-                  </button>
-                ))}
-              </div>
-            )}
             {/* Voice toast notification */}
             {voiceToast && (
               <div className={`mb-2 flex items-center justify-center animate-slide-down`}>
@@ -4671,17 +4874,9 @@ export default function ChatClient() {
             {/* ═══ COLLAPSED STATE ═══ */}
             {!barExpanded && (
               <div className={`chat-bar-collapsed${loading ? ' bar-busy' : ''}`}>
-                {/* Paperclip — attach file */}
-                <button
-                  className="chat-collapsed-btn-circle"
-                  onClick={() => fileInputRef.current?.click()}
-                  aria-label="Attach file"
-                  title="Attach file"
-                >
-                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                    <path d="M21.44 11.05l-9.19 9.19a6 6 0 01-8.49-8.49l9.19-9.19a4 4 0 015.66 5.66l-9.2 9.19a2 2 0 01-2.83-2.83l8.49-8.48"/>
-                  </svg>
-                </button>
+                {/* v5.30.52 — the paperclip is retired: the @ "Add context"
+                    Context Tagger is the primary attach surface now (workspace
+                    files + upload-from-device inside its dropdown). */}
 
                 {/* Input — v5.30.36: a real <textarea> (mobile Enter fix):
                     Enter inserts a newline, never sends. Focus still expands
@@ -4756,16 +4951,8 @@ export default function ChatClient() {
                       </button>
                     </div>
 
-                    {/* Attach file */}
-                    <button
-                      className="chat-toolbar-btn"
-                      onClick={() => fileInputRef.current?.click()}
-                      title="Attach file"
-                    >
-                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                        <path d="m21.44 11.05-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"/>
-                      </svg>
-                    </button>
+                    {/* v5.30.52 — attach icon removed: the @ Context Tagger
+                        (workspace files + upload from device) owns attaching */}
 
                     {/* v5.27 — Workspace: files the AI creates persist here */}
                     <button

@@ -176,10 +176,14 @@ ok('persisted board renders only on non-streaming rows without a notice', cc.inc
 
 // ── 14. Composer (mockup bottom bar, real bindings) ──
 console.log('── composer chrome ──')
-ok('mode pills row: the platform focus modes bound to focusMode', cc.includes('data-mode-pills="true"') && cc.includes('{FOCUS_MODES.map((m) => {') && cc.includes('onClick={() => setFocusMode(m.id)}'))
-ok('active/inactive pill classes exact (mockup Z.ai pills)', cc.includes('bg-red-600/10 border border-red-500/20 text-red-400') && cc.includes('bg-[#1a1a1a] border border-white/5 text-gray-400 hover:bg-[#222]'))
+// v5.30.52 — the pill set moved to AGENT_MODES (Full-Stack/Writing/Data/PPT,
+// the mockup's exact labels) with the toggle-off handler, and the @ button
+// became the Context Tagger (workspace dropdown); the device picker only
+// remains inside the dropdown's upload row. Updated to the new intended shape.
+ok('mode pills row: AGENT_MODES bound to focusMode with toggle-off', cc.includes('data-mode-pills="true"') && cc.includes('{AGENT_MODES.map((m) => {') && cc.includes('onClick={() => setFocusMode(activeMode ? \'All\' : m.id)}'))
+ok('active/inactive pill classes exact (mockup Z.ai pills, red-500 active)', cc.includes('bg-red-600/10 border-red-500/20 text-red-500') && cc.includes('bg-[#1a1a1a] border border-white/5 text-gray-400 hover:bg-[#222]'))
 ok('@ context pill: mockup red mono pill on the real reply-reference chip', cc.includes('data-reply-chip="true"') && cc.includes('px-2.5 py-1 bg-red-500/10 border border-red-500/20 rounded-md text-[11px] font-mono text-red-500'))
-ok('Add context button wired to the real file picker', cc.includes('<span>Add context</span>') && cc.includes('onClick={() => fileInputRef.current?.click()}'))
+ok('Add context is the Context Tagger (workspace dropdown, upload row keeps the picker)', cc.includes('data-context-menu="true"') && cc.includes('data-context-upload="true"') && (cc.match(/fileInputRef\.current\?\.click\(\)/g) || []).length === 1)
 ok('composer textareas untouched (collapsed + expanded both present, one occurrence each)', (cc.match(/chat-collapsed-input resize-none/g) || []).length === 1 && (cc.match(/className="chat-textarea-expanded scrollbar-none"/g) || []).length === 1)
 
 // ── 15. Action bar harmonization ──

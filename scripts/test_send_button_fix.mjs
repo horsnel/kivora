@@ -40,8 +40,11 @@ console.log('── send() handler-reference guard ──')
 t('send coerces truthy non-array retryConvo to null',
   chatSrc.includes('if (retryConvo && !Array.isArray(retryConvo)) retryConvo = null'))
 t('guard sits before the empty-input early-return (ordering matters)',
+  // v5.30.52 — the early-return now also counts context files
+  // (&& contextFiles.length === 0); the guard still precedes it, so the
+  // matcher anchors on the stable prefix of the line.
   chatSrc.indexOf('!Array.isArray(retryConvo)) retryConvo = null') <
-  chatSrc.indexOf('if (!retryConvo && !q && !attachedFile) return'))
+  chatSrc.indexOf('if (!retryConvo && !q && !attachedFile'))
 t('retry path still passes lastConvoRef (auto-retry preserved)',
   chatSrc.includes('send(lastConvoRef.current)'))
 
