@@ -37,6 +37,15 @@
 //   jar cache name is now version-INDEPENDENT (kivora-jar-v1) so worker
 //   upgrades stop orphaning everyone's signed-in sessions.
 //
+// v20 (v5.30.53) — OFFLINE REFRESH: policy byte-identical to v19; the ONLY
+//   job of the version bump is to force a worker reinstall on every device
+//   so the precached /offline.html is refetched. The v5.30.44 redesign of
+//   that file (red K-mark block → minimal mockup) deployed without bumping
+//   the worker, so pre-v5.30.44 devices kept serving the OLD red design
+//   from Cache Storage forever (caches.match searches every cache). Install
+//   now fetches with cache:'reload' (no HTTP-cache staleness) and the
+//   navigation fallback revalidates the copy it serves.
+//
 //   1. /_next/static/*        → cache-first. These URLs are content-hashed
 //                               and served immutable (see public/_headers),
 //                               so a cache hit can never be stale.
@@ -52,7 +61,7 @@
 // Every respondWith() path resolves to a concrete Response — this worker can
 // never crash by resolving undefined (the v8 failure mode).
 
-const VERSION = 'kivora-v19'
+const VERSION = 'kivora-v20'
 const STATIC_CACHE = `${VERSION}-static`
 // v19 — version-INDEPENDENT: cookie jars must survive worker bumps
 // (previously every deploy silently signed the user out of every site).
@@ -118,8 +127,15 @@ self.addEventListener('install', (event) => {
   event.waitUntil(
     (async () => {
       const cache = await caches.open(STATIC_CACHE)
-      // Precache individually so one failure can't break install
-      await Promise.allSettled(PRECACHE.map((url) => cache.add(url)))
+      // Precache individually so one failure can't break install.
+      // v5.30.53 — cache:'reload' bypasses the HTTP cache entirely: the
+      // install fetch can never re-serve a /offline.html copy the browser
+      // (or an intermediary) already pinned. Only successful responses are
+      // stored, so a failed fetch can't overwrite a good cache with junk.
+      await Promise.allSettled(PRECACHE.map(async (url) => {
+        const res = await fetch(url, { cache: 'reload' })
+        if (res && res.ok) await cache.put(url, res)
+      }))
       await self.skipWaiting()
     })()
   )
@@ -260,7 +276,24 @@ self.addEventListener('fetch', (event) => {
         } catch {
           try {
             const offline = await caches.match('/offline.html')
-            if (offline) return offline
+            if (offline) {
+              // v5.30.53 — self-healing fallback: while the cached copy is
+              // served, revalidate it in the background, so a device
+              // stranded on a pre-redesign precache (fetch failed while
+              // actually online — captive portals, flaky radios) picks up
+              // the fresh /offline.html without waiting for a worker bump.
+              // Offline for real? The revalidation just fails silently.
+              event.waitUntil((async () => {
+                try {
+                  const fresh = await fetch('/offline.html', { cache: 'reload' })
+                  if (fresh && fresh.ok) {
+                    const cache = await caches.open(STATIC_CACHE)
+                    await cache.put('/offline.html', fresh.clone())
+                  }
+                } catch {}
+              })())
+              return offline
+            }
           } catch {}
           return new Response('Offline', {
             status: 503,

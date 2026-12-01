@@ -43,6 +43,13 @@
 /sw-register.js
   Cache-Control: no-cache
 
+# v5.30.53 — the offline fallback must always revalidate at the HTTP layer
+# too: the SW install fetch (cache:'reload') and the navigation-fallback
+# revalidation bypass the HTTP cache, but a direct visit to /offline.html
+# must never come back from a browser cache pinned to the old design.
+/offline.html
+  Cache-Control: no-cache
+
 # v5.24.6 — Kivora Browser proxy is embedded by our own page in a
 # same-origin iframe. The blanket DENY above must never reach this path;
 # the middleware + route both set SAMEORIGIN for it as well.
