@@ -47,17 +47,22 @@ jobs:
               const fs = require("fs");
               const p = JSON.parse(fs.readFileSync("/tmp/project.json", "utf8"));
               const r = p.result || {};
-              const vars = r.deployment_configs?.production?.env_vars
-                || r.production_env_vars
-                || r.env_vars
-                || {};
+              const dc = r.deployment_configs || {};
+              const summarize = (vars) => Object.entries(vars || {})
+                .map(([k, v]) => k + (v && typeof v === "object" && v.type ? "(" + v.type + ")" : ""))
+                .join(", ");
+              // Name(type) per var — secret_text values are redacted by the API,
+              // so this can never leak a secret; it proves which vars are BOUND
+              // to the deployment this build ships with.
+              console.log("CF production env: " + summarize(dc.production?.env_vars || r.production_env_vars || r.env_vars));
+              if (dc.preview?.env_vars) console.log("CF preview env:    " + summarize(dc.preview.env_vars));
+              const vars = dc.production?.env_vars || r.production_env_vars || r.env_vars || {};
               const lines = [];
               for (const [k, v] of Object.entries(vars)) {
                 const val = typeof v === "string" ? v : (v && v.value !== undefined ? v.value : null);
                 if (val == null || val === "") continue; // secret_text values are redacted by the API
                 lines.push(k + "=" + val);
               }
-              console.log("CF env vars found (names only): " + Object.keys(vars).join(", "));
               console.log("Exported (values not logged): " + lines.map(l => l.split("=")[0]).join(", "));
               fs.writeFileSync(process.env.GITHUB_ENV, lines.join("\n") + "\n", { flag: "a" });
             '
@@ -72,9 +77,9 @@ jobs:
 
       # v5.24 — deploy steps ran unconditionally; without the two Cloudflare
       # secrets the run goes red on every push. Guard them so the workflow
-      # degrades to a build-check while the Cloudflare Pages git integration
-      # remains the active deployer. When both secrets exist, this workflow
-      # OWNS the deploy and verifies it below.
+      # degrades to a build-check. When both secrets exist, this workflow
+      # OWNS the deploy (the kivora Pages project is Direct Upload — there is
+      # no native git integration) and verifies it below.
       - name: Deploy guard (secrets present?)
         id: guard
         env:
