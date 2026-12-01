@@ -24,25 +24,25 @@
 
 | # | Tool | Purpose | Connected services / fallback chain |
 |---|------|---------|--------------------------------------|
-| 1 | web_search | Multi-provider web search | Tavily + Brave + Firecrawl (keyed) ∥ DuckDuckGo (keyless), merged |
-| 2 | execute_code | Sandboxed code, 12+ languages | Cloudflare Sandbox → Judge0 (`JUDGE0_URL`), Wandbox-first fast path |
+| 1 | web_search | Multi-provider web search | Tavily + Brave + Firecrawl (keyed) ∥ DuckDuckGo (keyless), merged — Firecrawl search also answers keylessly |
+| 2 | execute_code | Sandboxed code, 12+ languages | Fast path: OnlineCompiler.io (keyed + guest) → Wandbox → Judge0; Cloudflare Sandbox primary for workspace runs |
 | 3 | read_url | Page → clean markdown | In-house browser proxy (stored site credentials) + `readUrl` extractor |
 | 4 | generate_image | Text-to-image | CF Workers AI `flux-1-schnell` → SiliconFlow → Pollinations (keyless) |
-| 5 | get_weather | Weather + 3-day forecast | wttr.in (keyless) |
-| 6 | search_wikipedia | Encyclopedia search | Wikipedia Action + REST APIs (keyless) |
-| 7 | get_exchange_rate | Currency conversion | Frankfurter / ECB (keyless) |
-| 8 | get_crypto_price | Crypto prices | CoinGecko (keyless) |
-| 9 | calculate_math | Symbolic math | Python via Judge0 |
-| 10 | format_json | JSON/YAML/TOML transform | Python via Judge0 |
-| 11 | color_palette | Palette generation | Python via Judge0 |
+| 5 | get_weather | Weather + 3-day forecast | Nominatim geocode + met.no locationforecast (keyless) → wttr.in fallback (v5.30.56) |
+| 6 | search_wikipedia | Encyclopedia search | Wikipedia Action + REST APIs (keyless, descriptive UA per Wikimedia policy) |
+| 7 | get_exchange_rate | Currency conversion | open.er-api.com (160+ currencies, keyless) → frankfurter.dev fallback (v5.30.56) |
+| 8 | get_crypto_price | Crypto prices | CoinGecko (keyless) → Coinbase spot fallback (v5.30.56) |
+| 9 | calculate_math | Symbolic math | Python via OnlineCompiler.io (sympy verified) → public Judge0 (v5.30.57) |
+| 10 | format_json | JSON/YAML/TOML transform | Python via OnlineCompiler.io → public Judge0 (v5.30.57) |
+| 11 | color_palette | Palette generation | Python via OnlineCompiler.io → public Judge0 (v5.30.57) |
 | 12 | generate_qr_code | QR codes | goqr.me QR server (keyless) |
 | 13 | check_website | Site up-check | Direct HTTP HEAD, 10 s timeout (keyless) |
 | 14 | web_scrape | Structured extraction | Same reader stack as read_url |
 | 15 | screenshot_page | Rendered screenshots | Kivora Browser engine (Kitesurf) via browser proxy |
-| 16 | search_news | News search | NewsAPI + NewsData.io (both keyed), merged |
-| 17 | get_stock_price | Stock data | AlphaVantage: OVERVIEW / TIME_SERIES_DAILY / GLOBAL_QUOTE |
-| 18 | search_images | Stock photos | Pixabay API (`PIXABAY_KEY`) |
-| 19 | translate_text | Translation | MyMemory (keyless) |
+| 16 | search_news | News search | NewsAPI + NewsData.io (both keyed) → Google News RSS keyless fallback (v5.30.56) |
+| 17 | get_stock_price | Stock data | AlphaVantage → Yahoo chart keyless fallback on missing key / rate-limit (v5.30.56) |
+| 18 | search_images | Stock photos | Pixabay API → Openverse CC keyless fallback without key (v5.30.56) |
+| 19 | translate_text | Translation | MyMemory (keyless) → Google gtx fallback on 429 (v5.30.56) |
 | 20 | search_past_chats | Search past conversations | Supabase (authenticated scan) |
 | 21 | generate_map | Map artifact | No data API — Leaflet + OpenStreetMap tiles client-side |
 | 22 | sandbox_exec | Workspace terminal | Daytona → Docker; VFS (Supabase) persistence; no network/git |
@@ -53,6 +53,28 @@
 | 27 | run_on_gpu | GPU ML runs | Router: Kaggle (T4) / Colab (L4/A100) / E2B / Daytona / Docker |
 | 28 | run_code | Multi-backend execution | Router: Daytona, Docker, E2B, Kaggle, Colab, Codespaces |
 | 29 | deploy_site | Instant site deploys | Cloudflare Pages REST API → `*.pages.dev` |
+| 30 | browser_use | Goal-oriented page task | In-house fetch/extract (SSRF-walled) + fast-model reasoning (v5.30.57) |
+| 31 | analyze_image | Vision / OCR on images | Groq `VISION_MODEL` (image URL or data URI) (v5.30.57) |
+| 32 | generate_speech | Text-to-speech WAV | Groq `playai-tts` (base64 audio artifact) (v5.30.57) |
+| 33 | transcribe_audio | Speech-to-text | Groq `whisper-large-v3`, ≤25MB upload (v5.30.57) |
+| 34 | mcp_connect | External MCP servers | JSON-RPC streamable-HTTP client (initialize → tools/list → tools/call) (v5.30.57) |
+| 35 | delegate_agent | Agent-as-tool sub-task | Fast model, no tools, no conversation memory (v5.30.57) |
+
+## v5.30.57 addendum — verified integrations
+
+- **OnlineCompiler.io** wired as the code-exec fast path (keyed free plan
+  100k runs/month + keyless guest floor of 20 runs/hour): live-verified
+  python-3.14 (sympy 1.14 / numpy 2.5) and nodejs-24 in 30-60ms. Key from
+  `ONLINECOMPILER_API_KEY` (provisioned key as the server-side default).
+- **Six new tools** (registry 29 → 35) with `filterToolsByQuery` keyword
+  routing. `computer_use` deliberately NOT implemented: Cloudflare Pages has
+  no desktop runtime to drive — a fake tool would lie to the model.
+- **Requested-but-rejected with evidence**: `websift` (domain parked at
+  HugeDomains — no such service), `x711` (parked domain, no API),
+  WebsitePublisher (blog, no deploy API), Back4app fallback (real platform
+  but dashboard/GitHub-token deploys — not tool-callable without
+  provisioned credentials), r.jina.ai fallback (401-blocks anonymous
+  datacenter queries). Full audit trail: `docs/tool-test-results.md`.
 
 ## Keyed dependencies (config audit list)
 

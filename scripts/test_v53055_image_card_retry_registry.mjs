@@ -58,14 +58,14 @@ ok('headers: /offline-retry.js revalidates', /\/offline-retry\.js\s*\n\s*Cache-C
 console.log('── C. tool registry docs ──')
 const defs = (registry.match(/^      name: '([a-z_]+)',?$/gm) || []).length
 const handlers = (registry.match(/^  async [a-z_]+\(/gm) || []).length
-ok(`registry holds 29 tool defs (found ${defs})`, defs === 29)
-ok(`registry holds 29 handlers (found ${handlers})`, handlers === 29)
+ok(`registry holds 35 tool defs (found ${defs})`, defs === 35)
+ok(`registry holds 35 handlers (found ${handlers})`, handlers === 35)
 ok('29 handlers match defs one-to-one (no orphan handler)', (() => {
   const dn = [...registry.matchAll(/^      name: '([a-z_]+)',?$/gm)].map(m => m[1])
   const hn = [...registry.matchAll(/^  async ([a-z_]+)\(/gm)].map(m => m[1])
   return dn.length === hn.length && dn.every(n => hn.includes(n))
 })())
-ok('repo report documents all 29 + the 28-vs-29 note', doc.includes('29') && doc.includes('28') && (doc.match(/^\| \d+ \|/gm) || []).length === 29)
+ok('repo report documents all 35 (29 original + 6 new) + the 28-vs-29 note', doc.includes('29') && doc.includes('28') && (doc.match(/^\| \d+ \|/gm) || []).length === 35)
 ok('repo report lists the dispatch pipeline + timeouts', doc.includes('filterToolsByQuery') && doc.includes('detectRequiredTool') && doc.includes('IMAGE_TOOL_TIMEOUT_MS'))
 
 // ── neighbors still green ──

@@ -53,7 +53,7 @@ ok('crypto: Coinbase spot fallback on CoinGecko 429', reg.includes('api.coinbase
 
 console.log('── audit harness + docs pinned ──')
 ok('live audit harness committed (29 tools + alt probes, no AI)', audit.includes('No Kivora AI / model calls anywhere') && (audit.match(/await t\(/g) || []).length >= 38)
-ok('registry still holds 29 defs + 29 handlers', (reg.match(/^      name: '([a-z_]+)',?$/gm) || []).length === 29 && (reg.match(/^  async [a-z_]+\(/gm) || []).length === 29)
+ok('registry holds 35 defs + 35 handlers (29 original + 6 v53057 tools)', (reg.match(/^      name: '([a-z_]+)',?$/gm) || []).length === 35 && (reg.match(/^  async [a-z_]+\(/gm) || []).length === 35)
 ok('results doc records verdicts for all 29 tools + alternatives', docs.includes('Verdict legend') && (docs.match(/^\| /gm) || []).length >= 20 && docs.includes('open.er-api.com') && docs.includes('met.no') && docs.includes('Yahoo') && docs.includes('Openverse') && docs.includes('Google News RSS'))
 
 console.log('── neighbors ──')

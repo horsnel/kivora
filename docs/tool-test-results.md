@@ -46,6 +46,27 @@
 | 27 | run_on_gpu | ENV-GATED | Kaggle / Colab / E2B keys (env) | keep configured |
 | 28 | run_code | ENV-GATED | 6 backends env-gated; keyless shared legs (Judge0/Wandbox) dead (see #2) | same recommendation as #2 |
 | 29 | deploy_site | WORKS | CF API up (token-gated probe as designed); the live `*.pages.dev` site is the evidence the token works | none |
+| 30 | browser_use | WORKS (piecewise) | page fetch + extraction = the verified in-house stack (see #3); page reasoning rides GROQ_API_KEY (env-gated, service up) | v5.30.57 |
+| 31 | analyze_image | KEY-GATED (coded) | Groq vision (`qwen/qwen3.8-27b`); Groq API up (401 without key — key lives in CF env) | v5.30.57 |
+| 32 | generate_speech | KEY-GATED (coded) | Groq `playai-tts` WAV output; same env key | v5.30.57 |
+| 33 | transcribe_audio | KEY-GATED (coded) | Groq `whisper-large-v3` multipart; same env key | v5.30.57 |
+| 34 | mcp_connect | WORKS | JSON-RPC streamable-HTTP client; live handshake verified against `mcp.deepwiki.com/mcp` | v5.30.57 |
+| 35 | delegate_agent | KEY-GATED (coded) | fast-model sub-agent (no tools, no memory); same env key | v5.30.57 |
+
+## v5.30.57 — requested integrations, verified before wiring (2026-12-01)
+
+Requested services were **live-verified first**; only real ones were wired:
+
+| Requested | Verdict | Evidence |
+|-----------|---------|----------|
+| `api.onlinecompiler.io` + provided key | **REAL — wired** | `POST /api/run-code-sync/` with `Authorization: <key>` ran python-3.14 (34ms) and nodejs-24 (56ms); **sympy 1.14.0 + numpy 2.5.4** on python-3.14, pandas 2.3.3 on the pandas variant; guest endpoint `/api/guest/run-code/` works keylessly (20 runs/hour, 5s limit). Wired as: new backend in `lib/runCode.js` chain (dedicated Judge0 → **OnlineCompiler** → Wandbox → public Judge0) and first leg for `calculate_math`/`format_json`/`color_palette` — restoring the keyless exec floor those three had lost. Key read from `ONLINECOMPILER_API_KEY` (provisioned key as server-side default) |
+| `browser_use`, `analyze_image`, `generate_speech`, `transcribe_audio`, `mcp_connect`, `delegate_agent` | **Implemented (6 new tools — registry is now 35/35)** | browser_use rides the verified in-house fetch/extract stack + fast-model reasoning; analyze_image uses the existing Groq `VISION_MODEL`; speech/STT use Groq `playai-tts`/`whisper-large-v3` (same env key); mcp_connect is a JSON-RPC streamable-HTTP client — live handshake verified against `mcp.deepwiki.com/mcp`; delegate_agent is a no-tools no-memory fast-model sub-agent. Keyword routing added in `filterToolsByQuery` |
+| `computer_use` | **Not implemented — honest skip** | Cloudflare Pages has no desktop/mouse/keyboard runtime to drive; a fake tool would lie to the model. Revisit only if a real desktop backend (e.g. self-hosted Playwright-over-VNC) is provisioned |
+| `websift` (self-hosted DuckDuckGo) | **NOT REAL — rejected** | No such service found; `websift.com` is parked at HugeDomains. web_search already has verified keyless coverage (Firecrawl search leg works without a key + DDG) |
+| `x711` (10 free calls/day) | **NOT REAL — rejected** | No search API by this name exists; `x711.com` parked, `api.x711.io` does not resolve |
+| Back4app deploy fallback | **Not wired — needs account, no clean API** | Real platform, but container deploys run through dashboard/GitHub/CLI with account tokens; not a tool-level fallback. Revisit as an env-gated leg if BACK4APP_TOKEN is provisioned |
+| `WebsitePublisher` deploy fallback | **NOT REAL — rejected** | `websitepublisher.com` is a blog ("Tips and Tricks for Success"); no deploy API. The `.ai` site is a consumer builder without a programmatic API |
+| r.jina.ai HTML-to-text fallback for read_url | **Rejected (blocked)** | Returns 401 "blocked ... bad IP reputation" for anonymous datacenter queries — same shared-IP class as production egress; the in-house reader is verified working and needs no fallback |
 
 ## Verified free alternatives (all live-tested before recommending)
 

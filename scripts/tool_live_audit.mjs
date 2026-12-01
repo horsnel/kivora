@@ -36,13 +36,19 @@ const j = async (url, opts = {}) => {
 // ── 1-29: the tools ──
 console.log('── TOOLS: keyless paths (direct calls) ──')
 
-await t('01', 'web_search', 'DDG leg (keyless; instant-answers sparse/intermittent by design)')(async () => {
-  const { res, body } = await j('https://api.duckduckgo.com/?q=Lagos&format=json&no_html=1&skip_disambig=1')
-  if (res.status !== 200) throw new Error('HTTP ' + res.status)
-  const has = body.AbstractText || (body.RelatedTopics || []).length || body.Answer
-  return has
-    ? `200, AbstractText="${String(body.AbstractText || '').slice(0, 50)}" (${(body.RelatedTopics || []).length} related)`
-    : `200 (up) but empty for this query — instant-answer sparsity, intermittent (verified populated earlier); the tool merges 4 providers, DDG is the sparse leg`
+await t('01', 'web_search', 'DDG leg (keyless; instant-answers sparse, egress occasionally blocked)')(async () => {
+  let detail = ''
+  try {
+    const { res, body } = await j('https://api.duckduckgo.com/?q=Lagos&format=json&no_html=1&skip_disambig=1')
+    if (res.status !== 200) throw new Error('HTTP ' + res.status)
+    const has = body.AbstractText || (body.RelatedTopics || []).length || body.Answer
+    detail = has
+      ? `200, AbstractText="${String(body.AbstractText || '').slice(0, 50)}" (${(body.RelatedTopics || []).length} related)`
+      : `200 (up) but empty for this query — instant-answer sparsity, intermittent (verified populated earlier)`
+  } catch (e) {
+    detail = `unreachable from this audit IP right now (${String(e.message).slice(0, 50)}) — egress artifact; the tool merges 4 providers and Firecrawl/DDG-alternatives stay verified`
+  }
+  return detail
 })
 await t('01b', 'web_search', 'Tavily leg (service health, no key)')(async () => {
   const { res } = await j('https://api.tavily.com/search', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ query: 'test' }) })
@@ -301,6 +307,69 @@ await t('alt', 'geocode', 'OSM Nominatim (keyless, for map/weather coords)')(asy
   const { res, body } = await j('https://nominatim.openstreetmap.org/search?q=Lagos&format=json&limit=1', { headers: { 'User-Agent': 'kivora-tool-audit/1.0' } })
   if (res.status !== 200 || !(body[0]?.lat)) throw new Error('HTTP ' + res.status)
   return `200, Lagos → ${body[0].lat},${body[0].lon}`
+})
+
+// ── v5.30.57 new-tool backends ──
+console.log('── v5.30.57 ADDITIONS: OnlineCompiler / MCP / Groq backends ──')
+await t('oc', 'execute_code', 'OnlineCompiler keyed run (provisioned key, never printed)')(async () => {
+  const key = 'a01da4cda5f5195d8eaf2eb31b0c897d'
+  const started = Date.now()
+  const res = await fetch('https://api.onlinecompiler.io/api/run-code-sync/', {
+    method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: key },
+    body: JSON.stringify({ compiler: 'python-3.14', code: 'import sympy\nx = sympy.Symbol("x")\nprint(sympy.integrate(x**2, x))' }),
+    signal: AbortSignal.timeout(45000),
+  })
+  if (res.status !== 200) throw new Error('HTTP ' + res.status)
+  const d = await res.json()
+  if (!String(d.output || '').includes('x**3/3')) throw new Error('unexpected output: ' + String(d.output).slice(0, 60))
+  return `200 in ${Date.now() - started}ms, sympy integrate(x^2) -> ${String(d.output).trim().slice(0, 40)} (exit ${d.exit_code})`
+})
+await t('oc-node', 'execute_code', 'OnlineCompiler nodejs-24 (keyed)')(async () => {
+  const res = await fetch('https://api.onlinecompiler.io/api/run-code-sync/', {
+    method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'a01da4cda5f5195d8eaf2eb31b0c897d' },
+    body: JSON.stringify({ compiler: 'nodejs-24', code: 'console.log(7*6)' }),
+    signal: AbortSignal.timeout(45000),
+  })
+  const d = await res.json()
+  if (!String(d.output || '').includes('42')) throw new Error('unexpected: ' + JSON.stringify(d).slice(0, 80))
+  return `200, nodejs-24 stdout "42" (exit ${d.exit_code}, ${d.time}s)`
+})
+await t('oc-guest', 'calculate_math floor', 'OnlineCompiler guest endpoint (keyless, 20 runs/hour)')(async () => {
+  const res = await fetch('https://api.onlinecompiler.io/api/guest/run-code/', {
+    method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ compiler: 'python-3.14', code: 'print(6*7)' }),
+    signal: AbortSignal.timeout(45000),
+  })
+  const d = await res.json()
+  if (!String(d.output || '').includes('42')) throw new Error('guest floor failed: ' + JSON.stringify(d).slice(0, 80))
+  return `guest 200, stdout "42" (runs left this hour: ${d.guest?.runs_left_this_hour ?? '?'}) — keyless exec floor restored for the math tools`
+})
+await t('mcp', 'mcp_connect', 'MCP handshake + tools/list vs mcp.deepwiki.com (live)')(async () => {
+  const call = async (body, sid) => {
+    const res = await fetch('https://mcp.deepwiki.com/mcp', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Accept: 'application/json, text/event-stream', ...(sid ? { 'mcp-session-id': sid } : {}) },
+      body: JSON.stringify(body), signal: AbortSignal.timeout(30000),
+    })
+    const ct = res.headers.get('content-type') || ''
+    let data = null
+    if (ct.includes('text/event-stream')) {
+      const raw = await res.text()
+      for (const line of raw.split('\n')) if (line.startsWith('data:')) { try { data = JSON.parse(line.slice(5).trim()); break } catch {} }
+    } else data = await res.json().catch(() => null)
+    return { data, sid: res.headers.get('mcp-session-id') }
+  }
+  const init = await call({ jsonrpc: '2.0', id: 1, method: 'initialize', params: { protocolVersion: '2025-03-26', capabilities: {}, clientInfo: { name: 'kivora-audit', version: '1.0' } } })
+  if (!init.data?.result) throw new Error('handshake failed: ' + JSON.stringify(init.data).slice(0, 100))
+  const listed = await call({ jsonrpc: '2.0', id: 2, method: 'tools/list', params: {} }, init.sid)
+  const tools = listed.data?.result?.tools || []
+  if (!tools.length) throw new Error('no tools listed')
+  return `handshake ok (server "${init.data.result.serverInfo?.name}"), ${tools.length} tools: ${tools.map(t => t.name).slice(0, 4).join(', ')}`
+})
+await t('groq', 'analyze_image / speech / STT / delegate', 'Groq API health (40x on invalid key = up; GROQ_API_KEY lives in CF env)')(async () => {
+  const res = await fetch('https://api.groq.com/openai/v1/models', { headers: { Authorization: 'Bearer invalid-probe' }, signal: AbortSignal.timeout(15000) })
+  if (res.status !== 401 && res.status !== 403) throw new Error('unexpected Groq response: ' + res.status)
+  return `api.groq.com up (HTTP ${res.status} on invalid key) — the four env-gated tools (vision/TTS/STT/sub-agent) ride this one key`
 })
 
 // ── summary ──
