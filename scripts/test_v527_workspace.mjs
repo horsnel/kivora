@@ -73,16 +73,24 @@ ok(parsed2.files.length === 0, 'no phantom captures on a clean run')
 // ═══ 3. UI wiring + i18n ═══
 console.log('── v5.27: UI + i18n ──')
 const chat = src('app/chat/ChatClient.jsx')
-const panel = src('components/chat/WorkspacePanel.jsx')
+// v5.31.0 — the panel is now a composite: the wrapper keeps the Chat
+// entry point, the shell owns navigation, the files area owns the VFS
+// flows. The original v5.27 assertions scan the whole surface.
+const panel = [
+  src('components/chat/WorkspacePanel.jsx'),
+  src('components/workspace/WorkspaceShell.jsx'),
+  src('components/workspace/WorkspaceFiles.jsx'),
+].join('\n')
 ok(has(chat, "dynamic(() => import('@/components/chat/WorkspacePanel')"), 'panel lazy-imported')
 ok(has(chat, 'onClick={() => setWsOpen(true)}'), 'toolbar button opens panel')
 ok(has(chat, '<WorkspacePanel'), 'panel mounted in chat')
 ok(has(chat, 'getToken={async () => user ? (await supabasePublic?.auth?.getSession())'), 'panel gets the access token')
+ok(has(chat, "workspace={sessionId || 'default'}"), 'v5.31.0 — panel opens on the current chat workspace')
 ok(has(panel, "'/api/vfs'"), 'panel hits the VFS API')
-ok(has(panel, 'download=1'), 'blob download flow')
+ok(has(panel, 'download=1') || has(panel, "download: '1'"), 'blob download flow')
 ok(has(panel, "method: 'DELETE'"), 'delete flow')
 ok(has(panel, "res.status === 401") && has(panel, "setSignedOut(true)"), '401 → sign-in state')
-ok(has(panel, 'aria-label={t(\'vfs.title\')}'), 'localized label')
+ok(has(panel, 'aria-label={t(\'vfs.title\')}') || has(panel, 'aria-label={t(\'ws.title\')}'), 'localized label')
 ok(has(panel, '#FF3366') && has(panel, '#0d0d0d') && has(panel, '#262626'), 'HUSH palette')
 
 const route = src('app/api/vfs/route.js')

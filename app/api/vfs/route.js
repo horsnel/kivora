@@ -15,7 +15,11 @@
 // next-on-pages (v5.22 lesson).
 // ════════════════════════════════════════════════════════════════════
 import { resolveUserAndAdmin } from '@/lib/authUser'
-import { vfsWrite, vfsRead, vfsList, vfsDelete, normalizeWorkspace, formatBytes } from '@/lib/vfs'
+import {
+  vfsWrite, vfsRead, vfsList, vfsListPage, vfsListAll, vfsListTrash,
+  vfsDelete, vfsTrash, vfsRestore, vfsStar, vfsRename, vfsRenameFolder,
+  normalizeWorkspace, formatBytes,
+} from '@/lib/vfs'
 
 export const runtime = 'edge'
 
@@ -36,6 +40,34 @@ async function handle(req) {
       const path = u.searchParams.get('path')
       const download = u.searchParams.get('download') === '1'
       if (!path) {
+        // v5.31.0 — trash listing (recovery area)
+        if (u.searchParams.get('trash') === '1') {
+          const r = await vfsListTrash(admin, user.id, workspace)
+          if (!r.ok) return json(r, r.reason === 'workspace_unavailable' ? 401 : 400)
+          return json(r)
+        }
+        // v5.31.0 — global view across every workspace (grouped client side)
+        if (u.searchParams.get('all') === '1') {
+          const r = await vfsListAll(admin, user.id, { search: u.searchParams.get('search') || '' })
+          if (!r.ok) return json(r, r.reason === 'workspace_unavailable' ? 401 : 400)
+          return json(r)
+        }
+        // v5.31.0 — paged / filtered listing for the expanded Files area
+        const search = u.searchParams.get('search')
+        const starred = u.searchParams.get('starred')
+        const limit = u.searchParams.get('limit')
+        const offset = u.searchParams.get('offset')
+        if (search || starred === '1' || limit || offset) {
+          const r = await vfsListPage(admin, user.id, workspace, {
+            prefix: u.searchParams.get('prefix') || '',
+            search: search || '',
+            starredOnly: starred === '1',
+            limit: limit ? Number(limit) : undefined,
+            offset: offset ? Number(offset) : undefined,
+          })
+          if (!r.ok) return json(r, r.reason === 'workspace_unavailable' ? 401 : 400)
+          return json(r)
+        }
         const r = await vfsList(admin, user.id, workspace, u.searchParams.get('prefix') || '')
         if (!r.ok) return json(r, r.reason === 'workspace_unavailable' ? 401 : 400)
         return json({ ok: true, workspace: r.workspace, files: r.files })
@@ -86,9 +118,41 @@ async function handle(req) {
     if (method === 'DELETE') {
       const path = u.searchParams.get('path')
       if (!path) return json({ ok: false, error: 'bad_request', detail: 'path required' }, 400)
-      const r = await vfsDelete(admin, user.id, workspace, path)
+      // v5.31.0 — mode=trash (soft, recoverable) | mode=purge (permanent,
+      // used from the trash area) | absent = permanent hard delete, the
+      // exact v5.27 contract every existing consumer relies on.
+      const mode = u.searchParams.get('mode')
+      const r = mode === 'trash'
+        ? await vfsTrash(admin, user.id, workspace, path)
+        : await vfsDelete(admin, user.id, workspace, path)
       if (!r.ok) return json(r, r.reason === 'not_found' ? 404 : 400)
       return json(r)
+    }
+
+    // v5.31.0 — PATCH: restore from trash, star toggle, rename / move
+    // (file or folder). Purely additive; nothing else changed.
+    if (method === 'PATCH') {
+      const body = await req.json().catch(() => null)
+      if (!body || typeof body.path !== 'string') return json({ ok: false, error: 'bad_request', detail: 'path required' }, 400)
+      const ws = body.workspace || workspace
+      if (body.restore === true) {
+        const r = await vfsRestore(admin, user.id, ws, body.path)
+        if (!r.ok) return json(r, r.reason === 'not_found' ? 404 : 400)
+        return json(r)
+      }
+      if (typeof body.starred === 'boolean') {
+        const r = await vfsStar(admin, user.id, ws, body.path, body.starred)
+        if (!r.ok) return json(r, r.reason === 'not_found' ? 404 : 400)
+        return json(r)
+      }
+      if (typeof body.newPath === 'string' && body.newPath) {
+        const r = body.path.endsWith('/')
+          ? await vfsRenameFolder(admin, user.id, ws, body.path, body.newPath + '/')
+          : await vfsRename(admin, user.id, ws, body.path, body.newPath)
+        if (!r.ok) return json(r, r.reason === 'not_found' ? 404 : r.reason === 'exists' ? 409 : 400)
+        return json(r)
+      }
+      return json({ ok: false, error: 'bad_request', detail: 'nothing to do' }, 400)
     }
 
     return json({ ok: false, error: 'method_not_allowed' }, 405)
@@ -104,5 +168,8 @@ export async function POST(req) {
   return handle(req)
 }
 export async function DELETE(req) {
+  return handle(req)
+}
+export async function PATCH(req) {
   return handle(req)
 }

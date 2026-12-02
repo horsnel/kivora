@@ -6507,11 +6507,15 @@ export default function ChatClient() {
         onCancel={() => setPendingDelete(null)}
       />
 
-      {/* v5.27 — agent workspace panel (persistent AI file system) */}
+      {/* v5.27 — agent workspace panel (persistent AI file system).
+          v5.31.0 — opens on the CURRENT chat's workspace (identity fix):
+          files saved in this conversation are right here; the in-panel
+          scope switch reaches the global view. */}
       <WorkspacePanel
         open={wsOpen}
         onClose={() => setWsOpen(false)}
         t={t}
+        workspace={sessionId || 'default'}
         getToken={async () => user ? (await supabasePublic?.auth?.getSession())?.data?.session?.access_token || '' : ''}
       />
     </main>

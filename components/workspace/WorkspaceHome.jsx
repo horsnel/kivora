@@ -1,0 +1,108 @@
+'use client'
+// ════════════════════════════════════════════════════════════════════
+// WorkspaceHome (v5.31.0) — the Workspace overview: recently accessed
+// files, storage summary and quick actions, focused on the user's work
+// and resources. Deliberately shows none of the Dashboard's platform
+// statistics (streaks, credits, goals, weekly activity) per the brief.
+// v5.31.1 adds projects, attention tasks and upcoming deadlines here.
+// ════════════════════════════════════════════════════════════════════
+import { useEffect, useState, useCallback } from 'react'
+import { EXT_COLOR, extOf, fmtSize, fmtDate, baseOf } from '@/lib/fileMeta'
+
+export default function WorkspaceHome({ getToken, t, workspace, scope, goTo, refreshKey = 0 }) {
+  const [files, setFiles] = useState(null)
+  const [failed, setFailed] = useState(false)
+  const [signedOut, setSignedOut] = useState(false)
+
+  const load = useCallback(async () => {
+    setFiles(null)
+    setFailed(false)
+    setSignedOut(false)
+    try {
+      const token = (await getToken?.()) || ''
+      const q = scope === 'all' ? 'all=1' : `workspace=${encodeURIComponent(workspace || 'default')}`
+      const res = await fetch(`/api/vfs?${q}`, { headers: token ? { Authorization: `Bearer ${token}` } : {} })
+      if (res.status === 401) { setSignedOut(true); setFiles([]); return }
+      const d = await res.json()
+      if (!d.ok) setFailed(true)
+      else setFiles(d.files || [])
+    } catch {
+      setFailed(true)
+    }
+  }, [getToken, workspace, scope])
+
+  useEffect(() => { load() }, [load, refreshKey]) // eslint-disable-line react-hooks/exhaustive-deps
+
+  const recent = (files || []).slice(0, 6)
+  const totalBytes = (files || []).reduce((a, f) => a + (Number(f.size) || 0), 0)
+  const totalFiles = (files || []).length
+
+  if (signedOut) {
+    return (
+      <div className="px-6 py-12 text-center">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#3f3f3f" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" className="mx-auto mb-4"><rect x="3" y="11" width="18" height="11" rx="2" /><path d="M7 11V7a5 5 0 0 1 10 0v4" /></svg>
+        <p className="text-[13.5px] text-[#a3a3a3] leading-relaxed mb-4">{t('vfs.signin')}</p>
+        <a href="/auth" className="inline-block px-5 py-2.5 rounded-xl bg-[#FF3366] text-white text-[13px] font-semibold hover:bg-[#ff4d78] transition-colors">{t('vfs.signin_cta')}</a>
+      </div>
+    )
+  }
+
+  return (
+    <div className="flex flex-col h-full min-h-0 overflow-y-auto overscroll-contain px-3 py-2 space-y-3">
+      {failed && <p className="text-[12.5px] text-[#737373] text-center py-6">{t('vfs.error')}</p>}
+
+      {/* storage summary + quick create */}
+      {!failed && (
+        <div className="rounded-2xl bg-[#141414] border border-[#262626] p-4">
+          <div className="flex items-center gap-3">
+            <div className="w-10 h-10 rounded-xl bg-[#FF3366]/12 border border-[#FF3366]/25 flex items-center justify-center shrink-0">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#FF3366" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z" /></svg>
+            </div>
+            <div className="flex-1 min-w-0">
+              <p className="text-[14px] font-semibold text-white leading-tight">{t('ws.title')}</p>
+              <p className="text-[10.5px] text-[#737373] leading-tight">{t('ws.home.storage', { n: totalFiles, size: fmtSize(totalBytes) })}</p>
+            </div>
+          </div>
+          <div className="flex gap-2 mt-3.5">
+            <button type="button" onClick={() => goTo('files')} className="flex-1 h-9 rounded-xl bg-[#FF3366] text-[12px] text-white font-semibold hover:bg-[#ff4d78] transition-colors flex items-center justify-center gap-1.5">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round"><path d="M12 5v14" /><path d="M5 12h14" /></svg>
+              {t('ws.home.create')}
+            </button>
+            <button type="button" onClick={() => goTo('files')} className="flex-1 h-9 rounded-xl bg-[#1c1c1c] border border-[#2a2a2a] text-[12px] text-[#e5e5e5] font-medium hover:border-[#404040] transition-colors">
+              {t('ws.home.browse')}
+            </button>
+          </div>
+        </div>
+      )}
+
+      {/* recently accessed files */}
+      {!failed && files !== null && recent.length > 0 && (
+        <div className="rounded-2xl bg-[#141414] border border-[#262626] p-3">
+          <p className="text-[10.5px] uppercase tracking-wider text-[#737373] font-semibold px-1 pb-2">{t('ws.home.recent')}</p>
+          {recent.map((f) => (
+            <button key={f.path} type="button" onClick={() => goTo('files')} className="w-full flex items-center gap-2.5 rounded-lg px-2 py-2 hover:bg-white/[0.04] transition-colors text-left">
+              <div className="w-7 h-7 rounded-md bg-[#161616] border border-[#262626] flex items-center justify-center shrink-0">
+                <span className="text-[8px] font-bold uppercase" style={{ color: EXT_COLOR[extOf(f.path)] || '#737373' }}>{extOf(f.path).slice(0, 4) || 'file'}</span>
+              </div>
+              <div className="flex-1 min-w-0">
+                <p className="text-[12.5px] text-[#e5e5e5] truncate font-medium leading-tight">{baseOf(f.path)}</p>
+                <p className="text-[10px] text-[#525252] truncate leading-tight">{f.path}{scope === 'all' ? ` · ${f.workspace}` : ''}</p>
+              </div>
+              <span className="text-[10px] text-[#525252] shrink-0">{fmtDate(f.updated_at)}</span>
+            </button>
+          ))}
+        </div>
+      )}
+
+      {/* empty workspace */}
+      {!failed && files !== null && totalFiles === 0 && (
+        <div className="rounded-2xl bg-[#141414] border border-[#262626] px-6 py-10 text-center">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#3f3f3f" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" className="mx-auto mb-4"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z" /></svg>
+          <p className="text-[13.5px] text-[#a3a3a3] leading-relaxed">{t('ws.home.empty')}</p>
+        </div>
+      )}
+
+      <p className="text-[10px] text-[#525252] px-1 pb-1">{t('ws.home.hint')}</p>
+    </div>
+  )
+}

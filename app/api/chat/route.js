@@ -1671,6 +1671,10 @@ async function processChat(req, body, _send, conn) {
       const toolContext = {
         supabaseAdmin: admin,
         userId: userId || null,
+        // v5.31.0 — the current chat's workspace: generate_downloadable
+        // (and the v5.31.2 Workspace AI tools) save into the session the
+        // user is actually talking in, per the workspace identity fix.
+        workspace: sessionId || 'default',
         cfApiToken,
         cfAccountId,
       }
