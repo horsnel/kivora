@@ -481,7 +481,7 @@ function ReasoningBlock({ text, streaming, tool }) {
   const shown = lines.slice(-8)
   return (
     <div className="mb-1.5 max-w-full" data-reasoning-block={streaming ? 'live' : 'done'}>
-      <div className="turn show bg-[#141414] border border-white/10 rounded-2xl overflow-hidden w-full">
+      <div className="turn show bg-[#0c0c0c] rounded-2xl overflow-hidden w-full shadow-lg shadow-black/40">
         <button
           onClick={() => setOpen(o => !o)}
           className="w-full flex items-center justify-between p-3.5 hover:bg-white/5 transition-colors border-l-2 border-red-500 cursor-pointer"
@@ -563,7 +563,7 @@ function AgentTaskBoard({ tasks, streaming, total }) {
   const grandTotal = Number(total) || list.length
   return (
     <div className="mb-1.5 max-w-full turn show" data-task-board={streaming ? 'live' : 'done'}>
-      <div className="bg-[#141414] border border-white/10 rounded-2xl p-4">
+      <div className="bg-[#0c0c0c] rounded-2xl p-4 shadow-lg shadow-black/40">
         <div className="flex items-center justify-between mb-3">
           <h3 className="text-[13px] font-semibold text-white flex items-center gap-2">
             <svg className="shrink-0" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#ef4444" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="3" width="7" height="7" /><rect x="14" y="3" width="7" height="7" /><rect x="14" y="14" width="7" height="7" /><rect x="3" y="14" width="7" height="7" /></svg>
@@ -616,7 +616,7 @@ function AgentTerminalCard({ lines, running, lang }) {
   if (!running && (!Array.isArray(lines) || lines.length === 0)) return null
   return (
     <div className="mb-1.5 max-w-full turn show" data-agent-terminal="true">
-      <div className="bg-[#141414] border border-white/10 rounded-xl overflow-hidden font-mono text-[11px]">
+      <div className="bg-[#0c0c0c] rounded-2xl overflow-hidden font-mono text-[11px] shadow-lg shadow-black/40">
         <div className="bg-[#1a1a1a] px-3 py-2 flex items-center gap-2 border-b border-white/5">
           <svg className="shrink-0" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{ color: '#a3a3a3' }}><polyline points="4 17 10 11 4 5" /><line x1="12" y1="19" x2="20" y2="19" /></svg>
           <span className="text-gray-400 font-semibold">Terminal</span>
@@ -650,7 +650,7 @@ function AgentFileTree({ files }) {
   const shown = list.slice(0, 6)
   return (
     <div className="mb-1.5 max-w-full turn show" data-agent-files="true">
-      <div className="bg-[#141414] border border-white/10 rounded-xl overflow-hidden">
+      <div className="bg-[#0c0c0c] rounded-2xl overflow-hidden shadow-lg shadow-black/40">
         <div className="px-3 py-2 flex items-center justify-between border-b border-white/5">
           <div className="flex items-center gap-2">
             <svg className="shrink-0" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{ color: '#a3a3a3' }}><path d="M13 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z" /><polyline points="13 2 13 9 20 9" /></svg>
@@ -728,7 +728,7 @@ function ArtifactDiffCard({ title, diff, onAccept, onReject, canAct }) {
   const removedTotal = diff.removed.length
   return (
     <div className="mb-1.5 max-w-full turn show" data-artifact-diff="true">
-      <div className="bg-[#141414] border border-white/10 rounded-xl overflow-hidden">
+      <div className="bg-[#0c0c0c] rounded-2xl overflow-hidden shadow-lg shadow-black/40">
         <div className="px-3 py-2 bg-[#1a1a1a] flex items-center justify-between border-b border-white/5">
           <div className="flex items-center gap-2 min-w-0">
             <svg className="shrink-0" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#ef4444" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="16 18 22 12 16 6" /><polyline points="8 6 2 12 8 18" /></svg>
@@ -786,7 +786,7 @@ function ArtifactPreviewCard({ artifact, onOpen, deployFailed, onRetry, canRetry
   const isHtml = type === 'html' && typeof artifact?.code === 'string' && artifact.code.trim()
   return (
     <div className="mb-1.5 max-w-full turn show" data-artifact-preview={type.toLowerCase()}>
-      <div className="bg-[#141414] border border-white/10 rounded-2xl overflow-hidden">
+      <div className="bg-[#0c0c0c] rounded-2xl overflow-hidden shadow-lg shadow-black/40">
         <div className="px-4 py-2.5 bg-[#1a1a1a] flex items-center justify-between border-b border-white/5">
           <div className="flex items-center gap-2 min-w-0">
             <svg className="shrink-0" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#ef4444" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="2" y="3" width="20" height="14" rx="2" ry="2" /><line x1="8" y1="21" x2="16" y2="21" /><line x1="12" y1="17" x2="12" y2="21" /></svg>
@@ -4579,7 +4579,7 @@ export default function ChatClient() {
                           // format to the model is unchanged.
                           const { quote, body } = splitUserQuote(displayContent)
                           return (
-                            <div className="rounded-2xl px-3.5 py-2 bg-white/[0.04] text-[#e2e2e2] text-[14px] border border-white/[0.06] rounded-tr-sm leading-[1.5] max-w-full break-words">
+                            <div className="rounded-2xl px-3.5 py-2 bg-white/[0.04] text-[#e2e2e2] text-[14px] rounded-tr-sm leading-[1.5] max-w-full break-words">
                               {quote && (
                                 <div
                                   data-user-quote="true"

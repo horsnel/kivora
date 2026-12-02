@@ -86,7 +86,7 @@ export default function ChatNoticeCard({
   return (
     <div
       // One calm neutral surface for every tone — the mockup's action card.
-      className="turn show bg-[#141414] border border-white/10 rounded-2xl p-4 mt-1 max-w-full"
+      className="turn show bg-[#0c0c0c] rounded-2xl p-4 mt-1 max-w-full shadow-lg shadow-black/40"
       data-chat-notice={tone}
     >
       <div className="flex items-center gap-3 mb-3">

@@ -118,7 +118,7 @@ ok('applyChatMeta maps reasoning / generationStopped / deployFailed from done + 
 console.log('── client: red card eliminated ──')
 ok("'Something went wrong' headline retired from RENDERED strings (comments may document history)", !cc.includes("title: 'Something went wrong'") && !card.includes('Something went wrong'))
 ok('no #FF3366 error gradient / aura / glow remains in ChatNoticeCard', !card.includes('FF3366'))
-ok('failure tones render on the neutral platform card', card.includes('"turn show bg-[#141414] border border-white/10 rounded-2xl p-4 mt-1 max-w-full"') && !card.includes('isError'))  // v5.30.50 — reskinned onto the Hybrid Agent mockup's action card (#141414/white/10)
+ok('failure tones render on the unified platform card', card.includes('"turn show bg-[#0c0c0c] rounded-2xl p-4 mt-1 max-w-full shadow-lg shadow-black/40"') && !card.includes('isError'))  // v5.30.50 — reskinned onto the Hybrid Agent mockup's action card (#141414/white/10)
 ok('error badge: faint platform-accent tint only', card.includes("error: { badge: 'bg-red-500/[0.07] border-red-500/20', color: '#f87171' }"))
 ok('stopped tone: fully neutral badge', card.includes("stopped: { badge: 'bg-white/[0.04] border-white/[0.06]', color: '#a3a3a3' }"))
 ok('failure CTA is the platform white pill (mockup action-card CTA: rounded-xl, active:scale-95)', card.includes('w-full py-2.5 bg-white text-black text-[13px] font-semibold rounded-xl active:scale-95 transition-transform'))  // v5.30.50 — the mockup's exact CTA classes replace the Offline-era rounded-full pill
@@ -128,7 +128,7 @@ ok('error notice title is the calm "Hit a snag"', cc.includes("title: 'Hit a sna
 
 // ── client: Reasoning block ─────────────────────────────────────────
 console.log('── client: reasoning UI ──')
-ok('ReasoningBlock: mockup card styling (#141414, white/10 border, rounded-2xl, red left edge on the header)', cc.includes('turn show bg-[#141414] border border-white/10 rounded-2xl overflow-hidden w-full') && cc.includes('w-full flex items-center justify-between p-3.5 hover:bg-white/5 transition-colors border-l-2 border-red-500'))  // v5.30.50 — the Hybrid Agent mockup's reasoning CARD replaces the v5.30.49 inline shell
+ok('ReasoningBlock: unified card styling (#0c0c0c, borderless, rounded-2xl, red left edge on the header)', cc.includes('turn show bg-[#0c0c0c] rounded-2xl overflow-hidden w-full shadow-lg shadow-black/40') && cc.includes('w-full flex items-center justify-between p-3.5 hover:bg-white/5 transition-colors border-l-2 border-red-500'))  // v5.30.50 — the Hybrid Agent mockup's reasoning CARD replaces the v5.30.49 inline shell
 ok('ReasoningBlock: spinner + typing-dots while streaming (mockup working indicators)', cc.includes('data-reasoning-pulse="true"') && cc.includes('data-reasoning-spinner="true"') && cc.includes('typing-dots') && cc.includes('animate-spin'))  // v5.30.50 — the mockup's spinner + typing-dots replace the v5.30.49 pulsing dot
 ok('ReasoningBlock: collapsed summary after the answer', cc.includes('View reasoning process'))  // v5.30.50 — label kept, now inside the mockup header (title style)
 ok('ReasoningBlock: open while streaming (useEffect forces open)', /function ReasoningBlock\(\{ text, streaming, tool \}\) \{[\s\S]*?useState\(!!streaming\)[\s\S]*?if \(streaming\) setOpen\(true\)/.test(cc))

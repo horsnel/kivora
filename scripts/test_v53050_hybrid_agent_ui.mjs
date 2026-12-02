@@ -41,7 +41,7 @@ ok('turn-based reveal (display:none until .show)', css.includes('.turn:not(.show
 
 // ── 2. Reasoning block (mockup block 1) ──
 console.log('── reasoning block (mockup #1) ──')
-ok('mockup card skin + red left edge header', cc.includes('turn show bg-[#141414] border border-white/10 rounded-2xl overflow-hidden w-full') && cc.includes('border-l-2 border-red-500'))
+ok('unified card skin + red left edge header', cc.includes('turn show bg-[#0c0c0c] rounded-2xl overflow-hidden w-full shadow-lg shadow-black/40') && cc.includes('border-l-2 border-red-500'))
 ok("'Thinking process...' header label while streaming", cc.includes("'Thinking process...'"))
 ok("tool activity header 'Working · {tool}' kept (v5.30.49)", cc.includes('`Working · ${tool}`'))
 ok('step rows: green check-circle for done steps', cc.includes('<polyline points="22 4 12 14.01 9 11.01" />') && cc.includes('text-[13px] text-gray-300 font-medium'))
@@ -58,7 +58,7 @@ ok('progress bar on the active card (h-1, bg-red-500)', cc.includes('h-1 w-full 
 
 // ── 4. Terminal (mockup block 3a) ──
 console.log('── bolt terminal (mockup #3a) ──')
-ok('font-mono 11px card + Terminal header', cc.includes('bg-[#141414] border border-white/10 rounded-xl overflow-hidden font-mono text-[11px]') && cc.includes('<span className="text-gray-400 font-semibold">Terminal</span>'))
+ok('font-mono 11px card + Terminal header', cc.includes('bg-[#0c0c0c] rounded-2xl overflow-hidden font-mono text-[11px]') && cc.includes('<span className="text-gray-400 font-semibold">Terminal</span>'))
 ok('green ✓ lines + red active line + blinking cursor bar', cc.includes('<span className="text-green-400">✓ </span>') && cc.includes('w-1.5 h-3 bg-gray-400 cursor-blink inline-block ml-1'))
 ok('exit-code line rendered red on failure', cc.includes('[Exit code: '))
 ok('persisted turn renders the honest compact summary from real flags', cc.includes('`Executed ${msg.execLanguage || \'code\'} on ${msg.accelerator || \'T4\'}`') && cc.includes("'Executed in sandbox'"))
@@ -115,7 +115,7 @@ ok('standalone pill survives as the no-artifact fallback', cc.includes("msg.depl
 
 // ── 8. Action card (mockup block 7 = ChatNoticeCard) ──
 console.log('── action card (mockup #7) ──')
-ok('mockup action-card skin (#141414, white/10, rounded-2xl, p-4)', card.includes('turn show bg-[#141414] border border-white/10 rounded-2xl p-4 mt-1 max-w-full'))
+ok('unified notice-card skin (#0c0c0c, borderless, rounded-2xl, p-4)', card.includes('turn show bg-[#0c0c0c] rounded-2xl p-4 mt-1 max-w-full shadow-lg shadow-black/40'))
 ok('icon circle w-8 h-8 rounded-full + tinted tone badge', card.includes('w-8 h-8 rounded-full border flex items-center justify-center shrink-0'))
 ok('white pill CTA (rounded-xl, active:scale-95, mockup exact)', card.includes('w-full py-2.5 bg-white text-black text-[13px] font-semibold rounded-xl active:scale-95 transition-transform'))
 ok('checkpoint steps keep their marker and gain mockup step rows', card.includes('data-checkpoint-steps="true"') && card.includes('step-animate'))
@@ -197,7 +197,7 @@ ok('no #FF3366 in the new Hybrid blocks (accent = red-500/red-600 per mockup)', 
   const seg = cc.slice(cc.indexOf('// ── v5.30.50 Reasoning block'), cc.indexOf('// v5.30.15 — assistant text may carry'))
   return !seg.includes('FF3366')
 })())
-ok('mockup hex surfaces used verbatim (#141414 cards, #1a1a1a headers, #0a0a0a diff bg)', cc.includes('bg-[#141414]') && cc.includes('bg-[#1a1a1a] px-3 py-2 flex items-center gap-2 border-b border-white/5') && cc.includes('bg-[#0a0a0a] overflow-x-auto'))
+ok('unified hex surfaces (#0c0c0c cards, #1a1a1a headers, #0a0a0a diff bg)', cc.includes('bg-[#0c0c0c]') && cc.includes('bg-[#1a1a1a] px-3 py-2 flex items-center gap-2 border-b border-white/5') && cc.includes('bg-[#0a0a0a] overflow-x-auto'))
 
 // ── suite summary ──
 console.log(`\n${pass} passed, ${fail} failed`)
