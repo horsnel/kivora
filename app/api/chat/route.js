@@ -60,11 +60,72 @@ function prevMessages(session) {
 // including the new user message), so deriving the stored history from
 // THAT makes every writer produce the same canonical value: a race
 // writes identical bytes twice instead of appending twice.
-function storedHistory(requestMessages, storedUserMsg) {
+// ── v5.30.60 — prior-message state merge (artifact persistence fix) ──
+// The request history is deliberately CLEAN (the client strips artifacts and
+// other heavy/display metadata before sending — request-size discipline), and
+// storedHistory rebuilds the canonical row from it. Without a merge, every
+// save WIPED artifacts / artifactIncomplete / reasoning / checkpoint /
+// deployFailed / generationStopped / feedback from every PRIOR message — the
+// reported "artifact preview vanishes after refresh": turn N's cards rendered
+// live, then turn N+1's save rewrote the row without them. The durable copy
+// of those keys is the row itself, so each save now re-attaches them from the
+// existing messages it is about to replace — index-aligned, gated on role AND
+// content equality (a truncated/edited history keeps the prefix aligned; any
+// mismatch falls back to the plain message instead of attaching wrong data).
+// Shape-guarded like every persisted key: drifted values are dropped, never
+// forwarded.
+const PRIOR_ARTIFACT_CODE_CAP = 512 * 1024
+function mergePriorMessageState(out, prior) {
+  if (!out || !prior || typeof prior !== 'object') return out
+  // artifacts: array of plain objects only; oversized code (drifted or
+  // hand-edited rows) is dropped, matching the write-time persistence cap.
+  if (Array.isArray(prior.artifacts)) {
+    const clean = prior.artifacts.filter(a => a && typeof a === 'object' && !Array.isArray(a)
+      && !(typeof a.code === 'string' && a.code.length > PRIOR_ARTIFACT_CODE_CAP))
+    if (clean.length > 0) out.artifacts = clean
+  }
+  if (prior.artifactIncomplete && typeof prior.artifactIncomplete === 'object' && !Array.isArray(prior.artifactIncomplete)) {
+    out.artifactIncomplete = {
+      type: String(prior.artifactIncomplete.type || 'unknown').slice(0, 40),
+      title: String(prior.artifactIncomplete.title || '').slice(0, 200),
+      reason: String(prior.artifactIncomplete.reason || 'cut-off').slice(0, 40),
+    }
+  }
+  if (typeof prior.reasoning === 'string' && prior.reasoning.trim()) {
+    out.reasoning = prior.reasoning.slice(0, 8000)
+  }
+  if (prior.checkpoint && typeof prior.checkpoint === 'object' && !Array.isArray(prior.checkpoint) && Array.isArray(prior.checkpoint.steps)) {
+    const steps = prior.checkpoint.steps.slice(0, 20).map(s => (s && typeof s === 'object' && !Array.isArray(s)) ? {
+      seq: Number(s.seq) || 0,
+      tool: String(s.tool || 'step').slice(0, 40),
+      ok: s.ok !== false,
+      note: String(s.note || '').slice(0, 160),
+    } : null).filter(Boolean)
+    if (steps.length > 0) out.checkpoint = { steps, total: Number(prior.checkpoint.total) || steps.length }
+  }
+  if (prior.deployFailed && typeof prior.deployFailed === 'object' && !Array.isArray(prior.deployFailed)) {
+    out.deployFailed = {
+      reason: String(prior.deployFailed.reason || 'deploy failed').slice(0, 120),
+      timedOut: prior.deployFailed.timedOut === true,
+    }
+  }
+  if (prior.generationStopped === true) {
+    out.generationStopped = true
+    if (typeof prior.stopReason === 'string' && prior.stopReason) out.stopReason = prior.stopReason.slice(0, 20)
+  }
+  if (prior.feedback === 'up' || prior.feedback === 'down') out.feedback = prior.feedback
+  return out
+}
+
+function storedHistory(requestMessages, storedUserMsg, priorMessages) {
   const base = Array.isArray(requestMessages) ? requestMessages : []
+  // v5.30.60 — the existing row's messages are the durable carrier for the
+  // per-message persistence keys the request no longer sends (see the merge
+  // helper above). Anything non-array (legacy drift) disables the merge.
+  const prior = Array.isArray(priorMessages) ? priorMessages : null
   const head = base.slice(0, -1)
     .filter(m => m && (m.role === 'user' || m.role === 'assistant') && typeof m.content === 'string')
-    .map(m => {
+    .map((m, i) => {
       const out = { role: m.role, content: m.content }
       if (m.fileQuestion) out.fileQuestion = m.fileQuestion
       // v5.30.52 — Context Tagger: the tagged file names persist so reloaded
@@ -80,6 +141,15 @@ function storedHistory(requestMessages, storedUserMsg) {
           prompt: String(m.image.prompt || '').slice(0, 300),
           size: String(m.image.size || '').slice(0, 20),
         }
+      }
+      // v5.30.60 — re-attach artifacts & co. from the row being replaced.
+      // Identity gate: same position, same role, same content — the request
+      // history is a prefix-extension of the saved one (or a truncation of
+      // it after an edited message), so index alignment holds; a mismatch
+      // means a reshaped history and the safe fallback is the plain message.
+      const p = prior && prior[i]
+      if (p && p.role === m.role && p.content === m.content) {
+        mergePriorMessageState(out, p)
       }
       return out
     })
@@ -1243,7 +1313,7 @@ async function processChat(req, body, _send, conn) {
               .single()
             await admin.from('chat_sessions').upsert({
               id: sessionId, user_id: chatUser.id,
-              messages: [...storedHistory(messages, lastUserMsg), { role: 'assistant', content: reply }],
+              messages: [...storedHistory(messages, lastUserMsg, session?.messages), { role: 'assistant', content: reply }],
               updated_at: new Date().toISOString()
             }, { onConflict: 'id' })
           } catch (_) {}
@@ -1419,7 +1489,7 @@ async function processChat(req, body, _send, conn) {
             }
             await admin.from('chat_sessions').upsert({
               id: sessionId, user_id: chatUser.id,
-              messages: [...storedHistory(messages, storedUserMsg), assistantMsg],
+              messages: [...storedHistory(messages, storedUserMsg, session?.messages), assistantMsg],
               updated_at: new Date().toISOString(),
             }, { onConflict: 'id' })
           } catch (_) {}
@@ -1489,7 +1559,7 @@ async function processChat(req, body, _send, conn) {
             if (stopped) assistantMsg.generationStopped = true
             await admin.from('chat_sessions').upsert({
               id: sessionId, user_id: chatUser.id,
-              messages: [...storedHistory(messages, storedUserMsg), assistantMsg],
+              messages: [...storedHistory(messages, storedUserMsg, session?.messages), assistantMsg],
               updated_at: new Date().toISOString(),
             }, { onConflict: 'id' })
           } catch (_) {}
@@ -2138,6 +2208,15 @@ async function processChat(req, body, _send, conn) {
       // reply — re-saving here would duplicate the user + assistant rows.
       if (chatUser?.id && sessionId && !interruptedFinalized) {
         try {
+          // v5.30.60 — read the row being replaced: its messages carry the
+          // durable artifacts/checkpoints/reasoning of prior turns that the
+          // clean request history no longer sends (storedHistory merge).
+          const { data: session } = await admin
+            .from('chat_sessions')
+            .select('messages')
+            .eq('id', sessionId)
+            .eq('user_id', chatUser.id)
+            .single()
           // Mirror the normal path: store a filename-only image reference,
           // not megabytes of base64, so history stays cheap to load.
           let storedUserMsg = { ...messages.slice(-1)[0] }
@@ -2165,7 +2244,7 @@ async function processChat(req, body, _send, conn) {
 
           await admin.from('chat_sessions').upsert({
             id: sessionId, user_id: chatUser.id,
-            messages: [...storedHistory(messages, storedUserMsg), assistantMsg],
+            messages: [...storedHistory(messages, storedUserMsg, session?.messages), assistantMsg],
             updated_at: new Date().toISOString()
           }, { onConflict: 'id' })
         } catch (_) {}
@@ -2277,7 +2356,7 @@ async function processChat(req, body, _send, conn) {
         if (taskLedgerJson) assistantMsg.checkpoint = taskLedgerJson
         await admin.from('chat_sessions').upsert({
           id: sessionId, user_id: chatUser.id,
-          messages: [...storedHistory(messages, storedUserMsg), assistantMsg],
+          messages: [...storedHistory(messages, storedUserMsg, session?.messages), assistantMsg],
           updated_at: new Date().toISOString()
         }, { onConflict: 'id' })
       } catch (_) {}

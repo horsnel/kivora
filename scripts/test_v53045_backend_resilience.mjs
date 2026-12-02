@@ -44,7 +44,7 @@ ok('generate_image persists bytes and exposes imageUrl', /name === 'generate_ima
 ok('screenshot_page persists too (same mechanism)', /name === 'screenshot_page'[\s\S]{0,700}persistChatImage\(admin, chatUser\?\.id \|\| userId, sessionId, response\.imageData\)/.test(route))
 ok('base64 size guard (1KB..12MB) before upload', /bytes.length < 1000 \|\| bytes.length > 12 \* 1024 \* 1024/.test(route))
 ok('session save moved AFTER the metadata loop (image exists at save time)',
-  route.includes('// v5.30.45 — the session save moved below the response-metadata loop') && /const assistantMsg = \{ role: 'assistant', content: reply \}/.test(route) && route.includes('messages: [...storedHistory(messages, storedUserMsg), assistantMsg],'))
+  route.includes('// v5.30.45 — the session save moved below the response-metadata loop') && /const assistantMsg = \{ role: 'assistant', content: reply \}/.test(route) && route.includes('messages: [...storedHistory(messages, storedUserMsg, session?.messages), assistantMsg],'))
 ok('saved assistant message carries the durable image ref', /assistantMsg\.image = \{\n              url: response\.imageUrl,/.test(route))
 ok('storedHistory preserves image refs on every re-save (url only)', /if \(m\.image && typeof m\.image\.url === 'string' && m\.image\.url\) \{[\s\S]{0,200}url: String\(m\.image\.url\)\.slice\(0, 500\)/.test(route))
 

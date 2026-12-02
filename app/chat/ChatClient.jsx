@@ -3,7 +3,7 @@ import Link from 'next/link'
 import { useState, useRef, useEffect, useCallback, useMemo } from 'react'
 import { usePathname, useRouter, useSearchParams } from 'next/navigation'
 import { AnimatePresence, motion, useDragControls } from 'framer-motion'
-import { IconSend, IconSpinner, IconCopy, IconCheck, IconChat, IconMenu, IconClose, IconUser, IconMoney, IconLightning, IconCode, IconBulb, IconBook, IconTool, IconGlobe, IconSearch, IconCompass, IconPaperclip, IconDownload, IconLock, IconFile, IconChevronDown, IconChevronRight, IconCpu, IconMicrophone, IconSliders, IconSettings, IconCopy as IconClipboard, IconWrite, IconFilter, IconRobot, IconTarget, IconDatabase, IconStack, IconSpeaker, IconArrowLeft, IconArrowRight, IconCube, IconLink, IconStar, IconThumbsUp, IconThumbsDown, IconRefresh, IconBookmark, IconBookmarkFill, IconQuote, IconTrending, IconVideo } from '@/components/Icons'
+import { IconSend, IconSpinner, IconCopy, IconCheck, IconChat, IconMenu, IconClose, IconUser, IconMoney, IconLightning, IconCode, IconBulb, IconBook, IconTool, IconGlobe, IconSearch, IconCompass, IconPaperclip, IconDownload, IconLock, IconFile, IconChevronDown, IconChevronRight, IconCpu, IconMicrophone, IconSliders, IconSettings, IconCopy as IconClipboard, IconWrite, IconFilter, IconRobot, IconTarget, IconDatabase, IconStack, IconSpeaker, IconArrowLeft, IconArrowRight, IconCube, IconLink, IconStar, IconThumbsUp, IconThumbsDown, IconRefresh, IconBookmark, IconBookmarkFill, IconQuote, IconTrending, IconVideo, IconEdit, IconShare } from '@/components/Icons'
 import BackButton from '@/components/BackButton'
 import { useSessionTracker } from '@/lib/useSessionTracker'
 import { usePlan } from '@/lib/usePlan'
@@ -29,7 +29,7 @@ import AIActionCard from '@/components/chat/AIActionCard'
 import Lightbox from '@/components/Lightbox'
 import { createPortal } from 'react-dom'
 import { authFetch } from '@/lib/authFetch'
-import { pickQuoteSource, workspaceFilename, rerunTruncation, replyChipExcerpt, buildReplyContext, mentionLabel, splitUserQuote } from '@/lib/messageActions'
+import { pickQuoteSource, workspaceFilename, rerunTruncation, replyChipExcerpt, buildReplyContext, mentionLabel, splitUserQuote, canEditMessage, editMessageSource } from '@/lib/messageActions'
 import { closeUnclosedFences } from '@/lib/textRepair'
 
 // v5.11 — Live Terminal restored (client-only; xterm touches DOM)
@@ -1653,14 +1653,31 @@ export default function ChatClient() {
       const rect = el?.getBoundingClientRect()
       if (!rect) return
       const CARD_W = 224
-      const estH = msg.role === 'user' ? 96 : 240
+      const estH = msg.role === 'user' ? 190 : 240
       const left = Math.max(8, Math.min(rect.left, window.innerWidth - CARD_W - 8))
       const below = rect.bottom + 8
       const top = below + estH > window.innerHeight ? Math.max(8, rect.top - estH - 8) : below
-      setBubbleAction({ index, role: msg.role, top, left, content: msg.content, isImage: !!msg.isImage, showExport: false })
+      setBubbleAction({ index, role: msg.role, top, left, content: msg.content, isImage: !!msg.isImage, showExport: false, editSource: editMessageSource(msg) })
       try { navigator.vibrate?.(15) } catch {}
     }, 450)
   }, [clearBubblePress])
+
+  // v5.30.60 — right-click opens the same bubble action card at the cursor
+  // (ChatGPT/Gemini-style context menu on message bubbles). Mobile long-press
+  // also fires contextmenu AFTER the 450ms timer above — the longFired guard
+  // keeps exactly one card open. The card contents stay the existing
+  // bubbleAction portal; for user bubbles it now carries Copy / Edit message
+  // / Share (see the portal block).
+  const startBubbleContextMenu = useCallback((e, msg, index) => {
+    e.preventDefault()
+    if (bubblePressRef.current.longFired) return // long-press already opened it
+    const CARD_W = 224
+    const estH = msg.role === 'user' ? 190 : 240
+    const left = Math.max(8, Math.min(e.clientX, window.innerWidth - CARD_W - 8))
+    const top = Math.max(8, Math.min(e.clientY, window.innerHeight - estH - 8))
+    setBubbleAction({ index, role: msg.role, top, left, content: msg.content, isImage: !!msg.isImage, showExport: false, editSource: editMessageSource(msg) })
+    try { navigator.vibrate?.(15) } catch {}
+  }, [])
 
   // Moving the pointer >8px cancels the hold (desktop drag-selection still works)
   const moveBubblePress = useCallback((e) => {
@@ -1723,6 +1740,36 @@ export default function ChatClient() {
     if (!bubbleAction) return
     copy(bubbleAction.content, bubbleAction.index)
     closeBubbleAction()
+  }
+  // v5.30.60 — "Edit message": put the user's typed words back into the
+  // composer and truncate the conversation at that bubble. The truncation is
+  // immediate in client state (messages after the edit point leave the view,
+  // like ChatGPT); nothing is deleted server-side until the user actually
+  // sends — then the chat API replaces the whole session row with the
+  // truncated history it received (storedHistory is derived from the request
+  // array), which IS the requested backend truncation in Kivora's
+  // single-JSONB-row storage. Cancel (reload / navigate away) reverts — the
+  // DB row is untouched until send.
+  //
+  // Composer safety: this only calls setInput() — the same state the
+  // textarea's value binding consumes — and then invokes the EXISTING
+  // autoResize() exactly like the voice-input path does. The composer's
+  // textarea/focus/expand systems are NOT touched.
+  function bubbleEdit() {
+    if (!bubbleAction || bubbleAction.role !== 'user') return
+    if (loading || resumingRef.current || sendingRef.current) return
+    const i = bubbleAction.index
+    const src = typeof bubbleAction.editSource === 'string' ? bubbleAction.editSource : null
+    if (src == null || i == null || i < 0 || i >= messages.length) { closeBubbleAction(); return }
+    const msg = messages[i]
+    if (!msg || msg.role !== 'user') { closeBubbleAction(); return }
+    closeBubbleAction()
+    setReplyRef(null) // a reply reference pointing past the edit point is stale
+    setMessages(messages.slice(0, i)) // truncate the conversation at the edit point
+    setInput(src)
+    if (textareaRef.current) {
+      setTimeout(() => autoResize(textareaRef.current), 0) // voice-input precedent
+    }
   }
   function bubbleSpeak() {
     if (!bubbleAction) return
@@ -4165,7 +4212,7 @@ export default function ChatClient() {
                     onPointerLeave={clearBubblePress}
                     onPointerCancel={clearBubblePress}
                     onPointerMove={moveBubblePress}
-                    onContextMenu={(e) => e.preventDefault()}
+                    onContextMenu={(e) => startBubbleContextMenu(e, msg, i)}
                     style={{ WebkitTouchCallout: 'none' }}
                   >
                     {/* File/Image attachment indicator */}
@@ -6145,12 +6192,15 @@ export default function ChatClient() {
         <Lightbox src={previewImage} alt={attachedFile || 'Attachment preview'} onClose={() => setPreviewImage(null)} />
       )}
 
-      {/* ── v5.14 long-press bubble action card ── */}
+      {/* ── v5.14 long-press bubble action card ──
+          v5.30.60 — shell carries the spec card classes (bg-[#161616] border-white/10
+          rounded-2xl shadow-2xl — the same Kivora dark card, subtly lifted) and the
+          user-message menu gains Share + Edit message (right-click or long-press). */}
       {bubbleAction && createPortal(
         <div
           id="bubble-action-card"
           role="menu"
-          className="hush-pop fixed z-[999] w-[224px] bg-[#141414] border border-[#2a2a2a] rounded-2xl shadow-2xl overflow-hidden"
+          className="hush-pop fixed z-[999] w-[224px] bg-[#161616] border border-white/10 rounded-2xl shadow-2xl overflow-hidden"
           style={{ top: bubbleAction.top, left: bubbleAction.left }}
         >
           <div className="px-4 pt-3 pb-1.5 text-[10px] font-semibold uppercase tracking-[0.14em] text-[#525252]">
@@ -6165,6 +6215,24 @@ export default function ChatClient() {
             <IconCopy size={15} className="text-[#737373]" />
             {t('chat.actions.copy')}
           </button>
+          {bubbleAction.role === 'user' && (
+            <button
+              onClick={bubbleShare}
+              className="w-full flex items-center gap-3 px-4 py-3 text-[13px] font-medium text-[#e2e2e2] hover:bg-white/[0.05] transition-colors text-left cursor-pointer"
+            >
+              <IconShare size={15} className="text-[#737373]" />
+              Share
+            </button>
+          )}
+          {bubbleAction.role === 'user' && bubbleAction.editSource != null && (
+            <button
+              onClick={bubbleEdit}
+              className="w-full flex items-center gap-3 px-4 py-3 text-[13px] font-medium text-[#e2e2e2] hover:bg-white/[0.05] transition-colors text-left cursor-pointer"
+            >
+              <IconEdit size={15} className="text-[#737373]" />
+              Edit message
+            </button>
+          )}
           {bubbleAction.role === 'assistant' && !bubbleAction.isImage && (
             <button
               onClick={bubbleSpeak}

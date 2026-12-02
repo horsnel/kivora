@@ -472,6 +472,18 @@ export function IconPulse({ size = 16, className = '' }) {
   )
 }
 
+// v5.30.60 — Lucide edit-3 geometry scaled to the 16-grid (24 → 16, ×2/3):
+// underline "M12 20h9" → "M8 13.33h6"; pen path unchanged in form. Used by
+// the user-message bubble menu's Edit action.
+export function IconEdit({ size = 16, className = '' }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 16 16" fill="none" className={className}>
+      <path d="M8 13.33h6" stroke="currentColor" strokeWidth="1.25" strokeLinecap="round"/>
+      <path d="M11 2.33a1.414 1.414 0 012 2L4.67 12.67l-2.34.66.67-2.33L11 2.33z" stroke="currentColor" strokeWidth="1.25" strokeLinecap="round" strokeLinejoin="round"/>
+    </svg>
+  )
+}
+
 export function IconTarget({ size = 16, className = '' }) {
   return (
     <svg width={size} height={size} viewBox="0 0 16 16" fill="none" className={className}>
