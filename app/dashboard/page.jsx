@@ -446,16 +446,16 @@ export default function DashboardPage() {
         </div>
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-7">
           {Array.from({ length: 4 }).map((_, i) => (
-            <div key={i} className="skeleton border border-[#262626] rounded-xl px-4 py-3 text-center">
+            <div key={i} className="skeleton border border-white/5 rounded-3xl px-4 py-3 text-center">
               <div className="skeleton w-8 h-5 rounded mx-auto mb-1.5" />
               <div className="skeleton w-12 h-3 rounded mx-auto" />
             </div>
           ))}
         </div>
-        <div className="skeleton border border-[#262626] p-1 rounded-xl mb-6 h-10" />
+        <div className="skeleton border border-white/5 p-1 rounded-2xl mb-6 h-10" />
         <div className="space-y-2">
           {Array.from({ length: 3 }).map((_, i) => (
-            <div key={i} className="skeleton border border-[#262626] rounded-xl h-16" />
+            <div key={i} className="skeleton border border-white/5 rounded-3xl h-16" />
           ))}
         </div>
       </div>
@@ -509,7 +509,7 @@ export default function DashboardPage() {
             { label: t('dashboard.chats'), value: chats.length },
             { label: t('dashboard.messages'), value: contactMsgs.length },
           ].map(s => (
-            <div key={s.label} className="bg-[#141414] border border-white/[0.06] rounded-xl px-4 py-3 text-center">
+            <div key={s.label} className="bg-[#0a0a0a]/80 backdrop-blur-xl border border-white/5 rounded-3xl px-4 py-3 text-center shadow-lg">
               <div className="font-bold text-headline tracking-tight">{s.icon === 'flame' && <IconFlame size={14} className="inline text-orange-400" />}{s.icon === 'flame' ? ' ' : ''}{s.value}</div>
               <div className="text-caption text-muted mt-0.5">{s.label}</div>
             </div>
@@ -521,7 +521,7 @@ export default function DashboardPage() {
         {allTimeSessions.length > 0 && (
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-7">
             {/* Streak card */}
-            <div className="bg-[#141414] border border-white/[0.06] rounded-xl p-5">
+            <div className="bg-[#0a0a0a]/80 backdrop-blur-xl border border-white/5 rounded-3xl p-5 shadow-lg">
               <div className="flex items-center gap-2 mb-3">
                 <div className="w-6 h-6 bg-red-600/10 rounded-lg flex items-center justify-center">
                   <IconFlame size={14} className="text-red-400" />
@@ -544,7 +544,7 @@ export default function DashboardPage() {
             </div>
 
             {/* Weekly Activity Heatmap */}
-            <div className="bg-[#141414] border border-white/[0.06] rounded-xl p-5">
+            <div className="bg-[#0a0a0a]/80 backdrop-blur-xl border border-white/5 rounded-3xl p-5 shadow-lg">
               <div className="flex items-center gap-2 mb-3">
                 <div className="w-6 h-6 bg-red-600/10 rounded-lg flex items-center justify-center">
                   <IconActivity size={14} className="text-red-400" />
@@ -587,7 +587,7 @@ export default function DashboardPage() {
         )}
 
         {/* Tabs */}
-        <div className="flex gap-1 bg-[#141414] border border-[#262626] p-1 rounded-xl mb-6 overflow-x-auto scrollbar-hide">
+        <div className="flex gap-1 bg-[#0c0c0c] border border-white/5 p-1 rounded-2xl mb-6 overflow-x-auto scrollbar-hide">
           {[
             { id: 'saved', label: t('dashboard.tab_saved'), shortLabel: t('dashboard.tab_saved'), Icon: IconBookmark },
             { id: 'goals', label: 'Goals', shortLabel: 'Goals', Icon: IconTarget },
@@ -626,7 +626,7 @@ export default function DashboardPage() {
             </div>
 
             {goals.length === 0 ? (
-              <div className="bg-[#141414] rounded-xl p-8 text-center">
+              <div className="bg-[#0a0a0a]/80 backdrop-blur-xl border border-white/5 rounded-3xl p-8 text-center shadow-lg">
                 <div className="w-10 h-10 bg-[#1a1a1a] rounded-xl flex items-center justify-center mx-auto mb-3">
                   <IconTarget size={18} className="text-muted" />
                 </div>
@@ -647,7 +647,7 @@ export default function DashboardPage() {
                   const isGapOpen = showGapAnalysis === gi
 
                   return (
-                    <div key={goal.id} className="bg-[#141414] rounded-xl overflow-hidden">
+                    <div key={goal.id} className="bg-[#0c0c0c] rounded-2xl overflow-hidden">
                       <div className="p-4">
                         <div className="flex items-center justify-between mb-3">
                           <div className="flex items-center gap-2.5 min-w-0">
@@ -777,7 +777,7 @@ export default function DashboardPage() {
         {/* Goal Creation Modal */}
         {showGoalModal && (
           <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm" onClick={() => setShowGoalModal(false)}>
-            <div className="bg-[#141414] rounded-xl w-full max-w-lg max-h-[85vh] overflow-y-auto animate-scale-in" onClick={e => e.stopPropagation()}>
+            <div className="bg-[#0c0c0c] border border-white/10 rounded-3xl w-full max-w-lg max-h-[85vh] overflow-y-auto animate-scale-in shadow-2xl" onClick={e => e.stopPropagation()}>
               <div className="flex items-center justify-between p-5 border-b border-[#1a1a1a]">
                 <h3 className="font-semibold text-sm tracking-tight text-muted">{t('discover.modal.title')}</h3>
                 <button onClick={() => setShowGoalModal(false)} className="text-muted hover:text-white transition-colors">
@@ -812,7 +812,7 @@ export default function DashboardPage() {
                       <button
                         key={template.label}
                         onClick={() => addTemplateGoal(template)}
-                        className="w-full flex items-start gap-3 p-3 rounded-xl text-left transition-all bg-[#0a0a0a] hover:bg-[#1a1a1a]"
+                        className="w-full flex items-start gap-3 p-3 bg-[#0c0c0c] rounded-2xl text-left transition-all hover:bg-[#161616]"
                       >
                         <div className="w-8 h-8 bg-[#141414] rounded-lg flex items-center justify-center shrink-0 mt-0.5">
                           <TemplateIcon size={14} className="text-muted" />
@@ -866,8 +866,8 @@ export default function DashboardPage() {
         {tab === 'tools' && (
           !activityData ? (
             <div className="space-y-4">
-              <div className="skeleton border border-[#262626] rounded-xl p-5 h-48" />
-              <div className="skeleton border border-[#262626] rounded-xl p-5 h-64" />
+              <div className="skeleton border border-white/5 rounded-3xl p-5 h-48" />
+              <div className="skeleton border border-white/5 rounded-3xl p-5 h-64" />
             </div>
           ) : totalSessions === 0 ? (
             <Empty icon={<IconCode size={20} className="text-[#2e2e2e]" />} title="No tool usage yet" desc="Use any tool on the platform while signed in to see your usage stats here." action={{ label: 'Try a tool', href: '/research' }} router={router} />
@@ -881,7 +881,7 @@ export default function DashboardPage() {
                     .map(([cat, data]) => {
                       const colors = CATEGORY_COLORS[cat] || { dot: 'bg-[#404040]', text: 'text-[#888]' }
                       return (
-                        <div key={cat} className="bg-[#141414] border border-white/[0.06] rounded-xl p-4">
+                        <div key={cat} className="bg-[#0c0c0c] rounded-2xl p-4">
                           <div className="flex items-center gap-2 mb-2">
                             <div className={`w-2.5 h-2.5 rounded-full ${colors.dot}`} />
                             <span className={`text-[13px] font-semibold ${colors.text}`}>{cat}</span>
@@ -896,7 +896,7 @@ export default function DashboardPage() {
 
               {/* Per-tool breakdown */}
               {Object.keys(toolBreakdown).length > 0 && (
-                <div className="bg-[#141414] border border-white/[0.06] rounded-xl p-5">
+                <div className="bg-[#0a0a0a]/80 backdrop-blur-xl border border-white/5 rounded-3xl p-5 shadow-lg">
                   <h3 className="font-semibold text-body mb-4 text-muted">Tool Breakdown</h3>
                   <div className="space-y-1.5">
                     {Object.entries(toolBreakdown)
@@ -938,7 +938,7 @@ export default function DashboardPage() {
           ) : (
             <div className="space-y-2">
               {saves.map(save => (
-                <div key={save.id} className="bg-[#141414] border border-white/[0.06] rounded-xl px-5 py-4 flex items-center justify-between gap-4">
+                <div key={save.id} className="bg-[#0c0c0c] rounded-2xl px-5 py-4 flex items-center justify-between gap-4 hover:bg-[#111] transition-colors">
                   <button onClick={() => router.push(`/explore/${save.result_slug}`)} className="flex-1 text-left">
                     <div className="text-body text-white hover:text-red-400 transition-colors leading-snug">{save.query}</div>
                     <div className="text-caption text-muted2 mt-1">Saved {new Date(save.created_at).toLocaleDateString()}</div>
@@ -967,7 +967,7 @@ export default function DashboardPage() {
                 const msgs = chat.messages || []
                 const first = msgs.find(m => m.role === 'user')
                 return (
-                  <div key={chat.id} className="bg-[#141414] border border-white/[0.06] rounded-xl px-5 py-4">
+                  <div key={chat.id} className="bg-[#0c0c0c] rounded-2xl px-5 py-4">
                     <div className="text-body text-white mb-1 line-clamp-1 leading-snug">{first?.content || 'Chat session'}</div>
                     <div className="flex items-center gap-3 text-caption text-muted2 font-mono">
                       <span>{msgs.length} msg{msgs.length !== 1 ? 's' : ''}</span>
@@ -988,7 +988,7 @@ export default function DashboardPage() {
           ) : (
             <div className="space-y-2">
               {contactMsgs.map(msg => (
-                <div key={msg.id} className={`bg-[#141414] border rounded-xl px-5 py-4 transition-colors ${msg.read ? 'border-white/[0.06]' : 'border-red-900/30 bg-red-950/10'}`}>
+                <div key={msg.id} className={`bg-[#0c0c0c] rounded-2xl px-5 py-4 transition-colors ${msg.read ? '' : 'border border-red-900/30 bg-red-950/10'}`}>
                   <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-2 sm:gap-3">
                     <div className="flex-1 min-w-0">
                       <div className="flex items-center gap-2 mb-1 flex-wrap">
@@ -1033,10 +1033,10 @@ export default function DashboardPage() {
             <div className="space-y-4">
               <div className="grid grid-cols-3 gap-3">
                 {Array.from({ length: 3 }).map((_, i) => (
-                  <div key={i} className="skeleton border border-[#262626] rounded-xl p-5 h-28" />
+                  <div key={i} className="skeleton border border-white/5 rounded-3xl p-5 h-28" />
                 ))}
               </div>
-              <div className="skeleton border border-[#262626] rounded-xl p-5 h-48" />
+              <div className="skeleton border border-white/5 rounded-3xl p-5 h-48" />
             </div>
           ) : totalSessions === 0 ? (
             <Empty icon={<IconActivity size={20} className="text-[#2e2e2e]" />} title={t('dashboard.empty_activity')} desc="Use StudyDesk, DevTools, or Chat while signed in to see your stats here." action={{ label: 'Try StudyDesk', href: '/study' }} router={router} />
@@ -1060,7 +1060,7 @@ export default function DashboardPage() {
 
               {/* Overview stats */}
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                <div className="bg-[#141414] border border-white/[0.06] rounded-xl p-5">
+                <div className="bg-[#0a0a0a]/80 backdrop-blur-xl border border-white/5 rounded-3xl p-5 shadow-lg">
                   <div className="flex items-center gap-2 mb-3">
                     <div className="w-6 h-6 bg-red-600/10 rounded-lg flex items-center justify-center">
                       <IconClock size={14} className="text-red-400" />
@@ -1069,7 +1069,7 @@ export default function DashboardPage() {
                   </div>
                   <div className="font-bold text-headline tracking-tight">{formatDuration(totalTimeMs)}</div>
                 </div>
-                <div className="bg-[#141414] border border-white/[0.06] rounded-xl p-5">
+                <div className="bg-[#0a0a0a]/80 backdrop-blur-xl border border-white/5 rounded-3xl p-5 shadow-lg">
                   <div className="flex items-center gap-2 mb-3">
                     <div className="w-6 h-6 bg-red-600/10 rounded-lg flex items-center justify-center">
                       <IconActivity size={14} className="text-red-400" />
@@ -1078,7 +1078,7 @@ export default function DashboardPage() {
                   </div>
                   <div className="font-bold text-headline tracking-tight">{totalSessions}</div>
                 </div>
-                <div className="bg-[#141414] border border-white/[0.06] rounded-xl p-5">
+                <div className="bg-[#0a0a0a]/80 backdrop-blur-xl border border-white/5 rounded-3xl p-5 shadow-lg">
                   <div className="flex items-center gap-2 mb-3">
                     <div className="w-6 h-6 bg-red-600/10 rounded-lg flex items-center justify-center">
                       <IconBook size={14} className="text-red-400" />
@@ -1093,7 +1093,7 @@ export default function DashboardPage() {
               <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
                 {/* Category breakdown */}
                 {Object.keys(categoryBreakdown).length > 0 && (
-                  <div className="bg-[#141414] border border-white/[0.06] rounded-xl p-5">
+                  <div className="bg-[#0a0a0a]/80 backdrop-blur-xl border border-white/5 rounded-3xl p-5 shadow-lg">
                     <h3 className="font-semibold text-body mb-4 text-muted">{t('dashboard.tool_categories')}</h3>
                     <div className="space-y-3">
                       {Object.entries(categoryBreakdown)
@@ -1119,7 +1119,7 @@ export default function DashboardPage() {
 
                 {/* Subject breakdown */}
                 {topSubjects.length > 0 && (
-                  <div className="bg-[#141414] border border-white/[0.06] rounded-xl p-5">
+                  <div className="bg-[#0a0a0a]/80 backdrop-blur-xl border border-white/5 rounded-3xl p-5 shadow-lg">
                     <h3 className="font-semibold text-body mb-4 text-muted">{t('dashboard.subjects')}</h3>
                     <div className="flex flex-wrap gap-2">
                       {topSubjects.map(([subject, count]) => (
@@ -1134,7 +1134,7 @@ export default function DashboardPage() {
 
               {/* Recent sessions */}
               {activitySessions.length > 0 && (
-                <div className="bg-[#141414] border border-white/[0.06] rounded-xl p-5">
+                <div className="bg-[#0a0a0a]/80 backdrop-blur-xl border border-white/5 rounded-3xl p-5 shadow-lg">
                   <h3 className="font-semibold text-body mb-4 text-muted">{t('dashboard.recent_sessions')}</h3>
                   <div className="space-y-2">
                     {activitySessions.slice(0, 15).map(s => {

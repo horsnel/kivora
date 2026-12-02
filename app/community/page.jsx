@@ -436,7 +436,7 @@ export default function CommunityPage() {
         {loading ? (
           <div className="space-y-3">
             {Array.from({ length: 5 }).map((_, i) => (
-              <div key={i} className="skeleton border border-[#262626] rounded-xl p-5 h-24" />
+              <div key={i} className="skeleton border border-white/5 rounded-2xl p-5 h-24" />
             ))}
           </div>
         ) : posts.length === 0 ? (
@@ -461,7 +461,7 @@ export default function CommunityPage() {
               <button
                 key={post.id}
                 onClick={() => loadPost(post.id)}
-                className="w-full text-left bg-[#141414] border border-white/[0.06] rounded-xl px-5 py-4 hover:border-white/[0.1] transition-all"
+                className="w-full text-left bg-[#0c0c0c] rounded-2xl px-5 py-4 hover:bg-[#111] transition-colors shadow-lg shadow-black/40"
               >
                 <div className="flex items-start justify-between gap-4">
                   <div className="min-w-0 flex-1">
@@ -540,7 +540,7 @@ export default function CommunityPage() {
           </div>
         )}
 
-        <div className="bg-[#141414] border border-white/[0.06] rounded-xl p-6 space-y-4">
+        <div className="bg-[#0c0c0c] border border-white/10 rounded-3xl p-6 space-y-4 shadow-lg">
           <div>
             <label className="text-xs text-muted block mb-1.5 font-medium">{t('community.title_label')}</label>
             <input
@@ -714,7 +714,7 @@ export default function CommunityPage() {
 
             {/* Reply form */}
             {user ? (
-              <div className="bg-[#141414] border border-white/[0.06] rounded-xl p-4">
+              <div className="bg-[#0c0c0c] rounded-2xl p-4">
                 <div className="flex items-start gap-3">
                   <div className="w-7 h-7 bg-red-600 rounded-full flex items-center justify-center text-[9px] font-bold text-white shrink-0 mt-1">
                     {(user.user_metadata?.full_name || user.email?.split('@')[0] || 'U').slice(0, 2).toUpperCase()}

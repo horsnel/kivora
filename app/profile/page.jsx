@@ -271,7 +271,7 @@ export default function ProfilePage() {
             <div className="skeleton w-36 h-3 rounded" />
           </div>
         </div>
-        <div className="skeleton border border-[#262626] rounded-xl p-6 h-96" />
+        <div className="skeleton border border-white/5 rounded-3xl p-6 h-96" />
       </div>
     </div>
   )
@@ -300,7 +300,7 @@ export default function ProfilePage() {
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
           {/* Left — Avatar card */}
           <div className="lg:col-span-1">
-            <div className="bg-[#141414] border border-white/[0.06] rounded-xl p-6 text-center">
+            <div className="bg-gradient-to-br from-[#1a1a1a] to-[#0a0a0a] border border-white/10 rounded-3xl p-6 text-center shadow-2xl">
               {form.avatar_url ? (
                 // eslint-disable-next-line @next/next/no-img-element
                 <img
@@ -333,7 +333,7 @@ export default function ProfilePage() {
 
                 {/* Avatar picker grid — clicking picks AND saves instantly */}
                 {showAvatarPicker && (
-                  <div className="bg-[#0a0a0a] border border-[#262626] rounded-xl p-4 mb-3">
+                  <div className="bg-[#0c0c0c] rounded-2xl p-4 mb-3">
                     <div className="grid grid-cols-5 gap-3 justify-items-center">
                       {PRESET_AVATARS.map(({ name, url }) => (
                         <button
@@ -383,7 +383,7 @@ export default function ProfilePage() {
 
           {/* Right — Form */}
           <div className="lg:col-span-2">
-            <div className="bg-[#141414] border border-white/[0.06] rounded-xl p-6 space-y-5">
+            <div className="bg-[#0a0a0a]/80 backdrop-blur-xl border border-white/5 rounded-3xl p-6 space-y-5 shadow-2xl">
               {/* Display name */}
               <div>
                 <label className="text-xs text-muted block mb-1.5 font-medium">{t('profile.display_name')}</label>
@@ -459,7 +459,7 @@ export default function ProfilePage() {
             </div>
 
             {/* Session Management */}
-            <div className="bg-[#141414] border border-white/[0.06] rounded-xl p-6 mt-8">
+            <div className="bg-[#0a0a0a]/80 backdrop-blur-xl border border-white/5 rounded-3xl p-6 mt-8 shadow-2xl">
               <div className="flex items-center gap-2 mb-4">
                 <div className="w-7 h-7 bg-[#1a1a1a] rounded-lg flex items-center justify-center">
                   <IconMonitor size={14} className="text-muted" />
@@ -467,7 +467,7 @@ export default function ProfilePage() {
                 <h2 className="font-semibold text-sm tracking-tight text-muted">{t('profile.sessions')}</h2>
               </div>
 
-              <div className="bg-[#0a0a0a] border border-[#1a1a1a] rounded-xl p-4 space-y-3">
+              <div className="bg-[#0c0c0c] rounded-2xl p-4 space-y-3">
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-3">
                     <div className="w-8 h-8 bg-emerald-950/30 rounded-lg flex items-center justify-center">
@@ -497,7 +497,7 @@ export default function ProfilePage() {
             </div>
 
             {/* Sign Out */}
-            <div className="bg-[#141414] border border-white/[0.06] rounded-xl p-6 mt-8">
+            <div className="bg-[#0a0a0a]/80 backdrop-blur-xl border border-white/5 rounded-3xl p-6 mt-8 shadow-2xl">
               <div className="flex items-center gap-2 mb-4">
                 <div className="w-7 h-7 bg-[#1a1a1a] rounded-lg flex items-center justify-center">
                   <IconLogout size={14} className="text-muted" />
@@ -516,7 +516,7 @@ export default function ProfilePage() {
             </div>
 
             {/* Your data (v5.22 export) */}
-            <div className="bg-[#141414] border border-white/[0.06] rounded-xl p-6 mt-8">
+            <div className="bg-[#0a0a0a]/80 backdrop-blur-xl border border-white/5 rounded-3xl p-6 mt-8 shadow-2xl">
               <div className="flex items-center gap-2 mb-4">
                 <div className="w-7 h-7 bg-[#1a1a1a] rounded-lg flex items-center justify-center">
                   <IconDownload size={14} className="text-muted" />
@@ -536,7 +536,7 @@ export default function ProfilePage() {
             </div>
 
             {/* Danger Zone */}
-            <div className="bg-[#141414] border border-red-900/30 rounded-xl p-6 mt-8">
+            <div className="bg-[#0a0a0a]/80 backdrop-blur-xl border border-red-900/30 rounded-3xl p-6 mt-8 shadow-2xl">
               <div className="flex items-center gap-2 mb-4">
                 <div className="w-7 h-7 bg-red-950/30 rounded-lg flex items-center justify-center">
                   <IconWarning size={14} className="text-red-400" />
@@ -558,7 +558,7 @@ export default function ProfilePage() {
                 </>
               ) : (
                 <div className="space-y-4">
-                  <div className="bg-red-950/20 border border-red-900/30 rounded-xl p-4">
+                  <div className="bg-red-950/20 border border-red-900/30 rounded-2xl p-4">
                     <p className="text-sm text-red-300 mb-3 font-medium">{t('profile.delete_confirm')}</p>
                     <p className="text-xs text-muted mb-3">
                       {t('profile.delete_description')} Type <span className="text-red-400 font-mono font-bold">DELETE</span> to confirm.
