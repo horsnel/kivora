@@ -1,0 +1,126 @@
+#!/usr/bin/env node
+// ════════════════════════════════════════════════════════════════════
+// add_ws_i18n2.mjs — v5.31.1 keys (projects / tasks / documents /
+// planner / search) into all four locales, anchored after
+// ws.preview.truncated. Textual insertion, dash-free copy everywhere.
+// ════════════════════════════════════════════════════════════════════
+import { readFileSync, writeFileSync } from 'fs'
+
+const K = {}
+const add = (key, en, fr, sw, yo) => { K[key] = { en, fr, sw, yo } }
+
+// search
+add('ws.search.placeholder', 'Search the Workspace…', 'Rechercher dans le Workspace…', 'Tafuta kwenye Workspace…', 'Ṣàwárí nínú Workspace…')
+add('ws.search.hint', 'Search files, folders, projects, tasks and documents.', 'Recherchez fichiers, dossiers, projets, tâches et documents.', 'Tafuta faili, folda, miradi, majukumu na nyaraka.', 'Ṣàwárí fáìlì, àwọn fóòdù, ìmọ̀sẹ́, iṣẹ́ àti ìwé.')
+add('ws.search.empty', 'Nothing found.', 'Aucun résultat.', 'Hakuna kitu.', 'Kò sí ohunkóhun.')
+// home
+add('ws.home.projects', 'Active projects', 'Projets actifs', 'Miradi haiyo', 'Àwọn ìmọ̀sẹ́ tó ń lọ')
+add('ws.home.attention', 'Needs attention', 'Nécessite votre attention', 'Inahitaji uangalizi', 'Nílò ìtọ́jú')
+add('ws.home.upcoming', 'Upcoming deadlines', 'Échéances à venir', 'Mialezo ijayo', 'Àwọn àgbékalẹ̀ ń bọ̀')
+// projects
+add('ws.proj.new', 'New project', 'Nouveau projet', 'Mradi mpya', 'Ìmọ̀sẹ́ tuntun')
+add('ws.proj.edit', 'Edit project', 'Modifier le projet', 'Hariri mradi', 'Ṣàtúnṣe ìmọ̀sẹ́')
+add('ws.proj.created', 'Project created', 'Projet créé', 'Mradi imeundwa', 'Ìmọ̀sẹ́ ti ṣẹ́dá')
+add('ws.proj.updated', 'Project updated', 'Projet mis à jour', 'Mradi umesasishwa', 'Ìmọ̀sẹ́ ti dètì')
+add('ws.proj.deleted', 'Project deleted · {n} item(s) kept', 'Projet supprimé · {n} élément(s) conservé(s)', 'Mradi umefutwa · vipenge {n} vimedumishwa', 'Ìmọ̀sẹ́ ti pare · nǹkan {n} wà')
+add('ws.proj.linkedBlocked', '{n} linked item(s) — delete again to detach and continue', '{n} élément(s) lié(s) — supprimez encore pour détacher', 'Vipenge {n} vimetinga — futa teni kuzikatua', 'Nǹkan {n} ti mọ́ mọ́ — tún pare kí o gẹ́ kúrò')
+add('ws.proj.deleteConfirm', 'Delete this project?', 'Supprimer ce projet ?', 'Futa mradi hii?', 'Pare ìmọ̀sẹ́ yìí?')
+add('ws.proj.deleteForceConfirm', 'Delete and detach its items?', 'Supprimer et détacher ses éléments ?', 'Futa na kuzikatua vipenge?', 'Pare kí o sì gẹ́ àwọn nǹkan kúrò?')
+add('ws.proj.deleteBody', '{name}. Tasks and documents stay, just unlinked.', '{name}. Les tâches et documents restent, simplement détachés.', '{name}. Majukumu na nyaraka hubaki, yametenganishwa tu.', '{name}. Àwọn iṣẹ́ àti ìwé wà, mọ́ mọ́ mọ́ ni wọ́n.')
+add('ws.proj.delete', 'Delete', 'Supprimer', 'Futa', 'Pare')
+add('ws.proj.archiveOrDelete', 'Archive it from Edit, or delete it here', 'Archivez-le via Modifier, ou supprimez-le ici', 'Hifadhi kupitia Hariri, au futa hapa', 'Fi pamọ́ nípa Ṣàtúnṣe, tàbí pare níbí')
+add('ws.proj.showArchived', 'Archived', 'Archivés', 'Zimehifadhiwa', 'Tí a pamọ́')
+add('ws.proj.noArchived', 'No archived projects', 'Aucun projet archivé', 'Hakuna miradi iliohifadhiwa', 'Kò sí ìmọ̀sẹ́ tí a pamọ́')
+add('ws.proj.namePlaceholder', 'Project name', 'Nom du projet', 'Jina la mradi', 'Orúkọ ìmọ̀sẹ́')
+add('ws.proj.descPlaceholder', 'Description', 'Description', 'Maelezo', 'Ìpèlé')
+add('ws.proj.objectivePlaceholder', 'Objective', 'Objectif', 'Lengo', 'Àyàn')
+add('ws.proj.objective', 'Objective', 'Objectif', 'Lengo', 'Àyàn')
+add('ws.proj.status', 'Status', 'Statut', 'Hali', 'Ìpò')
+add('ws.proj.start', 'Start', 'Début', 'Mwanzo', 'Bẹ̀rẹ̀')
+add('ws.proj.target', 'Target', 'Échéance', 'Lengo', 'Ìpàká')
+add('ws.proj.status_not_started', 'Not started', 'Non démarré', 'Haijaanza', 'Kò bẹ̀rẹ̀')
+add('ws.proj.status_in_progress', 'In progress', 'En cours', 'Inaendelea', 'Ń lọ lọ́wọ́')
+add('ws.proj.status_on_hold', 'On hold', 'En pause', 'Imesimama', 'Dúró díẹ̀')
+add('ws.proj.status_completed', 'Completed', 'Terminé', 'Imekamilika', 'Tí a parí')
+add('ws.proj.status_archived', 'Archived', 'Archivé', 'Imehifadhiwa', 'Tí a pamọ́')
+add('ws.proj.milestones', 'Milestones', 'Jalons', 'Hatua kuu', 'Àwọn ìgbèsẹ̀ pàtàkì')
+add('ws.proj.milestoneNew', 'New milestone', 'Nouveau jalon', 'Hatua mpya', 'Ìgbèsẹ̀ tuntun')
+add('ws.proj.noMilestones', 'No milestones yet.', 'Aucun jalon pour le moment.', 'Hakuna hatua kuu bado.', 'Kò sí ìgbèsẹ̀ pàtàkì sìbẹ̀.')
+add('ws.proj.noTasks', 'No tasks linked to this project.', 'Aucune tâche liée à ce projet.', 'Hakuna jukumu la mradi hii.', 'Kò sí iṣẹ́ tí ó mọ́ ìmọ̀sẹ́ yìí.')
+add('ws.proj.noDocs', 'No documents linked to this project.', 'Aucun document lié à ce projet.', 'Hakuna nyaraka ya mradi hii.', 'Kò sí ìwé tí ó mọ́ ìmọ̀sẹ́ yìí.')
+add('ws.proj.files', 'Attached files', 'Fichiers joints', 'Faili zilizounganishwa', 'Àwọn fáìlì tí a mọ́ mọ́')
+add('ws.proj.noFiles', 'No files attached yet.', 'Aucun fichier joint pour le moment.', 'Hakuna faili iliounganishwa bado.', 'Kò sí fáìlì tí a mọ́ mọ́ sìbẹ̀.')
+add('ws.proj.empty', 'Start organising your work by creating your first project.', 'Commencez à organiser votre travail en créant votre premier projet.', 'Anza kupanga kazi yako kwa kuunda mradi wako wa kwanza.', 'Bẹ̀rẹ̀ ìṣètò iṣẹ́ rẹ nípa dídá ìmọ̀sẹ́ àkọ́kọ́ rẹ.')
+// tasks
+add('ws.task.new', 'New task', 'Nouvelle tâche', 'Jukumu jipya', 'Iṣẹ́ tuntun')
+add('ws.task.edit', 'Edit task', 'Modifier la tâche', 'Hariri jukumu', 'Ṣàtúnṣe iṣẹ́')
+add('ws.task.created', 'Task created', 'Tâche créée', 'Jukumu limeundwa', 'Iṣẹ́ ti ṣẹ́dá')
+add('ws.task.updated', 'Task updated', 'Tâche mise à jour', 'Jukumu limesasishwa', 'Iṣẹ́ ti dètì')
+add('ws.task.deleted', 'Task deleted', 'Tâche supprimée', 'Jukumu limefutwa', 'Iṣẹ́ ti pare')
+add('ws.task.deleteConfirm', 'Delete this task?', 'Supprimer cette tâche ?', 'Futa jukumu hii?', 'Pare iṣẹ́ yìí?')
+add('ws.task.deleteBody', '{title}', '{title}', '{title}', '{title}')
+add('ws.task.titlePlaceholder', 'Task title', 'Titre de la tâche', 'Kichwa cha jukumu', 'Àkọlé iṣẹ́')
+add('ws.task.notesPlaceholder', 'Notes', 'Notes', 'Madokezo', 'Àkọsílẹ̀')
+add('ws.task.due', 'Due', 'Échéance', 'Mialezo', 'Ìpàká')
+add('ws.task.noProject', 'No project', 'Aucun projet', 'Hakuna mradi', 'Kò sí ìmọ̀sẹ́')
+add('ws.task.subtasks', 'Subtasks', 'Sous-tâches', 'Vijukumu', 'Àwọn àpẹrẹ iṣẹ́')
+add('ws.task.files', 'Files', 'Fichiers', 'Faili', 'Fáìlì')
+add('ws.task.subtaskPlaceholder', 'Add a subtask…', 'Ajouter une sous-tâche…', 'Ongeza jukumu dogo…', 'Fi àpẹrẹ iṣẹ́ kún…')
+add('ws.task.attachFile', 'Attach from Workspace', 'Joindre depuis le Workspace', 'Unganisha kutoka Workspace', 'Mọ mọ́ láti Workspace')
+add('ws.task.complete', 'Mark complete', 'Marquer terminé', 'Weka imekamilika', 'Ṣí parí')
+add('ws.task.board', 'Board', 'Tableau', 'Bodi', 'Bọ́dì')
+add('ws.task.allProjects', 'All projects', 'Tous les projets', 'Miradi yote', 'Gbogbo ìmọ̀sẹ́')
+add('ws.task.view_all', 'All', 'Toutes', 'Zote', 'Gbogbo')
+add('ws.task.view_today', 'Today', 'Aujourd’hui', 'Leo', 'Òní')
+add('ws.task.view_upcoming', 'Upcoming', 'À venir', 'Zijazo', 'Tí ń bọ̀')
+add('ws.task.view_overdue', 'Overdue', 'En retard', 'Zilizochelewa', 'Tí ó pàrí')
+add('ws.task.view_completed', 'Completed', 'Terminées', 'Zilizokamilika', 'Tí a parí')
+add('ws.task.col_todo', 'To do', 'À faire', 'Yaliyobaki', 'Ẹ̀yà láti ṣe')
+add('ws.task.col_doing', 'In progress', 'En cours', 'Inaendelea', 'Ń lọ lọ́wọ́')
+add('ws.task.col_done', 'Done', 'Terminé', 'Imekamilika', 'Tí a parí')
+add('ws.task.colEmpty', 'Nothing here.', 'Rien ici.', 'Hakuna kitu hapa.', 'Kò sí níbí.')
+add('ws.task.footer', '{n} task(s) · {done} done', '{n} tâche(s) · {done} terminée(s)', 'Jukumu {n} · {done} zimekamilika', 'Iṣẹ́ {n} · {done} ti parí')
+add('ws.task.add', 'Add', 'Ajouter', 'Ongeza', 'Fi kún')
+add('ws.task.empty', 'Nothing on your task list yet. Create a task to get started.', 'Aucune tâche pour le moment. Créez une tâche pour commencer.', 'Hakuna jukumu bado. Unda jukumu kuanza.', 'Kò sí iṣẹ́ nínú àkójọ rẹ sìbẹ̀. Ṣẹ́dá iṣẹ́ kí ó bẹ̀rẹ̀.')
+// documents
+add('ws.doc.new', 'New document', 'Nouveau document', 'Nyaraka mpya', 'Ìwé tuntun')
+add('ws.doc.created', 'Document created', 'Document créé', 'Nyaraka imeundwa', 'Ìwé ti ṣẹ́dá')
+add('ws.doc.deleted', 'Document deleted', 'Document supprimé', 'Nyaraka imefutwa', 'Ìwé ti pare')
+add('ws.doc.deleteConfirm', 'Delete this document?', 'Supprimer ce document ?', 'Futa nyaraka hii?', 'Pare ìwé yìí?')
+add('ws.doc.deleteBody', '{title} — this is permanent.', '{title} — ceci est définitif.', '{title} — hii ni ya kudumu.', '{title} — èyí lágbara.')
+add('ws.doc.titlePlaceholder', 'Document title', 'Titre du document', 'Kichwa cha nyaraka', 'Àkọlé ìwé')
+add('ws.doc.folderPlaceholder', 'Folder (optional)', 'Dossier (facultatif)', 'Folda (si lazima)', 'Fóòdù (aṣàyàn)')
+add('ws.doc.create', 'Create', 'Créer', 'Unda', 'Ṣẹ́dá')
+add('ws.doc.search', 'Search documents…', 'Rechercher des documents…', 'Tafuta nyaraka…', 'Ṣàwárí ìwé…')
+add('ws.doc.placeholder', 'Write here. Markdown works: # headings, **bold**, lists…', 'Écrivez ici. Le markdown fonctionne : # titres, **gras**, listes…', 'Andika hapa. Markdown inafanya kazi: # vichwa, **bold**, orodha…', 'Kọ níbí. Markdown ṣiṣẹ́: # àkọlé, **gboldi**, àkójọ…')
+add('ws.doc.hint', 'Autosave is on. Your writing is saved as you type.', 'La sauvegarde automatique est active. Votre texte est enregistré à mesure.', 'Uhifadhi wa kiotomatiki umewashwa. Maandiko yako huhifadhiwa unapoandika.', 'Ìfipamọ́ ara ń ṣiṣẹ́. Ọ̀rọ̀ rẹ ń fipamọ́ nígbà tí o bá kọ.')
+add('ws.doc.unsaved', 'Unsaved', 'Non enregistré', 'Haijahifadhiwa', 'Kò tí ì fipamọ́')
+add('ws.doc.savedAt', 'Saved', 'Enregistré', 'Imehifadhiwa', 'Ti fipamọ́')
+add('ws.doc.linkProject', 'Link to project', 'Lier à un projet', 'Unganisha na mradi', 'Mọ mọ́ sí ìmọ̀sẹ́')
+add('ws.doc.renameTitle', 'Document title', 'Titre du document', 'Kichwa cha nyaraka', 'Àkọlé ìwé')
+add('ws.doc.empty', 'Your documents and notes will live here.', 'Vos documents et notes vivront ici.', 'Nyaraka na madokezo yako yataa hapa.', 'Àwọn ìwé àti àkọsílẹ̀ rẹ wà níbí.')
+// planner
+add('ws.plan.calendar', 'Calendar', 'Calendrier', 'Kalenda', 'Kálẹ́ndà')
+add('ws.plan.upcoming', 'Upcoming', 'À venir', 'Zijazo', 'Tí ń bọ̀')
+add('ws.plan.next', 'Next month', 'Mois suivant', 'Mwezi ujao', 'Osèù tí ń bọ̀')
+add('ws.plan.today', 'Today', 'Aujourd’hui', 'Leo', 'Òní')
+add('ws.plan.dayEmpty', 'Nothing planned on this day.', 'Rien de prévu ce jour.', 'Hakuna kilopangwa siku hii.', 'Kò sí ètò fún ọjọ́ yìí.')
+add('ws.plan.empty', 'Your upcoming tasks and project deadlines will appear here.', 'Vos tâches à venir et échéances de projets apparaîtront ici.', 'Jukumu zako zijazo na mialezo ya miradi zitaonekana hapa.', 'Àwọn iṣẹ́ tí ń bọ̀ àti àgbékalẹ̀ ìmọ̀sẹ́ rẹ yóò hàn níbí.')
+
+const ORDER = ['en.json', 'fr.json', 'sw.json', 'yo.json']
+const DIR = '/home/z/my-project/kivora/lib/i18n'
+for (const f of ORDER) {
+  const p = `${DIR}/${f}`
+  const lines = readFileSync(p, 'utf8').split('\n')
+  const idx = lines.findIndex((l) => l.includes('"ws.preview.truncated"'))
+  if (idx < 0) { console.error('anchor not found in', f); process.exit(1) }
+  const lang = f.replace('.json', '')
+  const existing = new Set(lines.map((l) => (l.match(/"(ws\.[a-zA-Z_.]+)"\s*:/) || [])[1]).filter(Boolean))
+  const block = Object.entries(K)
+    .filter(([k]) => !existing.has(k))
+    .map(([k, v]) => `  "${k}": ${JSON.stringify(v[lang])},`)
+  lines.splice(idx + 1, 0, ...block)
+  writeFileSync(p, lines.join('\n'))
+  console.log(`OK ${f}: +${block.length}`)
+}
+console.log('DONE')

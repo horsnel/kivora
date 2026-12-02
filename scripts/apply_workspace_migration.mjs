@@ -58,6 +58,9 @@ const DDL = [
     updated_at timestamptz not null default now()
   )`,
   `create index if not exists projects_user_idx on public.projects (user_id, updated_at desc)`,
+  // v5.31.1 — attached files as workspace+path references (D2): moving
+  // or archiving a file never breaks the link
+  `alter table public.projects add column if not exists file_links jsonb not null default '[]'::jsonb`,
 
   // ── 3. tasks ──
   `create table if not exists public.tasks (

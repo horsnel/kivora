@@ -11,6 +11,8 @@ import { EXT_COLOR, extOf, fmtSize, fmtDate, baseOf } from '@/lib/fileMeta'
 
 export default function WorkspaceHome({ getToken, t, workspace, scope, goTo, refreshKey = 0 }) {
   const [files, setFiles] = useState(null)
+  const [projects, setProjects] = useState([])
+  const [tasks, setTasks] = useState([])
   const [failed, setFailed] = useState(false)
   const [signedOut, setSignedOut] = useState(false)
 
@@ -20,12 +22,21 @@ export default function WorkspaceHome({ getToken, t, workspace, scope, goTo, ref
     setSignedOut(false)
     try {
       const token = (await getToken?.()) || ''
+      const h = token ? { Authorization: `Bearer ${token}` } : {}
       const q = scope === 'all' ? 'all=1' : `workspace=${encodeURIComponent(workspace || 'default')}`
-      const res = await fetch(`/api/vfs?${q}`, { headers: token ? { Authorization: `Bearer ${token}` } : {} })
-      if (res.status === 401) { setSignedOut(true); setFiles([]); return }
-      const d = await res.json()
-      if (!d.ok) setFailed(true)
-      else setFiles(d.files || [])
+      const [fr, pr, tr] = await Promise.all([
+        fetch(`/api/vfs?${q}`, { headers: h }),
+        fetch('/api/workspace/projects', { headers: h }),
+        fetch('/api/workspace/tasks?view=all', { headers: h }),
+      ])
+      if (fr.status === 401) { setSignedOut(true); setFiles([]); return }
+      const fd = await fr.json()
+      if (!fd.ok) setFailed(true)
+      else setFiles(fd.files || [])
+      const pj = await pr.json().catch(() => null)
+      if (pj?.ok) setProjects(pj.projects || [])
+      const tj = await tr.json().catch(() => null)
+      if (tj?.ok) setTasks(tj.tasks || [])
     } catch {
       setFailed(true)
     }
@@ -36,6 +47,16 @@ export default function WorkspaceHome({ getToken, t, workspace, scope, goTo, ref
   const recent = (files || []).slice(0, 6)
   const totalBytes = (files || []).reduce((a, f) => a + (Number(f.size) || 0), 0)
   const totalFiles = (files || []).length
+  const activeProjects = (projects || []).filter((p) => p.status !== 'archived' && p.status !== 'completed').slice(0, 3)
+  const todayStr = new Date().toISOString().slice(0, 10)
+  const attention = (tasks || [])
+    .filter((x) => x.status !== 'done' && x.due_date && x.due_date <= todayStr)
+    .sort((a, b) => a.due_date.localeCompare(b.due_date))
+    .slice(0, 4)
+  const upcoming = (tasks || [])
+    .filter((x) => x.status !== 'done' && x.due_date && x.due_date > todayStr)
+    .sort((a, b) => a.due_date.localeCompare(b.due_date))
+    .slice(0, 5)
 
   if (signedOut) {
     return (
@@ -99,6 +120,51 @@ export default function WorkspaceHome({ getToken, t, workspace, scope, goTo, ref
         <div className="rounded-2xl bg-[#141414] border border-[#262626] px-6 py-10 text-center">
           <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#3f3f3f" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" className="mx-auto mb-4"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z" /></svg>
           <p className="text-[13.5px] text-[#a3a3a3] leading-relaxed">{t('ws.home.empty')}</p>
+        </div>
+      )}
+
+      {/* active projects */}
+      {!failed && activeProjects.length > 0 && (
+        <div className="rounded-2xl bg-[#141414] border border-[#262626] p-3">
+          <p className="text-[10.5px] uppercase tracking-wider text-[#737373] font-semibold px-1 pb-2">{t('ws.home.projects')}</p>
+          {activeProjects.map((p) => (
+            <button key={p.id} type="button" onClick={() => goTo('projects')} className="w-full flex items-center gap-2.5 px-2 py-2 rounded-lg hover:bg-white/[0.04] transition-colors text-left">
+              <div className="flex-1 min-w-0">
+                <p className="text-[12.5px] text-[#e5e5e5] truncate font-medium leading-tight">{p.name}</p>
+                <div className="h-1 rounded-full bg-[#262626] mt-1 overflow-hidden">
+                  <div className="h-full rounded-full bg-[#FF3366]" style={{ width: `${p.tasks_total ? Math.round((p.tasks_done / p.tasks_total) * 100) : 0}%` }} />
+                </div>
+              </div>
+              <span className="text-[10px] text-[#525252] shrink-0">{p.tasks_done}/{p.tasks_total}</span>
+            </button>
+          ))}
+        </div>
+      )}
+
+      {/* tasks requiring attention (overdue + due today) */}
+      {!failed && attention.length > 0 && (
+        <div className="rounded-2xl bg-[#141414] border border-[#262626] p-3">
+          <p className="text-[10.5px] uppercase tracking-wider text-[#737373] font-semibold px-1 pb-2">{t('ws.home.attention')}</p>
+          {attention.map((x) => (
+            <button key={x.id} type="button" onClick={() => goTo('tasks')} className="w-full flex items-center gap-2.5 px-2 py-2 rounded-lg hover:bg-white/[0.04] transition-colors text-left">
+              <span className="w-1.5 h-1.5 rounded-full shrink-0" style={{ background: x.due_date < todayStr ? '#FF3366' : '#f59e0b' }} />
+              <p className="flex-1 min-w-0 text-[12.5px] text-[#e5e5e5] truncate">{x.title}</p>
+              <span className={`text-[10px] shrink-0 ${x.due_date < todayStr ? 'text-[#FF3366]' : 'text-[#f59e0b]'}`}>{x.due_date.slice(5)}</span>
+            </button>
+          ))}
+        </div>
+      )}
+
+      {/* upcoming deadlines */}
+      {!failed && upcoming.length > 0 && (
+        <div className="rounded-2xl bg-[#141414] border border-[#262626] p-3">
+          <p className="text-[10.5px] uppercase tracking-wider text-[#737373] font-semibold px-1 pb-2">{t('ws.home.upcoming')}</p>
+          {upcoming.map((x) => (
+            <button key={x.id} type="button" onClick={() => goTo('planner')} className="w-full flex items-center gap-2.5 px-2 py-2 rounded-lg hover:bg-white/[0.04] transition-colors text-left">
+              <p className="flex-1 min-w-0 text-[12.5px] text-[#d4d4d4] truncate">{x.title}</p>
+              <span className="text-[10px] text-[#737373] shrink-0">{x.due_date.slice(5)}</span>
+            </button>
+          ))}
         </div>
       )}
 
