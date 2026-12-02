@@ -39,7 +39,7 @@ console.log('── 3. six new tools (defs + handlers aligned) ──')
 for (const t of ['browser_use', 'analyze_image', 'generate_speech', 'transcribe_audio', 'mcp_connect', 'delegate_agent']) {
   ok(`${t}: def + handler + keyword routing`, reg.includes(`name: '${t}'`) && reg.includes(`async ${t}(args`) && reg.includes(`'${t}'`))
 }
-ok('registry is 35/35', (reg.match(/^      name: '([a-z_]+)',?$/gm) || []).length === 35 && (reg.match(/^  async [a-z_]+\(/gm) || []).length === 35)
+ok('registry is 39/39', (reg.match(/^      name: '([a-z_]+)',?$/gm) || []).length === 39 && (reg.match(/^  async [a-z_]+\(/gm) || []).length === 39)
 ok('computer_use deliberately absent (no desktop runtime on CF)', !reg.includes('computer_use'))
 ok('browser_use rides the SSRF-walled stack (validateTarget + extractArticle)', reg.includes("import('@/lib/browser/core.mjs')") && reg.includes('extractArticle(html, v.url)'))
 ok('vision model uses the existing VISION_MODEL constant', reg.includes('model: VISION_MODEL') && reg.includes('image_url'))
@@ -49,7 +49,7 @@ ok('delegate_agent caps tokens 64-2048', reg.includes('Math.min(Math.max(Number(
 ok('rejected fakes are documented, not wired', !reg.includes('websift') && !reg.includes('x711') && !reg.includes('WebsitePublisher') && !reg.includes('r.jina.ai'))
 
 console.log('── 4. docs record the verification ──')
-ok('all 35 tools in the verdict table', (docs.match(/^\| \d+ \|/gm) || []).length === 35)
+ok('all 39 tools in the verdict table', (docs.match(/^\| \d+ \|/gm) || []).length === 39)
 ok('v5.30.57 section: OC verified, fakes rejected with evidence', docs.includes('run-code-sync') && docs.includes('HugeDomains') && docs.includes('computer_use') && docs.includes('NOT REAL — rejected'))
 ok('harness extended with OC + MCP probes', docs.includes('node scripts/tool_live_audit.mjs'))
 

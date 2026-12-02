@@ -59,6 +59,10 @@
 | 33 | transcribe_audio | Speech-to-text | Groq `whisper-large-v3`, ≤25MB upload (v5.30.57) |
 | 34 | mcp_connect | External MCP servers | JSON-RPC streamable-HTTP client (initialize → tools/list → tools/call) (v5.30.57) |
 | 35 | delegate_agent | Agent-as-tool sub-task | Fast model, no tools, no conversation memory (v5.30.57) |
+| 36 | workspace_search | Search files, projects, tasks, docs (owner-scoped) | Read-only; file names only, contents via documents read (v5.31.2) |
+| 37 | workspace_projects | List / summarize / suggest_plan / create / update | Writes gated behind confirm; no delete action exists (v5.31.2) |
+| 38 | workspace_tasks | List / summarize / breakdown / organize_day / create / update / apply_subtasks | Writes gated behind confirm; append-only subtasks; NO delete (v5.31.2) |
+| 39 | workspace_documents | List / read / draft / create / rewrite / extract_actions | rewrite previews the full replacement before confirm (v5.31.2) |
 
 ## v5.30.57 addendum — verified integrations
 

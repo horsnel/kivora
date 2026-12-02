@@ -52,6 +52,10 @@
 | 33 | transcribe_audio | KEY-GATED (coded) | Groq `whisper-large-v3` multipart; same env key | v5.30.57 |
 | 34 | mcp_connect | WORKS | JSON-RPC streamable-HTTP client; live handshake verified against `mcp.deepwiki.com/mcp` | v5.30.57 |
 | 35 | delegate_agent | KEY-GATED (coded) | fast-model sub-agent (no tools, no memory); same env key | v5.30.57 |
+| 36 | workspace_search | LIVE-VERIFIED (test_v5312) | owner-scoped search across the 4 workspace surfaces; honest too-short query | v5.31.2 |
+| 37 | workspace_projects | LIVE-VERIFIED (test_v5312) | confirm-gate end to end; suggest_plan read-only; NO delete | v5.31.2 |
+| 38 | workspace_tasks | LIVE-VERIFIED (test_v5312) | confirm-gate; subtasks APPEND-only; summarize/organize read-only; NO delete | v5.31.2 |
+| 39 | workspace_documents | LIVE-VERIFIED (test_v5312) | read real contents; rewrite previews before confirm; draft saves nothing | v5.31.2 |
 
 ## v5.30.57 — requested integrations, verified before wiring (2026-12-01)
 
