@@ -445,7 +445,7 @@ function ImageGeneratingCard() {
                 {IMAGE_GEN_STAGES[stage]}
                 <span className="image-gen-dots" aria-hidden="true" />
               </p>
-              <p className="text-[11px] text-[#737373] mt-1">Crafting in high definition — this usually takes a few seconds</p>
+              <p className="text-[11px] text-[#737373] mt-1">Crafting in high definition: this usually takes a few seconds</p>
             </div>
             {/* progress hairline */}
             <div className="relative z-10 h-[3px] w-44 rounded-full bg-white/[0.07] overflow-hidden">
@@ -494,7 +494,7 @@ function ReasoningBlock({ text, streaming, tool }) {
                   <circle cx="12" cy="12" r="9" stroke="#404040" strokeWidth="2.5" />
                   <path d="M21 12a9 9 0 0 0-9-9" stroke="#ef4444" strokeWidth="2.5" strokeLinecap="round" />
                 </svg>
-                <span className="text-[13px] font-medium text-gray-300 truncate">{tool ? `Working — ${tool}` : 'Thinking process...'}</span>
+                <span className="text-[13px] font-medium text-gray-300 truncate">{tool ? `Working · ${tool}` : 'Thinking process...'}</span>
               </>
             ) : (
               <>
@@ -825,7 +825,7 @@ function ArtifactPreviewCard({ artifact, onOpen, deployFailed, onRetry, canRetry
               data-deploy-pill="true"
               title={deployFailed.timedOut
                 ? 'Deployment timed out. The HTML artifact is saved, but the live preview could not be generated.'
-                : 'The deployment failed — the artifact is saved. Retry the turn to deploy again.'}
+                : 'The deployment failed, but the artifact is saved. Retry the turn to deploy again.'}
             >
               <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="#ef4444" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="shrink-0"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z" /><line x1="12" y1="9" x2="12" y2="13" /><line x1="12" y1="17" x2="12.01" y2="17" /></svg>
               <span className="truncate">Status: Deploy Failed{deployFailed.timedOut ? ' (timed out)' : ''}</span>
@@ -1907,7 +1907,7 @@ export default function ChatClient() {
     const session = chatHistory.find(s => s.id === sessionAction.sid)
     const msgs = Array.isArray(session?.messages) ? session.messages : []
     const title = chatTitle(session)
-    let text = `Kivora conversation — ${title}\n\n`
+    let text = `Kivora conversation: ${title}\n\n`
     msgs.forEach(m => {
       const c = typeof m.content === 'string' ? m.content : ''
       text += `${m.role === 'user' ? 'You' : 'Kivora'}: ${c.slice(0, 2000)}\n\n`
@@ -1916,7 +1916,7 @@ export default function ChatClient() {
     const copiedFallback = async () => {
       try {
         await navigator.clipboard.writeText(text)
-        showVoiceToast('info', t('chat.session.shared') || 'Conversation copied — paste it anywhere')
+        showVoiceToast('info', t('chat.session.shared') || 'Conversation copied, paste it anywhere')
       } catch {}
     }
     try {
@@ -2748,7 +2748,7 @@ export default function ChatClient() {
         : { tone: 'quota', icon: 'alert', title: user ? 'Credits used up' : 'Free usage limit reached', body: msg.content, actionLabel: 'Upgrade plan', actionHref: msg.upgradeUrl || '/pricing' }
     }
     if (msg.notice === 'rate') {
-      return { tone: 'quota', icon: 'clock', title: 'Slow down there', body: 'Too many requests in a row — try again in a few seconds.', actionLabel: msg.upgradeUrl ? 'Sign in for more' : null, actionHref: msg.upgradeUrl || null }
+      return { tone: 'quota', icon: 'clock', title: 'Slow down there', body: 'Too many requests in a row, try again in a few seconds.', actionLabel: msg.upgradeUrl ? 'Sign in for more' : null, actionHref: msg.upgradeUrl || null }
     }
     if (msg.notice === 'checkpoint') {
       // v5.30.46 — "never lose a thought": the turn stopped mid-task, show
@@ -2761,7 +2761,7 @@ export default function ChatClient() {
         tone: 'checkpoint',
         icon: 'layers',
         title: 'Stopped mid-task',
-        body: `I completed ${doneCount} of ${total} step${total === 1 ? '' : 's'} before stopping — nothing was lost.`,
+        body: `I completed ${doneCount} of ${total} step${total === 1 ? '' : 's'} before stopping. Nothing was lost.`,
         steps: steps.map(s => ({ ok: s.ok !== false, tool: s.tool || 'step', note: s.note || '' })),
         actionLabel: 'Resume',
         onAction: () => resumeFromCheckpoint(i),
@@ -2782,7 +2782,7 @@ export default function ChatClient() {
         icon: 'hourglass',
         title: isTimeout ? 'Still building' : 'Hit a snag',
         body: isTimeout
-          ? `This ${artifactWord} is taking longer than usual to build. I saved the draft — would you like to try again?`
+          ? `This ${artifactWord} is taking longer than usual to build. I saved the draft. Would you like to try again?`
           : "I hit a snag while building this. I've saved your progress so far. Would you like me to try again or continue from where I left off?",
         actionLabel: 'Try again',
         onAction: () => send(messages.slice(0, i)),
@@ -2794,7 +2794,7 @@ export default function ChatClient() {
       // v5.30.49 — the 'Something went wrong' headline is retired: the card
       // leads with the calm, human summary on the platform's neutral card.
       const serverDetail = typeof msg.content === 'string' ? msg.content.trim() : ''
-      return { tone: 'error', icon: 'warning', title: 'Hit a snag', body: serverDetail && serverDetail.length <= 140 ? serverDetail : 'That request hit a snag on our side — one more try usually sorts it.', actionLabel: 'Try again', onAction: () => send(messages.slice(0, i)) }
+      return { tone: 'error', icon: 'warning', title: 'Hit a snag', body: serverDetail && serverDetail.length <= 140 ? serverDetail : 'That request hit a snag on our side. One more try usually sorts it.', actionLabel: 'Try again', onAction: () => send(messages.slice(0, i)) }
     }
     if (msg.quotaExceeded) {
       return { tone: 'quota', icon: 'alert', title: user ? 'Credits used up' : 'Free usage limit reached', body: msg.content, actionLabel: user ? 'Upgrade plan' : 'Sign in for more', actionHref: msg.upgradeUrl || (user ? '/pricing' : '/auth') }
@@ -3139,7 +3139,7 @@ export default function ChatClient() {
   const historyEmptyLabel = convSearch.trim()
     ? (t('chat.no_results') || 'No conversations found')
     : hubFilter === 'starred'
-      ? 'No starred conversations yet — long-press one to star it'
+      ? 'No starred conversations yet. Long-press one to star it'
       : hubFilter === 'coding'
         ? 'No coding conversations yet'
         : hubFilter === 'recent'
@@ -3288,7 +3288,7 @@ export default function ChatClient() {
     } else {
       queueTermWrite('Executing…', 'gray', true)
     }
-    queueTermWrite('\x1b[90mexecuting — output will appear here\x1b[0m', null, true)
+    queueTermWrite('\x1b[90mexecuting, output will appear here\x1b[0m', null, true)
     flushTermQueueWhenReady()
   }
 
@@ -4035,7 +4035,7 @@ export default function ChatClient() {
         {!user && !guestBannerClosed && (
           <div role="status" className="shrink-0 px-4 sm:px-6 py-2 bg-[#141414]/80 border-b border-white/[0.05] flex items-center gap-3">
             <span className="text-xs text-[#a3a3a3] flex-1 min-w-0 truncate">
-              {t('chat.guest_banner') || "You're chatting as a guest — history stays on this device only."}
+              {t('chat.guest_banner') || "You're chatting as a guest: history stays on this device only."}
             </span>
             <Link
               href="/auth"
@@ -4070,7 +4070,7 @@ export default function ChatClient() {
                 <span className="text-[10px] text-[#525252]">· internet · pip/npm · persistent</span>
               )}
               {aiSuggestion && (
-                <span className="text-[10px] text-yellow-400 ml-auto animate-pulse">AI suggestion pending — Enter to run</span>
+                <span className="text-[10px] text-yellow-400 ml-auto animate-pulse">AI suggestion pending · Enter to run</span>
               )}
               {/* v5.28 — toggle the persistent-workspace listing inside the drawer */}
               <button
@@ -4110,7 +4110,7 @@ export default function ChatClient() {
                 ref={xtermRef}
                 onInput={handleXTermInput}
                 onKey={handleXTermKey}
-                welcomeMessage={'\x1b[32mWelcome to Live Terminal\x1b[0m\r\nType a shell command to execute it directly.\r\nOr type a natural language query and AI will suggest a command.' + (sandboxAvailable ? '\r\n\x1b[33mSandbox mode active — internet access, pip/npm install, and persistent filesystem available.\x1b[0m' : '')}
+                welcomeMessage={'\x1b[32mWelcome to Live Terminal\x1b[0m\r\nType a shell command to execute it directly.\r\nOr type a natural language query and AI will suggest a command.' + (sandboxAvailable ? '\r\n\x1b[33mSandbox mode active: internet access, pip/npm install, and persistent filesystem available.\x1b[0m' : '')}
                 className="terminal-xterm"
               />
             </div>
@@ -4419,7 +4419,7 @@ export default function ChatClient() {
                             <h3 className="text-[14px] font-semibold text-white">Generation paused</h3>
                           </div>
                           <p className="text-[13px] text-gray-400 mb-4 leading-relaxed break-words">
-                            The {String(msg.artifactIncomplete.type || 'artifact').toUpperCase()} artifact{msg.artifactIncomplete.title ? ` &ldquo;${msg.artifactIncomplete.title}&rdquo;` : ''} was cut off before it finished{msg.artifactIncomplete.reason === 'artifact-too-large' ? ' and is too large to save' : ''}. Nothing broken was saved — want me to try again?
+                            The {String(msg.artifactIncomplete.type || 'artifact').toUpperCase()} artifact{msg.artifactIncomplete.title ? ` &ldquo;${msg.artifactIncomplete.title}&rdquo;` : ''} was cut off before it finished{msg.artifactIncomplete.reason === 'artifact-too-large' ? ' and is too large to save' : ''}. Nothing broken was saved. Want me to try again?
                           </p>
                           <div className="flex gap-2">
                             <button
@@ -4463,7 +4463,7 @@ export default function ChatClient() {
                           className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#0c0c0c] border border-white/10 text-[11px] text-gray-300"
                           title={msg.deployFailed.timedOut
                             ? 'Deployment timed out. The HTML artifact is saved, but the live preview could not be generated.'
-                            : 'The deployment failed — the artifact is saved. Retry the turn to deploy again.'}
+                            : 'The deployment failed, but the artifact is saved. Retry the turn to deploy again.'}
                         >
                           <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="#ef4444" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
                           <span>Status: Deploy Failed{msg.deployFailed.timedOut ? ' (timed out)' : ''}</span>
@@ -6368,7 +6368,7 @@ export default function ChatClient() {
               </div>
               {!quotaCard.realUsage && (
                 <p className="mt-2 text-[10px] leading-[1.5] text-[#525252]">
-                  Token counts estimated from text length (~4 chars/token) — the provider did not report usage for this turn.
+                  Token counts estimated from text length (~4 chars/token). The provider did not report usage for this turn.
                 </p>
               )}
             </div>

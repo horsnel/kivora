@@ -524,7 +524,7 @@ export default function ProfilePage() {
                 <h2 className="font-semibold text-sm tracking-tight text-muted">{t('profile.your_data') || 'Your data'}</h2>
               </div>
               <p className="text-xs text-muted mb-4">
-                {t('profile.export_desc') || 'Download every conversation as JSON and Markdown — yours to keep or take anywhere.'}
+                {t('profile.export_desc') || 'Download every conversation as JSON and Markdown, yours to keep or take anywhere.'}
               </p>
               <button
                 onClick={exportMyData}

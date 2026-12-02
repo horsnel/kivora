@@ -122,7 +122,7 @@ ok('failure tones render on the neutral platform card', card.includes('"turn sho
 ok('error badge: faint platform-accent tint only', card.includes("error: { badge: 'bg-red-500/[0.07] border-red-500/20', color: '#f87171' }"))
 ok('stopped tone: fully neutral badge', card.includes("stopped: { badge: 'bg-white/[0.04] border-white/[0.06]', color: '#a3a3a3' }"))
 ok('failure CTA is the platform white pill (mockup action-card CTA: rounded-xl, active:scale-95)', card.includes('w-full py-2.5 bg-white text-black text-[13px] font-semibold rounded-xl active:scale-95 transition-transform'))  // v5.30.50 — the mockup's exact CTA classes replace the Offline-era rounded-full pill
-ok("noticeFor: calm saved-draft card (timeout flavor uses the exact ask)", cc.includes("msg.generationStopped && !msg.isError") && cc.includes('This ${artifactWord} is taking longer than usual to build. I saved the draft — would you like to try again?'))
+ok("noticeFor: calm saved-draft card (timeout flavor uses the exact ask)", cc.includes("msg.generationStopped && !msg.isError") && cc.includes('This ${artifactWord} is taking longer than usual to build. I saved the draft. Would you like to try again?'))
 ok("noticeFor: snag flavor copy verbatim", cc.includes("\"I hit a snag while building this. I've saved your progress so far. Would you like me to try again or continue from where I left off?\""))
 ok('error notice title is the calm "Hit a snag"', cc.includes("title: 'Hit a snag'"))
 

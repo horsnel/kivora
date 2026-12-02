@@ -316,8 +316,8 @@ export default function DevToolsDock({
                     {net.slice().reverse().map((r, i) => (
                       <tr key={i} className="border-t border-white/[0.03] hover:bg-white/[0.03]">
                         <td className="py-1.5 pl-3 pr-2 text-[#8ab4f8]">{r.method}</td>
-                        <td className={`py-1.5 px-2 tabular-nums ${r.status === 0 ? 'text-[#ff6b81]' : r.status >= 400 ? 'text-[#ff6b81]' : r.status >= 300 ? 'text-[#f5b04c]' : 'text-[#4ade80]'}`}>{r.status || '—'}</td>
-                        <td className="py-1.5 px-2 text-[#737373] tabular-nums">{r.ms != null ? `${r.ms}ms` : '—'}</td>
+                        <td className={`py-1.5 px-2 tabular-nums ${r.status === 0 ? 'text-[#ff6b81]' : r.status >= 400 ? 'text-[#ff6b81]' : r.status >= 300 ? 'text-[#f5b04c]' : 'text-[#4ade80]'}`}>{r.status || 'N/A'}</td>
+                        <td className="py-1.5 px-2 text-[#737373] tabular-nums">{r.ms != null ? `${r.ms}ms` : 'N/A'}</td>
                         <td className="py-1.5 px-2 text-[#a3a3a3] truncate max-w-0" title={r.url}>{r.url}</td>
                       </tr>
                     ))}
@@ -386,10 +386,10 @@ export default function DevToolsDock({
                 <div className="rounded-xl bg-[#141414] border border-[#262626] px-3 py-1">
                   <Row k={t('bdt.viewport')} v={`${state.meta.viewport?.[0]} × ${state.meta.viewport?.[1]} css px`} />
                   <Row k={t('bdt.dpr')} v={String(state.meta.dpr)} />
-                  <Row k={t('bdt.touch')} v={state.meta.touch ? '✓' : '—'} />
-                  <Row k={t('bdt.lang')} v={state.meta.lang || '—'} />
+                  <Row k={t('bdt.touch')} v={state.meta.touch ? '✓' : 'N/A'} />
+                  <Row k={t('bdt.lang')} v={state.meta.lang || 'N/A'} />
                   <Row k={t('bdt.connection')} v={state.meta.online ? t('bdt.online') : t('bdt.offline')} />
-                  <Row k={t('bdt.ua')} v={state.meta.ua || '—'} />
+                  <Row k={t('bdt.ua')} v={state.meta.ua || 'N/A'} />
                 </div>
               ) : (
                 <p className="text-[12px] text-[#525252] py-6 text-center">{t('bdt.empty_device')}</p>

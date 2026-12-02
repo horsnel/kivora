@@ -71,7 +71,7 @@ export default function CreditPill() {
     // Placeholder tile while loading — keeps the stats grid stable
     return (
       <div className="bg-[#141414] border border-white/[0.06] rounded-xl px-4 py-3 text-center">
-        <div className="font-bold text-headline tracking-tight text-muted">—</div>
+        <div className="font-bold text-headline tracking-tight text-muted">N/A</div>
         <div className="text-caption text-muted mt-0.5">Credits</div>
       </div>
     )
@@ -80,7 +80,7 @@ export default function CreditPill() {
   return (
     <Link
       href="/pricing"
-      title={plan.name ? `${plan.name} plan — click to manage` : 'Credits'}
+      title={plan.name ? `${plan.name} plan · click to manage` : 'Credits'}
       className="block bg-[#141414] border border-white/[0.06] hover:border-white/[0.15] rounded-xl px-4 py-3 text-center transition-colors"
     >
       <div className="font-bold text-headline tracking-tight flex items-center justify-center gap-1">

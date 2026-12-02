@@ -25,7 +25,7 @@ export default function UpgradeCard({ gate, onDismiss }) {
       </div>
       <div>
         <p className="font-semibold text-[15px] text-white">
-          {signIn ? `${planName} feature — sign in to continue` : `${planName} feature`}
+          {signIn ? `${planName} feature · sign in to continue` : `${planName} feature`}
         </p>
         <p className="text-[13px] text-[#737373] mt-1 max-w-sm">
           {gate.error ||

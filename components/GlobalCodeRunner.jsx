@@ -88,7 +88,7 @@ export default function GlobalCodeRunner() {
         })
         if (allLines.length > 50) writeln(`… ${allLines.length - 50} more lines`, 'gray')
       }
-      writeln('\x1b[90mexecuting — output will appear here\x1b[0m')
+      writeln('\x1b[90mexecuting, output will appear here\x1b[0m')
       flushWhenReady()
     }
 

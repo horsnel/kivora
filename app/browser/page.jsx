@@ -5,7 +5,7 @@ import BrowserLauncher from '@/components/browser/BrowserLauncher'
 
 export const metadata = {
   title: 'Kivora Browser',
-  description: 'Browse the whole web inside Kivora — tabs, reader mode, bookmarks, night filter, desktop UA. Fast, private, in-app.',
+  description: 'Browse the whole web inside Kivora: tabs, reader mode, bookmarks, night filter, desktop UA. Fast, private, in-app.',
 }
 
 export default function BrowserPage() {

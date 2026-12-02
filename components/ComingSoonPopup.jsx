@@ -14,7 +14,7 @@ export function ComingSoonCard({ feature, onClose }) {
     <div
       className="relative bg-[#111] border border-[#262626] rounded-2xl p-6 sm:p-8 w-full text-center shadow-2xl"
       role="dialog"
-      aria-label={feature ? `${feature} — coming soon` : 'Coming soon'}
+      aria-label={feature ? `${feature} · coming soon` : 'Coming soon'}
     >
       {/* v5.30.44: no corner X — the "Got it" button is the dismissal (it
           forces acknowledgement); the popup overlay tap also closes */}

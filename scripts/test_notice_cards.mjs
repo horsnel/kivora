@@ -79,7 +79,7 @@ ok(route.includes('if (!Array.isArray(messages) || !messages.length)'), 'route s
 
 console.log('— card copy round (shorter / professional / no arrows) —')
 ok(!cc.includes('→'), 'no arrow glyphs anywhere in ChatClient action labels')
-ok(cc.includes("body: 'Too many requests in a row — try again in a few seconds.'"), 'rate card body is short fixed copy')
+ok(cc.includes("body: 'Too many requests in a row, try again in a few seconds.'"), 'rate card body is short fixed copy')
 ok(cc.includes("body: 'Give it another try.'"), 'error card body is short fixed copy')
 ok(!cc.includes('We hit a snag'), 'snag phrasing removed from error card')
 ok(!cc.includes('You\'re sending messages too quickly'), 'verbatim server rate copy no longer shown in card')

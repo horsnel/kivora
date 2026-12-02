@@ -946,7 +946,7 @@ export default function ResearchClient() {
           <div className="flex-1 flex flex-col items-center justify-center py-16">
             <div className="w-8 h-8 border-2 border-[#262626] border-t-red-500 rounded-full animate-spin mb-4" />
             <p className="text-sm text-[#737373]">Researching...</p>
-            <p className="text-xs text-[#404040] mt-1">This takes 15–30 seconds</p>
+            <p className="text-xs text-[#404040] mt-1">This takes 15 to 30 seconds</p>
           </div>
         </div>
       )
@@ -1538,7 +1538,7 @@ export default function ResearchClient() {
                         ? 'bg-red-500 text-white border-red-500 shadow-lg shadow-red-500/20'
                         : 'border-red-500/50 text-red-400'
                     }`}
-                    title={mode === 'deep' ? 'Switch to Quick research' : 'Deep multi-phase research — Pro plan'}
+                    title={mode === 'deep' ? 'Switch to Quick research' : 'Deep multi-phase research · Pro plan'}
                   >
                     {mode === 'deep' ? 'Deep' : 'Quick'}
                     {mode !== 'deep' && !allows('pro') && (

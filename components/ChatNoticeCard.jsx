@@ -119,7 +119,7 @@ export default function ChatNoticeCard({
                 <svg className="animate-spin shrink-0 mt-0.5" width="16" height="16" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" stroke="#404040" strokeWidth="2.5" /><path d="M21 12a9 9 0 0 0-9-9" stroke="#ef4444" strokeWidth="2.5" strokeLinecap="round" /></svg>
               )}
               <span className="text-gray-400 break-words min-w-0">
-                <span className="text-gray-300 font-medium">{s.tool}</span>{s.note ? ` — ${s.note}` : ''}
+                <span className="text-gray-300 font-medium">{s.tool}</span>{s.note ? ` · ${s.note}` : ''}
               </span>
             </li>
           ))}

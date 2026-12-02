@@ -311,7 +311,7 @@ export default function OpportunitiesPage() {
                       <div className="space-y-1.5">
                         <div className="flex items-center gap-1.5 text-[#d4d4d4] text-body font-medium">
                           <IconMoney size={14} />
-                          {format(asNumber(opp.result.income_min))}–{format(asNumber(opp.result.income_max))}
+                          {format(asNumber(opp.result.income_min))} to {format(asNumber(opp.result.income_max))}
                           <span className="text-muted2 text-caption font-normal">/{opp.result.income_period || 'mo'}</span>
                         </div>
                         <div className="flex items-center gap-3 text-caption text-muted2">
@@ -515,7 +515,7 @@ export default function OpportunitiesPage() {
                     <td className="py-3 pr-4 text-caption text-muted2 font-medium flex items-center gap-1.5"><IconMoney size={12} /> {t('opportunities.income')}</td>
                     {compareOpps.map(opp => (
                       <td key={opp.slug} className="py-3 px-4 text-body text-white">
-                        {format(asNumber(opp.result?.income_min))} – {format(asNumber(opp.result?.income_max))}
+                        {format(asNumber(opp.result?.income_min))} to {format(asNumber(opp.result?.income_max))}
                         <span className="text-muted2 text-caption">/{opp.result?.income_period || 'mo'}</span>
                       </td>
                     ))}

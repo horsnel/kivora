@@ -215,7 +215,7 @@ export default function ExplorePage() {
 
           {/* Metrics */}
           <div className="flex flex-wrap gap-2 sm:gap-2.5 mb-4 sm:mb-5">
-            <Metric icon={<IconMoney size={14} />} label="Income" value={`${format(data.income_min)}–${format(data.income_max)}/${data.income_period}`} />
+            <Metric icon={<IconMoney size={14} />} label="Income" value={`${format(data.income_min)} to ${format(data.income_max)}/${data.income_period}`} />
             <Metric icon={<IconLightning size={14} />} label="Time to start" value={`${data.start_days} days`} />
             <Metric icon={<IconTool size={14} />} label="Monthly cost" value={`${format(data.monthly_cost)}/mo`} />
           </div>

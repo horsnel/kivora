@@ -37,7 +37,7 @@ export default function ToolsPage() {
             <span className="text-red-500">builders</span> everywhere.
           </h1>
           <p className="text-muted text-base leading-relaxed max-w-xl">
-            Kivora brings together AI chat, code execution, income discovery, and learning tools — all in one platform.
+            Kivora brings together AI chat, code execution, income discovery, and learning tools, all in one platform.
           </p>
         </div>
 

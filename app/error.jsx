@@ -120,7 +120,7 @@ export default function Error({ error, reset }) {
         )}
         {buildStale && (
           <p className="text-amber-300/90 text-xs mb-4">
-            A new version was just deployed — please refresh the page (Ctrl/Cmd + Shift + R) to pick it up.
+            A new version was just deployed, please refresh the page (Ctrl/Cmd + Shift + R) to pick it up.
           </p>
         )}
         <div className="flex items-center justify-center gap-3">

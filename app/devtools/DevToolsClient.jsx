@@ -884,7 +884,7 @@ export default function DevToolsClient() {
                 </div>
                 <div>
                   <label className="text-xs text-muted block mb-1.5">{t('devtools.label.job_responsibilities')}</label>
-                  <textarea className={`${ta} h-24`} placeholder="3–5 bullet points of what this person will own..." value={form.jobResponsibilities} onChange={e => set('jobResponsibilities', e.target.value)} />
+                  <textarea className={`${ta} h-24`} placeholder="3 to 5 bullet points of what this person will own..." value={form.jobResponsibilities} onChange={e => set('jobResponsibilities', e.target.value)} />
                 </div>
                 <div>
                   <label className="text-xs text-muted block mb-1.5">{t('devtools.label.job_requirements')}</label>

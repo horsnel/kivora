@@ -94,7 +94,7 @@ export default function UsageTimerButton({
     <div className="mt-5">
       <div
         aria-live="polite"
-        aria-label={`${limitReachedLabel} — ${time.h}:${time.m}:${time.sec}`}
+        aria-label={`${limitReachedLabel} · ${time.h}:${time.m}:${time.sec}`}
         className="w-full relative overflow-hidden bg-gradient-to-r from-[#1d1406] via-[#231705] to-[#1d1406] border border-amber-500/30 py-3 rounded-xl flex items-center justify-center gap-3.5 select-none"
       >
         {/* soft animated sheen */}

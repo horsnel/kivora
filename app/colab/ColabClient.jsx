@@ -13,13 +13,13 @@ import {
 // ── Accelerator options ──────────────────────────────────────────────────
 const ACCELERATORS = [
   { id: 'cpu', label: 'CPU', desc: 'Standard CPU (free)', color: '#737373', tier: 'free' },
-  { id: 'T4', label: 'T4 GPU', desc: '16GB VRAM — Standard free-tier GPU', color: '#22c55e', tier: 'free' },
-  { id: 'L4', label: 'L4 GPU', desc: '24GB VRAM — Cost-effective training', color: '#22c55e', tier: 'pro' },
-  { id: 'G4', label: 'G4 GPU', desc: 'NVIDIA GPU — Balanced performance', color: '#22c55e', tier: 'pro' },
-  { id: 'A100', label: 'A100 GPU', desc: '40/80GB VRAM — High-performance', color: '#f59e0b', tier: 'premium' },
-  { id: 'H100', label: 'H100 GPU', desc: '80GB VRAM — Latest-gen fastest', color: '#f59e0b', tier: 'premium' },
-  { id: 'v5e1', label: 'v5e-1 TPU', desc: '1 core — Efficient training', color: '#3b82f6', tier: 'pro' },
-  { id: 'v6e1', label: 'v6e-1 TPU', desc: '1 core — High performance TPU', color: '#3b82f6', tier: 'pro' },
+  { id: 'T4', label: 'T4 GPU', desc: '16GB VRAM · Standard free-tier GPU', color: '#22c55e', tier: 'free' },
+  { id: 'L4', label: 'L4 GPU', desc: '24GB VRAM · Cost-effective training', color: '#22c55e', tier: 'pro' },
+  { id: 'G4', label: 'G4 GPU', desc: 'NVIDIA GPU · Balanced performance', color: '#22c55e', tier: 'pro' },
+  { id: 'A100', label: 'A100 GPU', desc: '40/80GB VRAM · High-performance', color: '#f59e0b', tier: 'premium' },
+  { id: 'H100', label: 'H100 GPU', desc: '80GB VRAM · Latest-gen fastest', color: '#f59e0b', tier: 'premium' },
+  { id: 'v5e1', label: 'v5e-1 TPU', desc: '1 core · Efficient training', color: '#3b82f6', tier: 'pro' },
+  { id: 'v6e1', label: 'v6e-1 TPU', desc: '1 core · High performance TPU', color: '#3b82f6', tier: 'pro' },
 ]
 
 // ── Pre-built code templates ─────────────────────────────────────────────
@@ -41,7 +41,7 @@ const TEMPLATES = [
   {
     name: 'Neural Network Training',
     description: 'Train a simple CNN on MNIST',
-    code: `import torch\nimport torch.nn as nn\nimport torch.optim as optim\nfrom torchvision import datasets, transforms\n\n# Data\ntf = transforms.Compose([transforms.ToTensor()])\ntrain_ds = datasets.MNIST("/tmp/data", train=True, download=True, transform=tf)\ntrain_loader = torch.utils.data.DataLoader(train_ds, batch_size=64, shuffle=True)\n\n# Model\nclass Net(nn.Module):\n    def __init__(self):\n        super().__init__()\n        self.net = nn.Sequential(\n            nn.Conv2d(1, 32, 3, 1), nn.ReLU(),\n            nn.Conv2d(32, 64, 3, 1), nn.ReLU(),\n            nn.MaxPool2d(2), nn.Flatten(),\n            nn.Linear(9216, 128), nn.ReLU(),\n            nn.Linear(128, 10),\n        )\n    def forward(self, x): return self.net(x)\n\ndevice = "cuda" if torch.cuda.is_available() else "cpu"\nmodel = Net().to(device)\noptimizer = optim.Adam(model.parameters())\n\n# Train\nfor epoch in range(3):\n    total_loss = 0\n    for batch, (X, y) in enumerate(train_loader):\n        X, y = X.to(device), y.to(device)\n        pred = model(X)\n        loss = nn.functional.cross_entropy(pred, y)\n        optimizer.zero_grad()\n        loss.backward()\n        optimizer.step()\n        total_loss += loss.item()\n    avg = total_loss / len(train_loader)\n    print(f"Epoch {epoch+1}/3 — Loss: {avg:.4f}")\nprint(f"Training complete on {device}!")`,
+    code: `import torch\nimport torch.nn as nn\nimport torch.optim as optim\nfrom torchvision import datasets, transforms\n\n# Data\ntf = transforms.Compose([transforms.ToTensor()])\ntrain_ds = datasets.MNIST("/tmp/data", train=True, download=True, transform=tf)\ntrain_loader = torch.utils.data.DataLoader(train_ds, batch_size=64, shuffle=True)\n\n# Model\nclass Net(nn.Module):\n    def __init__(self):\n        super().__init__()\n        self.net = nn.Sequential(\n            nn.Conv2d(1, 32, 3, 1), nn.ReLU(),\n            nn.Conv2d(32, 64, 3, 1), nn.ReLU(),\n            nn.MaxPool2d(2), nn.Flatten(),\n            nn.Linear(9216, 128), nn.ReLU(),\n            nn.Linear(128, 10),\n        )\n    def forward(self, x): return self.net(x)\n\ndevice = "cuda" if torch.cuda.is_available() else "cpu"\nmodel = Net().to(device)\noptimizer = optim.Adam(model.parameters())\n\n# Train\nfor epoch in range(3):\n    total_loss = 0\n    for batch, (X, y) in enumerate(train_loader):\n        X, y = X.to(device), y.to(device)\n        pred = model(X)\n        loss = nn.functional.cross_entropy(pred, y)\n        optimizer.zero_grad()\n        loss.backward()\n        optimizer.step()\n        total_loss += loss.item()\n    avg = total_loss / len(train_loader)\n    print(f"Epoch {epoch+1}/3, Loss: {avg:.4f}")\nprint(f"Training complete on {device}!")`,
     gpu: 'T4',
     packages: 'torchvision',
   },
@@ -134,7 +134,7 @@ function IconConnect({ size = 16, className = '' }) {
 
 // ── Helpers ──────────────────────────────────────────────────────────────
 function formatUptime(isoString) {
-  if (!isoString) return '—'
+  if (!isoString) return 'N/A'
   const diff = Date.now() - new Date(isoString).getTime()
   const mins = Math.floor(diff / 60000)
   if (mins < 1) return 'just now'
@@ -468,7 +468,7 @@ export default function ColabClient() {
         accelerator: data.accelerator,
         files: data.files || [],
       })
-      addToast('Quick run complete — session auto-stopped.', 'success')
+      addToast('Quick run complete, session auto-stopped.', 'success')
     } catch {
       setOutput({
         stdout: '',

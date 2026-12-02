@@ -474,7 +474,7 @@ export default function BrowserApp({ open, onClose, pending }) {
         const d = await r.json().catch(() => ({}))
         setAiRes({ task, url: activeUrl, loading: false, result: d.result, error: d.error })
       } catch {
-        setAiRes({ task, url: activeUrl, loading: false, error: 'Network error — try again.' })
+        setAiRes({ task, url: activeUrl, loading: false, error: 'Network error, try again.' })
       }
     },
     [activeUrl, aiRes?.loading, lang]

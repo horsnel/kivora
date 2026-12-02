@@ -272,7 +272,7 @@ export default function WelcomePage() {
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
                   src="/images/app-showcase.jpg"
-                  alt="The Kivora app — community feed with verified team updates, AI chat, dev tools and study desk"
+                  alt="The Kivora app: community feed with verified team updates, AI chat, dev tools and study desk"
                   className="w-full h-auto"
                   loading="eager"
                 />
@@ -543,7 +543,7 @@ export default function WelcomePage() {
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src="/images/community-live.jpg"
-              alt="The Kivora community feed — verified team updates, runnable code blocks, and discussions"
+              alt="The Kivora community feed: verified team updates, runnable code blocks, and discussions"
               className="w-full h-auto group-hover:scale-[1.01] transition-transform duration-500"
               loading="lazy"
             />

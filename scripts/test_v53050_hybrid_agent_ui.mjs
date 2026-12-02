@@ -43,7 +43,7 @@ ok('turn-based reveal (display:none until .show)', css.includes('.turn:not(.show
 console.log('── reasoning block (mockup #1) ──')
 ok('mockup card skin + red left edge header', cc.includes('turn show bg-[#141414] border border-white/10 rounded-2xl overflow-hidden w-full') && cc.includes('border-l-2 border-red-500'))
 ok("'Thinking process...' header label while streaming", cc.includes("'Thinking process...'"))
-ok("tool activity header 'Working — {tool}' kept (v5.30.49)", cc.includes('`Working — ${tool}`'))
+ok("tool activity header 'Working · {tool}' kept (v5.30.49)", cc.includes('`Working · ${tool}`'))
 ok('step rows: green check-circle for done steps', cc.includes('<polyline points="22 4 12 14.01 9 11.01" />') && cc.includes('text-[13px] text-gray-300 font-medium'))
 ok('active step: red spinner + typing-dots + red-400 text', cc.includes('text-[13px] text-red-400 font-medium') && cc.includes('<span className="typing-dots" data-reasoning-pulse="true" />'))
 ok('step-animate rides the finished step rows', cc.includes('className="flex items-start gap-3 step-animate"'))

@@ -895,7 +895,7 @@ export default function ReelPenClient() {
               {active === 'casting_brief' && <>
                 <div>
                   <label className="text-xs text-muted block mb-1.5">Character Description</label>
-                  <textarea className={`${ta} h-28`} placeholder="e.g. AALIYAH — Female, 25-30, confident, bilingual (English/Yoruba), must be comfortable with action sequences..." value={form.castingCharacter} onChange={e => set('castingCharacter', e.target.value)} />
+                  <textarea className={`${ta} h-28`} placeholder="e.g. AALIYAH: Female, 25 to 30, confident, bilingual (English/Yoruba), must be comfortable with action sequences..." value={form.castingCharacter} onChange={e => set('castingCharacter', e.target.value)} />
                 </div>
                 <div>
                   <label className="text-xs text-muted block mb-1.5">Requirements</label>

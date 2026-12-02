@@ -322,7 +322,7 @@ export default function HomePage() {
                       <div className="space-y-1.5">
                         <div className="flex items-center gap-1.5 text-[#d4d4d4] text-body font-medium">
                           <IconMoney size={14} />
-                          {format(card.result.income_min || 0)}–{format(card.result.income_max || 0)}
+                          {format(card.result.income_min || 0)} to {format(card.result.income_max || 0)}
                           <span className="text-muted2 text-caption font-normal">/{card.result.income_period || 'mo'}</span>
                         </div>
                         <div className="flex items-center gap-3 text-caption text-muted2">

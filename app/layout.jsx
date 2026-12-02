@@ -54,7 +54,7 @@ export const metadata = {
         url: 'https://kivora.pages.dev/og.png',
         width: 1200,
         height: 630,
-        alt: 'Kivora — Intelligence for builders everywhere',
+        alt: 'Kivora: Intelligence for builders everywhere',
       },
     ],
   },
