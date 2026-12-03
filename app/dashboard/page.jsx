@@ -568,7 +568,7 @@ export default function DashboardPage() {
 
         {/* Compact stat tiles — the mockup's Voice/Usage split-row pattern.
             Tiles deep-link into their tabs; messages only for admins. */}
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 mb-7">
+        <div className={`grid grid-cols-2 sm:grid-cols-3 ${isAdmin ? 'lg:grid-cols-5' : 'lg:grid-cols-4'} gap-3 mb-7`}>
           <BentoTile as="button" onClick={() => setTab('goals')} icon={<IconTarget size={16} />} label={goals.length} sub="Goals" />
           <BentoTile as="button" onClick={() => setTab('saved')} icon={<IconBookmark size={16} />} label={saves.length} sub={t('dashboard.saved')} />
           <BentoTile as="button" onClick={() => setTab('chats')} icon={<IconChat size={16} />} label={chats.length} sub={t('dashboard.chats')} />
