@@ -1178,7 +1178,7 @@ export default function ChatClient() {
         })
         if (res.ok) {
           const info = await res.json()
-          setCreditsBalance(info.raw_balance ?? null)
+          setCreditsBalance(typeof info.balance === 'string' ? info.balance : null)
           setCreditsPlan(info.plan?.name || null)
         }
       }
@@ -3850,7 +3850,7 @@ export default function ChatClient() {
                         <div className="text-center">
                           <div className="text-[13px] font-medium text-white">Usage</div>
                           <div className="text-[10px] text-gray-500 mt-0.5 truncate max-w-full px-1">
-                            {creditsBalance != null ? `${creditsBalance} credits${creditsPlan ? ' · ' + creditsPlan : ''}` : 'Sign in for usage'}
+                            {creditsBalance != null ? `${creditsBalance}${creditsPlan ? ' · ' + creditsPlan : ''}` : 'Sign in for usage'}
                           </div>
                         </div>
                       </button>
