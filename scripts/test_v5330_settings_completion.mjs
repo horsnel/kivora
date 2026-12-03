@@ -47,7 +47,7 @@ ok(A.includes("'chat_sessions'") && A.includes("'saved_results'") && A.includes(
 ok(!A.includes("from('profiles')") && !A.includes('deleteUser'), 'account + profile + credits untouched')
 
 console.log('── mockup layout labels on Dashboard / Profile ──')
-ok(read('app/dashboard/page.jsx').includes('uppercase tracking-wider mb-2 ml-2">Overview</p>'), 'Dashboard: Overview eyebrow per the mockup label pattern')
+ok(read('app/dashboard/page.jsx').includes('<BentoLabel>Overview</BentoLabel>'), 'Dashboard: Overview eyebrow per the mockup label pattern (BentoLabel since v5.34)')
 ok(read('app/profile/page.jsx').includes('uppercase tracking-wider mb-2 ml-2">Account</p>'), 'Profile: Account eyebrow per the mockup label pattern')
 
 console.log('── live round-trips (real Supabase + real handler) ──')

@@ -6,6 +6,7 @@ import { authFetch } from '@/lib/authFetch'
 import { internalAvatarUrl, resolveAvatarUrl } from '@/lib/avatar'
 import { IconCheck, IconSpinner, IconGlobe, IconMapPin, IconLink, IconWarning, IconLogout, IconDownload } from '@/components/Icons'
 import { useTranslation } from '@/components/LanguageProvider'
+import { BentoHero, BentoList, BentoChip } from '@/components/bento'
 
 const PRESET_AVATARS = [
   'Alex', 'Jordan', 'Sam', 'Riley', 'Casey',
@@ -300,7 +301,8 @@ export default function ProfilePage() {
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
           {/* Left — Avatar card */}
           <div className="lg:col-span-1">
-            <div className="bg-gradient-to-br from-[#1a1a1a] to-[#0a0a0a] border border-white/10 rounded-3xl p-6 text-center shadow-2xl">
+            <div className="bg-gradient-to-br from-[#1a1a1a] to-[#0a0a0a] border border-white/10 rounded-3xl p-6 text-center shadow-2xl relative overflow-hidden">
+              <div className="absolute -top-10 -right-10 w-32 h-32 bg-red-500/10 blur-3xl rounded-full" />
               {form.avatar_url ? (
                 // eslint-disable-next-line @next/next/no-img-element
                 <img
@@ -463,29 +465,29 @@ export default function ProfilePage() {
             {/* Session Management */}
             <div className="bg-[#0a0a0a]/80 backdrop-blur-xl border border-white/5 rounded-3xl p-6 mt-8 shadow-2xl">
               <div className="flex items-center gap-2 mb-4">
-                <div className="w-7 h-7 bg-[#1a1a1a] rounded-lg flex items-center justify-center">
-                  <IconMonitor size={14} className="text-muted" />
+                <div className="w-10 h-10 rounded-2xl bg-gradient-to-b from-[#1a1a1a] to-[#0a0a0a] border border-white/10 flex items-center justify-center shadow-inner">
+                  <IconMonitor size={18} className="text-gray-400" />
                 </div>
                 <h2 className="font-semibold text-sm tracking-tight text-muted">{t('profile.sessions')}</h2>
               </div>
 
-              <div className="bg-[#0c0c0c] rounded-2xl p-4 space-y-3">
-                <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-3">
-                    <div className="w-8 h-8 bg-emerald-950/30 rounded-lg flex items-center justify-center">
-                      <IconMonitor size={14} className="text-emerald-400" />
+              <BentoList>
+                <div className="w-full flex items-center justify-between p-4">
+                  <div className="flex items-center gap-4">
+                    <div className="w-10 h-10 rounded-2xl bg-emerald-950/30 border border-emerald-900/40 flex items-center justify-center">
+                      <IconMonitor size={18} className="text-emerald-400" />
                     </div>
                     <div>
-                      <div className="text-sm text-white font-medium">{t('profile.current_session')}</div>
-                      <div className="text-xs text-muted">{browser} on {os}</div>
+                      <div className="text-[15px] font-medium text-white">{t('profile.current_session')}</div>
+                      <div className="text-[13px] text-gray-500">{browser} on {os}</div>
                     </div>
                   </div>
                   <span className="text-xs text-emerald-400 bg-emerald-950/30 border border-emerald-900/40 px-2 py-0.5 rounded-full">{t('profile.active')}</span>
                 </div>
-                <div className="flex items-center gap-4 text-xs text-[#525252]">
-                  <span>{t('profile.last_active')} {lastSignIn}</span>
+                <div className="border-t border-white/5 px-4 py-3 text-[13px] text-gray-500">
+                  {t('profile.last_active')} {lastSignIn}
                 </div>
-              </div>
+              </BentoList>
 
               <div className="mt-4">
                 <button
@@ -498,44 +500,44 @@ export default function ProfilePage() {
               </div>
             </div>
 
-            {/* Sign Out */}
-            <div className="bg-[#0a0a0a]/80 backdrop-blur-xl border border-white/5 rounded-3xl p-6 mt-8 shadow-2xl">
-              <div className="flex items-center gap-2 mb-4">
-                <div className="w-7 h-7 bg-[#1a1a1a] rounded-lg flex items-center justify-center">
-                  <IconLogout size={14} className="text-muted" />
+            {/* Sign Out — v5.34.0: the AI Settings horizontal row pattern */}
+            <BentoList className="mt-8">
+              <div className="w-full flex items-center justify-between p-4 group">
+                <div className="flex items-center gap-4">
+                  <BentoChip><IconLogout size={18} className="text-gray-400" /></BentoChip>
+                  <div>
+                    <div className="text-[15px] font-medium text-white">{t('profile.sign_out')}</div>
+                    <div className="text-[13px] text-gray-500 mt-0.5">Sign out of your account on this device.</div>
+                  </div>
                 </div>
-                <h2 className="font-semibold text-sm tracking-tight text-muted">{t('profile.sign_out')}</h2>
+                <button
+                  onClick={signOutAll}
+                  className="bg-white/5 hover:bg-white/10 border border-white/10 text-sm font-medium text-white rounded-xl px-4 py-2 transition-colors shrink-0"
+                >
+                  Sign out
+                </button>
               </div>
-              <p className="text-xs text-muted mb-4">
-                Sign out of your account on this device. You can always sign back in later.
-              </p>
-              <button
-                onClick={signOutAll}
-                className="w-full bg-[#1a1a1a] border border-[#262626] hover:border-[#3a3a3a] text-[#a3a3a3] hover:text-white py-2.5 rounded-xl text-sm font-semibold transition-colors flex items-center justify-center gap-2"
-              >
-                <IconLogout size={14} /> Sign out
-              </button>
-            </div>
+            </BentoList>
 
-            {/* Your data (v5.22 export) */}
-            <div className="bg-[#0a0a0a]/80 backdrop-blur-xl border border-white/5 rounded-3xl p-6 mt-8 shadow-2xl">
-              <div className="flex items-center gap-2 mb-4">
-                <div className="w-7 h-7 bg-[#1a1a1a] rounded-lg flex items-center justify-center">
-                  <IconDownload size={14} className="text-muted" />
+            {/* Your data (v5.22 export) — v5.34.0: the horizontal row pattern */}
+            <BentoList className="mt-8">
+              <div className="w-full flex items-center justify-between p-4 group">
+                <div className="flex items-center gap-4">
+                  <BentoChip><IconDownload size={18} className="text-gray-400" /></BentoChip>
+                  <div>
+                    <div className="text-[15px] font-medium text-white">{t('profile.your_data') || 'Your data'}</div>
+                    <div className="text-[13px] text-gray-500 mt-0.5">{t('profile.export_desc') || 'Download every conversation as JSON and Markdown.'}</div>
+                  </div>
                 </div>
-                <h2 className="font-semibold text-sm tracking-tight text-muted">{t('profile.your_data') || 'Your data'}</h2>
+                <button
+                  onClick={exportMyData}
+                  disabled={exportState === 'busy'}
+                  className="bg-white/5 hover:bg-white/10 border border-white/10 text-sm font-medium text-white rounded-xl px-4 py-2 transition-colors shrink-0 disabled:opacity-60"
+                >
+                  {exportState === 'busy' ? <><IconSpinner size={14} /> {t('profile.exporting') || 'Preparing…'}</> : (t('profile.export_data') || 'Export')}
+                </button>
               </div>
-              <p className="text-xs text-muted mb-4">
-                {t('profile.export_desc') || 'Download every conversation as JSON and Markdown, yours to keep or take anywhere.'}
-              </p>
-              <button
-                onClick={exportMyData}
-                disabled={exportState === 'busy'}
-                className="w-full bg-[#1a1a1a] border border-[#262626] hover:border-[#3a3a3a] text-[#a3a3a3] hover:text-white py-2.5 rounded-xl text-sm font-semibold transition-colors flex items-center justify-center gap-2 disabled:opacity-60"
-              >
-                {exportState === 'busy' ? <><IconSpinner size={14} /> {t('profile.exporting') || 'Preparing your export…'}</> : <><IconDownload size={14} /> {t('profile.export_data') || 'Export my data'}</>}
-              </button>
-            </div>
+            </BentoList>
 
             {/* Danger Zone */}
             <div className="bg-[#0a0a0a]/80 backdrop-blur-xl border border-red-900/30 rounded-3xl p-6 mt-8 shadow-2xl">
