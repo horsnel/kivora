@@ -37,7 +37,7 @@ console.log('── settings: no close X on root ──')
 ok('circle Close BackButton removed (no variant="circle" close in settings header)', !/variant="circle"/.test(cc))
 ok('sub-page back button kept (settingsPop navigation intact)', /settingsCurrentPage !== 'root' && \(\n                <BackButton\n                  onClick=\{settingsPop\}/.test(cc))
 ok('Escape still fully closes at root (settingsOpen false + reset)', /if \(e.key === 'Escape'\) \{\n        if \(settingsStack.length > 1\) settingsPop\(\)\n        else \{ setSettingsOpen\(false\); settingsReset\(\) \}/.test(cc))
-ok('dimmed backdrop tap still closes', /className="fixed inset-0 z-\[60\] bg-black\/60"\n          onClick=\{\(\) => \{ setSettingsOpen\(false\); settingsReset\(\) \}\}/.test(cc))
+ok('dimmed backdrop tap still closes', /className="fixed inset-0 z-\[60\] bg-black\/60 backdrop-blur-\[2px\]"\n          onClick=\{\(\) => \{ setSettingsOpen\(false\); settingsReset\(\) \}\}/.test(cc))
 
 // ── 2. swipe-down-to-close (no trap) ────────────────────────────────
 console.log('── swipe-down-to-close ──')

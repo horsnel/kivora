@@ -3568,7 +3568,7 @@ export default function ChatClient() {
       {artifactPanelOpen && activeArtifact && (
         <div className="fixed inset-0 z-50 lg:hidden">
           <div className="absolute inset-0 bg-black/60" onClick={() => { setArtifactPanelOpen(false); setActiveArtifact(null) }} />
-          <div className="absolute inset-x-0 bottom-0 top-12 bg-[#0f0f0f] border-t border-[#181818] rounded-t-2xl overflow-hidden">
+          <div className="absolute inset-x-0 bottom-0 top-12 bg-[#0a0a0a] border-t border-white/10 rounded-t-[28px] overflow-hidden">
             <ArtifactViewer
               artifact={activeArtifact}
               onClose={() => { setArtifactPanelOpen(false); setActiveArtifact(null) }}
@@ -3728,7 +3728,7 @@ export default function ChatClient() {
       {/* ── Settings bottom sheet (Claude AI style) — at root level so it's not constrained by sidebar ── */}
       {settingsOpen && (
         <div
-          className="fixed inset-0 z-[60] bg-black/60"
+          className="fixed inset-0 z-[60] bg-black/60 backdrop-blur-[2px]"
           onClick={() => { setSettingsOpen(false); settingsReset() }}
         >
           <motion.div
@@ -3738,7 +3738,8 @@ export default function ChatClient() {
             dragConstraints={{ top: 0, bottom: 0 }}
             dragElastic={{ top: 0, bottom: 0.55 }}
             onDragEnd={(e, info) => { if (info.offset.y > 110 || info.velocity.y > 700) { setSettingsOpen(false); settingsReset() } }}
-            className="absolute bottom-0 left-0 right-0 h-[92vh] bg-[#0a0a0a] rounded-t-[24px] flex flex-col overflow-hidden animate-slide-up"
+            className="absolute bottom-0 left-0 right-0 h-[92vh] bg-[#0a0a0a] border-t border-white/10 rounded-t-[28px] flex flex-col overflow-hidden animate-slide-up"
+            style={{ paddingBottom: 'env(safe-area-inset-bottom)' }}
             onClick={e => e.stopPropagation()}
           >
             {/* Handle bar — swipe down to close (v5.30.44). No close X on
@@ -5852,10 +5853,12 @@ export default function ChatClient() {
           max-width: 500px;
           margin: 0 auto;
           background: #111111;
-          border: 1px solid #262626;
+          border-top: 1px solid rgba(255,255,255,0.08);
+          border-left: 0;
+          border-right: 0;
           border-bottom: 0;
-          border-radius: 24px 24px 0 0;
-          box-shadow: 0 -12px 48px rgba(0,0,0,0.6);
+          border-radius: 28px 28px 0 0;
+          box-shadow: 0 -8px 40px rgba(0,0,0,0.55);
           padding: 18px 20px 22px;
           overflow: hidden;
         }
