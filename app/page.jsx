@@ -237,7 +237,7 @@ export default function WelcomePage() {
 
           <h1 className="text-[clamp(2.5rem,8vw,5rem)] font-extrabold leading-[1.05] tracking-[-0.02em] text-white mb-5 sm:mb-6 max-w-[15ch] mx-auto animate-fade-up animate-fade-up-1">
             Intelligence for<br />
-            <span className="bg-gradient-to-r from-[#FF6B6B] to-[#FF8E53] bg-clip-text text-transparent">builders</span> everywhere.
+            <span className="bg-gradient-to-r from-[#dc2626] to-[#ef4444] bg-clip-text text-transparent">builders</span> everywhere.
           </h1>
 
           <p className="text-muted text-base sm:text-lg md:text-xl mb-8 sm:mb-10 max-w-2xl mx-auto leading-relaxed animate-fade-up animate-fade-up-2 px-2 sm:px-0">

@@ -4,7 +4,7 @@
  * FeedbackToast — HUSH-style action feedback, mounted once in the root layout.
  *
  * Two visual variants, both lifted from the HUSH design cards
- * (#FF3366 accent, glassy dark surfaces, spring slide animations):
+ * (#dc2626 accent, glassy dark surfaces, spring slide animations):
  *
  *  - variant 'toast' — top-center pill (HUSH confirmation toast).
  *    Used for Copy confirmations: small, fast, non-blocking.
@@ -111,7 +111,7 @@ export default function FeedbackToast() {
           <span className={`hush-toast-icon flex items-center justify-center w-5 h-5 rounded-full shrink-0 ${
             toast.tone === 'error'
               ? 'bg-red-500/15 text-red-400'
-              : 'bg-gradient-to-br from-[#FF3366] to-[#FF6B6B] text-white'
+              : 'bg-gradient-to-br from-[#dc2626] to-[#ef4444] text-white'
           }`}>
             {toast.tone === 'error' ? <IconWarning size={11} /> : <IconCheck size={11} />}
           </span>
@@ -143,7 +143,7 @@ export default function FeedbackToast() {
               <span className={`flex items-center justify-center w-10 h-10 rounded-xl shrink-0 ${
                 c.tone === 'error'
                   ? 'bg-red-500/15 text-red-400'
-                  : 'bg-gradient-to-br from-[#FF3366] to-[#FF6B6B] text-white shadow-lg shadow-[#FF3366]/25'
+                  : 'bg-gradient-to-br from-[#dc2626] to-[#ef4444] text-white shadow-lg shadow-[#dc2626]/25'
               }`}>
                 {c.tone === 'error'
                   ? <IconWarning size={16} />
@@ -161,7 +161,7 @@ export default function FeedbackToast() {
               {/* Dismiss X */}
               <button
                 onClick={(e) => { e.stopPropagation(); dismissCard(c.id) }}
-                className="w-6 h-6 -mr-1 -mt-1 rounded-full flex items-center justify-center text-[#525252] hover:text-[#FF3366] hover:bg-[#FF3366]/10 transition-colors shrink-0"
+                className="w-6 h-6 -mr-1 -mt-1 rounded-full flex items-center justify-center text-[#525252] hover:text-[#dc2626] hover:bg-[#dc2626]/10 transition-colors shrink-0"
                 aria-label="Dismiss"
               >
                 <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -176,7 +176,7 @@ export default function FeedbackToast() {
                 className={`h-full hush-card-progress ${
                   c.tone === 'error'
                     ? 'bg-gradient-to-r from-red-500 to-red-400'
-                    : 'bg-gradient-to-r from-[#FF3366] to-[#FF6B6B]'
+                    : 'bg-gradient-to-r from-[#dc2626] to-[#ef4444]'
                 }`}
                 style={{ animationDuration: `${c.duration}ms` }}
               />

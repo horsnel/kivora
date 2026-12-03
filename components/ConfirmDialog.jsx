@@ -8,7 +8,7 @@ import { IconClose } from '@/components/Icons'
 // community posts/replies, research history, dashboard saves/messages/
 // goals, chat conversations. No more instant, irreducible deletes.
 //
-// Styled in the HUSH theme (dark card, #FF3366 confirm), keyboard-
+// Styled in the HUSH theme (dark card, #ef4444 confirm), keyboard-
 // accessible: Escape cancels, focus lands on the cancel button first
 // (destructive actions should never confirm on a stray Enter).
 export default function ConfirmDialog({
@@ -60,8 +60,8 @@ export default function ConfirmDialog({
         className="w-full max-w-[360px] bg-[#141414] border border-[#2a2a2a] rounded-2xl p-5 shadow-[0_24px_64px_rgba(0,0,0,0.6)] animate-scale-in"
       >
         <div className="flex items-start justify-between gap-3 mb-2">
-          <div className="w-9 h-9 rounded-full bg-[#FF3366]/12 border border-[#FF3366]/25 flex items-center justify-center shrink-0" aria-hidden="true">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#FF3366" strokeWidth="2" strokeLinecap="round">
+          <div className="w-9 h-9 rounded-full bg-[#ef4444]/12 border border-[#ef4444]/25 flex items-center justify-center shrink-0" aria-hidden="true">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#ef4444" strokeWidth="2" strokeLinecap="round">
               <path d="M3 6h18M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6" />
               <path d="M10 11v6M14 11v6" />
             </svg>
@@ -91,7 +91,7 @@ export default function ConfirmDialog({
               ref={confirmRef}
               onClick={onConfirm}
               disabled={busy}
-              className="flex-1 h-10 rounded-xl bg-[#FF3366] text-caption text-white font-semibold hover:bg-[#e62e5c] transition-colors disabled:opacity-60 flex items-center justify-center gap-2"
+              className="flex-1 h-10 rounded-xl bg-[#ef4444] text-caption text-white font-semibold hover:bg-[#dc2626] transition-colors disabled:opacity-60 flex items-center justify-center gap-2"
             >
               {busy && (
                 <span className="w-3.5 h-3.5 border-2 border-white/40 border-t-white rounded-full animate-spin" aria-hidden="true" />

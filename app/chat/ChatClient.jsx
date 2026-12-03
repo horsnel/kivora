@@ -3667,7 +3667,7 @@ export default function ChatClient() {
                           }`}
                         >
                           {(sessionMeta[s.id]?.pinned ?? s.pinned) ? (
-                            <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" className="inline-block mr-1 -mt-0.5 text-[#FF3366] shrink-0" aria-hidden="true">
+                            <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" className="inline-block mr-1 -mt-0.5 text-[#737373] shrink-0" aria-hidden="true">
                               <path d="M12 17v5" />
                               <path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1Z" />
                             </svg>
@@ -4285,7 +4285,7 @@ export default function ChatClient() {
               {/* v5.28 — toggle the persistent-workspace listing inside the drawer */}
               <button
                 onClick={() => setTermWsOpen((o) => !o)}
-                className={`w-7 h-7 rounded-md flex items-center justify-center transition-colors ${termWsOpen ? 'text-[#FF3366] bg-[#FF3366]/10' : 'text-[#525252] hover:text-white hover:bg-white/[0.06]'} ${aiSuggestion ? '' : 'ml-auto'}`}
+                className={`w-7 h-7 rounded-md flex items-center justify-center transition-colors ${termWsOpen ? 'text-[#f87171] bg-[#f87171]/10' : 'text-[#525252] hover:text-white hover:bg-white/[0.06]'} ${aiSuggestion ? '' : 'ml-auto'}`}
                 title={t('vfs.title')}
                 aria-label={t('vfs.title')}
                 aria-pressed={termWsOpen}
@@ -5107,7 +5107,7 @@ export default function ChatClient() {
                       <img
                         src={attachedContent}
                         alt={attachedFile}
-                        className="w-9 h-9 rounded-md object-cover border border-white/[0.08] group-hover/thumb:border-[#FF3366]/50 transition-colors"
+                        className="w-9 h-9 rounded-md object-cover border border-white/[0.08] group-hover/thumb:border-white/25 transition-colors"
                       />
                       <span className="absolute inset-0 flex items-center justify-center rounded-md bg-black/0 group-hover/thumb:bg-black/30 transition-colors">
                         <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="opacity-0 group-hover/thumb:opacity-100 transition-opacity"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
@@ -6505,7 +6505,7 @@ export default function ChatClient() {
                     <button
                       key={fmt}
                       onClick={() => bubbleExport(fmt)}
-                      className="py-2 rounded-lg bg-white/[0.04] hover:bg-[#FF3366]/15 hover:text-[#FF3366] border border-white/[0.05] hover:border-[#FF3366]/30 text-[10px] font-semibold uppercase text-[#999] transition-colors cursor-pointer"
+                      className="py-2 rounded-lg bg-white/[0.04] hover:bg-white/[0.08] hover:text-white border border-white/[0.05] hover:border-white/[0.15] text-[10px] font-semibold uppercase text-[#999] transition-colors cursor-pointer"
                     >
                       {fmt}
                     </button>
@@ -6601,7 +6601,7 @@ export default function ChatClient() {
                 <span className="tabular-nums">{Math.round(quotaCard.ctxPct)}%</span>
               </div>
               <div className="h-1.5 rounded-full bg-white/[0.08] overflow-hidden">
-                <div className="h-full rounded-full bg-[#FF3366]" style={{ width: `${quotaCard.ctxPct}%` }} />
+                <div className="h-full rounded-full bg-white/[0.30]" style={{ width: `${quotaCard.ctxPct}%` }} />
               </div>
               {!quotaCard.realUsage && (
                 <p className="mt-2 text-[10px] leading-[1.5] text-[#525252]">
@@ -6626,7 +6626,7 @@ export default function ChatClient() {
             className="w-full max-w-[360px] bg-[#141414] border border-[#2a2a2a] rounded-2xl p-5 shadow-[0_24px_64px_rgba(0,0,0,0.6)] animate-scale-in"
           >
             <div className="flex items-start justify-between gap-3 mb-2">
-              <div className="w-9 h-9 rounded-full bg-[#FF3366]/12 border border-[#FF3366]/25 flex items-center justify-center shrink-0 text-[#FF3366]" aria-hidden="true">
+              <div className="w-9 h-9 rounded-full bg-[#dc2626]/12 border border-[#dc2626]/25 flex items-center justify-center shrink-0 text-[#dc2626]" aria-hidden="true">
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                   <path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z" />
                 </svg>
@@ -6665,7 +6665,7 @@ export default function ChatClient() {
                   <button
                     onClick={commitSessionRename}
                     disabled={!sessionRenameValue.trim()}
-                    className="flex-1 h-10 rounded-xl bg-[#FF3366] text-caption text-white font-semibold hover:bg-[#e62e5c] transition-colors disabled:opacity-60"
+                    className="flex-1 h-10 rounded-xl bg-[#dc2626] text-caption text-white font-semibold hover:bg-[#b91c1c] transition-colors disabled:opacity-60"
                   >
                     {t('chat.session.rename_save') || 'Save'}
                   </button>
@@ -6717,7 +6717,7 @@ export default function ChatClient() {
                   </button>
                   <button
                     onClick={() => { const sid = sessionAction.sid; closeSessionAction(); deleteSession(sid) }}
-                    className="w-full h-10 rounded-xl bg-[#FF3366] text-caption text-white font-semibold hover:bg-[#e62e5c] transition-colors flex items-center gap-2.5 px-3 text-left"
+                    className="w-full h-10 rounded-xl bg-[#ef4444] text-caption text-white font-semibold hover:bg-[#dc2626] transition-colors flex items-center gap-2.5 px-3 text-left"
                   >
                     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                       <path d="M3 6h18M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6" />

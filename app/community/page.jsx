@@ -44,7 +44,7 @@ const COMMUNITY_MD_COMPONENTS = {
     )
   },
   a: ({ children, href }) => (
-    <a href={href} target="_blank" rel="noopener noreferrer" className="text-[#FF3366] hover:underline">{children}</a>
+    <a href={href} target="_blank" rel="noopener noreferrer" className="text-[#dc2626] hover:underline">{children}</a>
   ),
 }
 
@@ -60,8 +60,8 @@ function VerifiedBadge({ size = 13, withChip = false }) {
         style={{
           width: size,
           height: size,
-          background: 'linear-gradient(135deg, #FF3366, #ff7a45)',
-          boxShadow: '0 0 6px rgba(255,51,102,0.45)',
+          background: 'linear-gradient(135deg, #dc2626, #ef4444)',
+          boxShadow: '0 0 6px rgba(220,38,38,0.45)',
         }}
         title="Verified by Kivora"
         aria-label="Verified"
@@ -71,7 +71,7 @@ function VerifiedBadge({ size = 13, withChip = false }) {
         </svg>
       </span>
       {withChip && (
-        <span className="text-[9px] font-bold tracking-wider uppercase text-[#FF3366]">Kivora Team</span>
+        <span className="text-[9px] font-bold tracking-wider uppercase text-[#dc2626]">Kivora Team</span>
       )}
     </span>
   )
@@ -662,7 +662,7 @@ export default function CommunityPage() {
               <div className="flex items-center gap-3 text-caption text-[#525252] pt-3 border-t border-[#1a1a1a]">
                 <span className="flex items-center gap-1.5">
                   {selectedPost.author_verified ? (
-                    <span className="w-5 h-5 rounded-full flex items-center justify-center text-[8px] font-bold text-white shrink-0" style={{ background: 'linear-gradient(135deg, #FF3366, #ff7a45)' }}>K</span>
+                    <span className="w-5 h-5 rounded-full flex items-center justify-center text-[8px] font-bold text-white shrink-0" style={{ background: 'linear-gradient(135deg, #dc2626, #ef4444)' }}>K</span>
                   ) : (
                     <IconUser size={12} />
                   )}
@@ -685,7 +685,7 @@ export default function CommunityPage() {
                       <div className="flex-1 min-w-0">
                         <div className="flex items-center gap-2 mb-2">
                           {reply.author_verified ? (
-                            <span className="w-5 h-5 rounded-full flex items-center justify-center text-[8px] font-bold text-white shrink-0" style={{ background: 'linear-gradient(135deg, #FF3366, #ff7a45)' }}>K</span>
+                            <span className="w-5 h-5 rounded-full flex items-center justify-center text-[8px] font-bold text-white shrink-0" style={{ background: 'linear-gradient(135deg, #dc2626, #ef4444)' }}>K</span>
                           ) : (
                             <div className="w-5 h-5 bg-red-600 rounded-full flex items-center justify-center text-[8px] font-bold text-white shrink-0">
                               {(reply.author_name || 'A').slice(0, 1).toUpperCase()}

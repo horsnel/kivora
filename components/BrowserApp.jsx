@@ -99,8 +99,8 @@ const IconSpinner = ({ size = 20, className = '' }) => (
 )
 const KMark = ({ size = 18, className = '' }) => (
   <svg width={size} height={size} viewBox="0 0 32 32" fill="none" className={className} aria-hidden="true">
-    <path d="M16 4L6 24L16 18Z" fill="#FF3366" opacity="0.95" />
-    <path d="M16 4L26 24L16 18Z" fill="#FF3366" opacity="0.55" />
+    <path d="M16 4L6 24L16 18Z" fill="#dc2626" opacity="0.95" />
+    <path d="M16 4L26 24L16 18Z" fill="#dc2626" opacity="0.55" />
   </svg>
 )
 
@@ -752,7 +752,7 @@ export default function BrowserApp({ open, onClose, pending }) {
         ref={panelRef}
         role="application"
         aria-label={t('browser.title')}
-        className={`relative flex flex-col overflow-hidden bg-[#0d0d0d] border-t-2 border-[#FF3366] shadow-[0_-12px_48px_rgba(0,0,0,0.65)] select-none ${
+        className={`relative flex flex-col overflow-hidden bg-[#0d0d0d] border-t-2 border-[#f87171] shadow-[0_-12px_48px_rgba(0,0,0,0.65)] select-none ${
           snap === 'full' && !dragging ? 'rounded-t-none' : 'rounded-t-2xl'
         }`}
         style={{
@@ -778,7 +778,7 @@ export default function BrowserApp({ open, onClose, pending }) {
           onKeyDown={onHandleKeyDown}
           className="group relative shrink-0 h-10 flex items-center justify-center cursor-grab active:cursor-grabbing touch-none outline-none focus-visible:bg-white/[0.04]"
         >
-          <div className={`w-12 h-1.5 rounded-full transition-colors ${dragging ? 'bg-[#FF3366]' : 'bg-white/25 group-hover:bg-white/45'}`} />
+          <div className={`w-12 h-1.5 rounded-full transition-colors ${dragging ? 'bg-[#f87171]' : 'bg-white/25 group-hover:bg-white/45'}`} />
           <span className="absolute left-4 text-[10px] font-semibold uppercase tracking-[0.14em] text-[#525252] hidden sm:block">
             {t('browser.title')}
           </span>
@@ -942,7 +942,7 @@ export default function BrowserApp({ open, onClose, pending }) {
                       },
                       { divider: true },
                       {
-                        icon: isBookmarked ? <IconBmFill size={17} className="text-[#FF3366]" /> : <IconBm size={17} />,
+                        icon: isBookmarked ? <IconBmFill size={17} className="text-[#f87171]" /> : <IconBm size={17} />,
                         label: isBookmarked ? t('browser.remove_bookmark') : t('browser.add_bookmark'),
                         disabled: !activeUrl,
                         act: toggleBookmark,
@@ -969,12 +969,12 @@ export default function BrowserApp({ open, onClose, pending }) {
                           onClick={item.act}
                           disabled={item.disabled}
                           className={`w-full flex items-center gap-3.5 px-4 py-3 text-[13.5px] transition-colors ${
-                            item.on ? 'text-[#FF3366]' : 'text-[#d4d4d4]'
+                            item.on ? 'text-[#f87171]' : 'text-[#d4d4d4]'
                           } ${item.disabled ? 'opacity-40' : 'hover:bg-white/[0.06]'}`}
                         >
                           {item.icon}
                           <span className="flex-1 text-left">{item.label}</span>
-                          {item.on && <span className="w-2 h-2 rounded-full bg-[#FF3366]" />}
+                          {item.on && <span className="w-2 h-2 rounded-full bg-[#f87171]" />}
                         </button>
                       )
                     )}
@@ -983,7 +983,7 @@ export default function BrowserApp({ open, onClose, pending }) {
               )}
             </div>
           </div>
-          {activeTab?.loading && <div className="absolute -bottom-px inset-x-0 h-0.5 bg-[#FF3366] animate-pulse" />}
+          {activeTab?.loading && <div className="absolute -bottom-px inset-x-0 h-0.5 bg-[#f87171] animate-pulse" />}
         </header>
 
         {/* ═══ tab strip ═══ */}
@@ -997,7 +997,7 @@ export default function BrowserApp({ open, onClose, pending }) {
               key={x.id}
               onClick={() => activateTab(x.id)}
               className={`group shrink-0 flex items-center gap-1.5 h-9 max-w-[160px] rounded-xl px-2.5 border transition-colors ${
-                x.id === activeId ? 'bg-[#1c1c1c] border-[#FF3366]/60 text-white' : 'bg-[#141414] border-[#262626] text-[#a3a3a3] hover:text-[#e5e5e5]'
+                x.id === activeId ? 'bg-[#1c1c1c] border-[#f87171]/60 text-white' : 'bg-[#141414] border-[#262626] text-[#a3a3a3] hover:text-[#e5e5e5]'
               }`}
             >
               {x.hist[x.hi] ? (
@@ -1067,11 +1067,11 @@ export default function BrowserApp({ open, onClose, pending }) {
           {/* loading skeleton — no white flash between navigations */}
           {activeTab?.loading && activeUrl && (
             <div className="absolute inset-0 z-10 bg-[#0d0d0d] flex flex-col items-center justify-center gap-4 pointer-events-none">
-              <div className="w-12 h-12 rounded-2xl bg-[#FF3366]/10 border border-[#FF3366]/25 flex items-center justify-center animate-pulse">
+              <div className="w-12 h-12 rounded-2xl bg-[#f87171]/10 border border-[#f87171]/25 flex items-center justify-center animate-pulse">
                 <KMark size={22} />
               </div>
               <div className="w-40 h-1.5 rounded-full bg-white/[0.08] overflow-hidden">
-                <div className="h-full w-1/3 rounded-full bg-[#FF3366]/70 animate-pulse" />
+                <div className="h-full w-1/3 rounded-full bg-[#f87171]/70 animate-pulse" />
               </div>
             </div>
           )}
@@ -1088,7 +1088,7 @@ export default function BrowserApp({ open, onClose, pending }) {
             <div className="absolute inset-0 z-20 bg-[#0d0d0d]">
               {readerState.loading ? (
                 <div className="h-full flex items-center justify-center">
-                  <IconSpinner size={20} className="text-[#FF3366]" />
+                  <IconSpinner size={20} className="text-[#f87171]" />
                 </div>
               ) : readerState.data && !readerState.data.err && readerState.data.html ? (
                 <div className="h-full overflow-y-auto overscroll-contain select-text">
@@ -1102,7 +1102,7 @@ export default function BrowserApp({ open, onClose, pending }) {
                         } catch {}
                       }
                     }}
-                    className="mx-auto max-w-2xl px-5 pt-7 pb-24 [&_h1]:text-[22px] [&_h1]:font-semibold [&_h1]:text-white [&_h1]:mt-7 [&_h1]:mb-3 [&_h2]:text-lg [&_h2]:font-semibold [&_h2]:text-white [&_h2]:mt-6 [&_h2]:mb-2.5 [&_h3]:text-base [&_h3]:font-semibold [&_h3]:text-[#fafafa] [&_h4]:text-sm [&_h4]:font-semibold [&_h4]:text-[#fafafa] [&_h5]:text-sm [&_h5]:font-semibold [&_h5]:text-[#a3a3a3] [&_h6]:text-sm [&_h6]:font-semibold [&_h6]:text-[#737373] [&_p]:text-[15px] [&_p]:leading-7 [&_p]:text-[#d4d4d4] [&_p]:my-3.5 [&_li]:text-[14px] [&_li]:leading-6 [&_li]:text-[#d4d4d4] [&_ul]:list-disc [&_ul]:pl-5 [&_ul]:my-3 [&_ol]:list-decimal [&_ol]:pl-5 [&_ol]:my-3 [&_a]:text-[#FF3366] [&_a]:underline [&_a]:decoration-[#FF3366]/40 [&_img]:rounded-xl [&_img]:my-4 [&_img]:max-w-full [&_img]:h-auto [&_blockquote]:border-l-2 [&_blockquote]:border-[#FF3366]/60 [&_blockquote]:pl-4 [&_blockquote]:my-4 [&_blockquote]:text-[#a3a3a3] [&_pre]:bg-[#111111] [&_pre]:border [&_pre]:border-[#262626] [&_pre]:rounded-xl [&_pre]:p-4 [&_pre]:overflow-x-auto [&_pre]:text-[12px] [&_code]:text-[13px] [&_table]:w-full [&_table]:text-[13px] [&_td]:border-t [&_td]:border-[#262626] [&_td]:px-2 [&_td]:py-1.5 [&_th]:border-t [&_th]:border-[#262626] [&_th]:px-2 [&_th]:py-1.5 [&_th]:text-left [&_figure]:my-5 [&_figcaption]:text-[11px] [&_figcaption]:text-[#525252] [&_figcaption]:text-center [&_figcaption]:mt-2"
+                    className="mx-auto max-w-2xl px-5 pt-7 pb-24 [&_h1]:text-[22px] [&_h1]:font-semibold [&_h1]:text-white [&_h1]:mt-7 [&_h1]:mb-3 [&_h2]:text-lg [&_h2]:font-semibold [&_h2]:text-white [&_h2]:mt-6 [&_h2]:mb-2.5 [&_h3]:text-base [&_h3]:font-semibold [&_h3]:text-[#fafafa] [&_h4]:text-sm [&_h4]:font-semibold [&_h4]:text-[#fafafa] [&_h5]:text-sm [&_h5]:font-semibold [&_h5]:text-[#a3a3a3] [&_h6]:text-sm [&_h6]:font-semibold [&_h6]:text-[#737373] [&_p]:text-[15px] [&_p]:leading-7 [&_p]:text-[#d4d4d4] [&_p]:my-3.5 [&_li]:text-[14px] [&_li]:leading-6 [&_li]:text-[#d4d4d4] [&_ul]:list-disc [&_ul]:pl-5 [&_ul]:my-3 [&_ol]:list-decimal [&_ol]:pl-5 [&_ol]:my-3 [&_a]:text-[#f87171] [&_a]:underline [&_a]:decoration-[#f87171]/40 [&_img]:rounded-xl [&_img]:my-4 [&_img]:max-w-full [&_img]:h-auto [&_blockquote]:border-l-2 [&_blockquote]:border-[#f87171]/60 [&_blockquote]:pl-4 [&_blockquote]:my-4 [&_blockquote]:text-[#a3a3a3] [&_pre]:bg-[#111111] [&_pre]:border [&_pre]:border-[#262626] [&_pre]:rounded-xl [&_pre]:p-4 [&_pre]:overflow-x-auto [&_pre]:text-[12px] [&_code]:text-[13px] [&_table]:w-full [&_table]:text-[13px] [&_td]:border-t [&_td]:border-[#262626] [&_td]:px-2 [&_td]:py-1.5 [&_th]:border-t [&_th]:border-[#262626] [&_th]:px-2 [&_th]:py-1.5 [&_th]:text-left [&_figure]:my-5 [&_figcaption]:text-[11px] [&_figcaption]:text-[#525252] [&_figcaption]:text-center [&_figcaption]:mt-2"
                   >
                     {readerState.data.title && <h1 className="!mt-0">{readerState.data.title}</h1>}
                     <div dangerouslySetInnerHTML={{ __html: readerState.data.html }} />
@@ -1147,11 +1147,11 @@ export default function BrowserApp({ open, onClose, pending }) {
               { icon: <IconHome size={20} />, label: t('browser.home'), act: () => navigate(null) },
               { icon: <IconClock size={20} />, label: t('browser.history'), act: () => setDrawer('history') },
               {
-                icon: isBookmarked ? <IconBmFill size={20} className="text-[#FF3366]" /> : <IconBm size={20} />,
+                icon: isBookmarked ? <IconBmFill size={20} className="text-[#f87171]" /> : <IconBm size={20} />,
                 label: t('browser.bookmarks'),
                 act: () => setDrawer('bookmarks'),
               },
-              { icon: <IconSparkle size={20} className={aiRes?.loading ? 'text-[#FF3366] animate-pulse' : ''} />, label: t('browser.ai.actions'), act: () => setDrawer('ai') },
+              { icon: <IconSparkle size={20} className={aiRes?.loading ? 'text-[#f87171] animate-pulse' : ''} />, label: t('browser.ai.actions'), act: () => setDrawer('ai') },
               { icon: <IconPlus size={20} />, label: `${t('browser.new_tab_short')}${(tabs || []).length > 1 ? ` · ${(tabs || []).length}` : ''}`, act: newTab },
             ].map((b) => (
               <button
@@ -1176,7 +1176,7 @@ export default function BrowserApp({ open, onClose, pending }) {
                 <h2 className="text-sm font-semibold text-white">{drawer === 'ai' ? t('browser.ai.title') : drawer === 'bookmarks' ? t('browser.bookmarks') : t('browser.history')}</h2>
                 <div className="flex items-center gap-2">
                   {drawer === 'history' && history.length > 0 && (
-                    <button type="button" onClick={clearHistory} className="text-[11px] text-[#737373] hover:text-[#FF3366] transition-colors">
+                    <button type="button" onClick={clearHistory} className="text-[11px] text-[#737373] hover:text-[#f87171] transition-colors">
                       {t('browser.clear_history')}
                     </button>
                   )}
@@ -1212,7 +1212,7 @@ export default function BrowserApp({ open, onClose, pending }) {
                               onClick={() => runPageAction(task)}
                               className={`h-10 rounded-xl text-[12.5px] font-medium border transition-colors disabled:opacity-50 ${
                                 aiRes?.task === task
-                                  ? 'bg-[#FF3366]/15 border-[#FF3366]/40 text-white'
+                                  ? 'bg-[#f87171]/15 border-[#f87171]/40 text-white'
                                   : 'bg-[#1a1a1a] border-[#262626] hover:border-[#3a3a3a] text-[#e5e5e5]'
                               }`}
                             >
@@ -1223,7 +1223,7 @@ export default function BrowserApp({ open, onClose, pending }) {
                         <div className="mt-3 min-h-[80px] rounded-xl bg-[#0f0f0f] border border-[#262626] p-4">
                           {aiRes?.loading ? (
                             <div className="flex items-center gap-2.5 text-[12.5px] text-[#737373]">
-                              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" className="animate-spin text-[#FF3366]"><circle cx="12" cy="12" r="9" stroke="currentColor" strokeWidth="2.4" opacity="0.2" /><path d="M21 12a9 9 0 0 0-9-9" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" /></svg>
+                              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" className="animate-spin text-[#f87171]"><circle cx="12" cy="12" r="9" stroke="currentColor" strokeWidth="2.4" opacity="0.2" /><path d="M21 12a9 9 0 0 0-9-9" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" /></svg>
                               {t('browser.ai.running')}
                             </div>
                           ) : aiRes?.error ? (
@@ -1259,7 +1259,7 @@ export default function BrowserApp({ open, onClose, pending }) {
                           type="button"
                           onClick={() => setBookmarks((prev) => prev.filter((x) => x.url !== b.url))}
                           aria-label={t('browser.remove_bookmark')}
-                          className="shrink-0 w-8 h-8 rounded-lg flex items-center justify-center text-[#525252] hover:text-[#FF3366] transition-colors"
+                          className="shrink-0 w-8 h-8 rounded-lg flex items-center justify-center text-[#525252] hover:text-[#f87171] transition-colors"
                         >
                           <IconTrash size={15} />
                         </button>

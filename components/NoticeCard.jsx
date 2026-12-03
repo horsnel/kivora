@@ -65,7 +65,7 @@ export default function NoticeCard({
       >
         <div className="flex items-start justify-between gap-3 mb-2">
           <div
-            className="w-9 h-9 rounded-full bg-[#FF3366]/12 border border-[#FF3366]/25 flex items-center justify-center shrink-0 text-[#FF3366]"
+            className="w-9 h-9 rounded-full bg-white/[0.06] border border-white/[0.10] flex items-center justify-center shrink-0 text-[#a3a3a3]"
             aria-hidden="true"
           >
             {icon || (
@@ -102,7 +102,7 @@ export default function NoticeCard({
               ref={actionRef}
               onClick={onAction}
               disabled={busy}
-              className="flex-1 h-10 rounded-xl bg-[#FF3366] text-caption text-white font-semibold hover:bg-[#e62e5c] transition-colors disabled:opacity-60 flex items-center justify-center gap-2"
+              className="flex-1 h-10 rounded-xl bg-[#dc2626] text-caption text-white font-semibold hover:bg-[#b91c1c] transition-colors disabled:opacity-60 flex items-center justify-center gap-2"
             >
               {busy && (
                 <span className="w-3.5 h-3.5 border-2 border-white/40 border-t-white rounded-full animate-spin" aria-hidden="true" />

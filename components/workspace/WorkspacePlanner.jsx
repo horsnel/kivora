@@ -90,7 +90,7 @@ export default function WorkspacePlanner({ getToken, t, goTo }) {
     return (
       <div className="px-6 py-12 text-center">
         <p className="text-[13.5px] text-[#a3a3a3] leading-relaxed mb-4">{t('vfs.signin')}</p>
-        <a href="/auth" className="inline-block px-5 py-2.5 rounded-xl bg-[#FF3366] text-white text-[13px] font-semibold hover:bg-[#ff4d78] transition-colors">{t('vfs.signin_cta')}</a>
+        <a href="/auth" className="inline-block px-5 py-2.5 rounded-xl bg-[#f87171] text-white text-[13px] font-semibold hover:bg-[#ef4444] transition-colors">{t('vfs.signin_cta')}</a>
       </div>
     )
   }
@@ -101,14 +101,14 @@ export default function WorkspacePlanner({ getToken, t, goTo }) {
   const move = (delta) => setCursor(({ y, m }) => { const nm = m + delta; return { y: y + Math.floor(nm / 12), m: ((nm % 12) + 12) % 12 } })
 
   const KindDot = ({ kind }) => (
-    <span className="w-1.5 h-1.5 rounded-full shrink-0" style={{ background: kind === 'task' ? '#FF3366' : kind === 'project' ? '#38bdf8' : '#facc15' }} />
+    <span className="w-1.5 h-1.5 rounded-full shrink-0" style={{ background: kind === 'task' ? '#f87171' : kind === 'project' ? '#38bdf8' : '#facc15' }} />
   )
 
   return (
     <div className="flex flex-col h-full min-h-0">
       <div className="shrink-0 px-3 pt-1 pb-2 flex items-center gap-1.5">
         {['month', 'upcoming'].map((m) => (
-          <button key={m} type="button" onClick={() => setMode(m)} className={`px-2.5 h-8 rounded-lg border text-[11.5px] font-medium transition-colors ${mode === m ? 'bg-[#FF3366]/15 border-[#FF3366]/40 text-[#FF3366]' : 'bg-[#1c1c1c] border-[#2a2a2a] text-[#e5e5e5] hover:border-[#404040]'}`}>
+          <button key={m} type="button" onClick={() => setMode(m)} className={`px-2.5 h-8 rounded-lg border text-[11.5px] font-medium transition-colors ${mode === m ? 'bg-[#f87171]/15 border-[#f87171]/40 text-[#f87171]' : 'bg-[#1c1c1c] border-[#2a2a2a] text-[#e5e5e5] hover:border-[#404040]'}`}>
             {t(m === 'month' ? 'ws.plan.calendar' : 'ws.plan.upcoming')}
           </button>
         ))}
@@ -128,7 +128,7 @@ export default function WorkspacePlanner({ getToken, t, goTo }) {
       <div className="flex-1 overflow-y-auto overscroll-contain px-2 pb-2">
         {tasks === null && (
           <div className="flex items-center justify-center py-14">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" className="animate-spin text-[#FF3366]"><circle cx="12" cy="12" r="9" stroke="currentColor" strokeWidth="2.4" opacity="0.2" /><path d="M21 12a9 9 0 0 0-9-9" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" /></svg>
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" className="animate-spin text-[#f87171]"><circle cx="12" cy="12" r="9" stroke="currentColor" strokeWidth="2.4" opacity="0.2" /><path d="M21 12a9 9 0 0 0-9-9" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" /></svg>
           </div>
         )}
         {failed && <p className="px-6 py-12 text-center text-[13px] text-[#737373]">{t('ws.error')}</p>}
@@ -150,9 +150,9 @@ export default function WorkspacePlanner({ getToken, t, goTo }) {
                     key={dateStr}
                     type="button"
                     onClick={() => setSelected(isSel ? null : dateStr)}
-                    className={`aspect-square rounded-lg p-1 flex flex-col items-center transition-colors border ${isSel ? 'bg-[#FF3366]/15 border-[#FF3366]/50' : isToday ? 'bg-white/[0.06] border-[#404040]' : 'bg-[#141414] border-[#1f1f1f] hover:border-[#333333]'}`}
+                    className={`aspect-square rounded-lg p-1 flex flex-col items-center transition-colors border ${isSel ? 'bg-[#f87171]/15 border-[#f87171]/50' : isToday ? 'bg-white/[0.06] border-[#404040]' : 'bg-[#141414] border-[#1f1f1f] hover:border-[#333333]'}`}
                   >
-                    <span className={`text-[10.5px] leading-none ${isToday ? 'text-[#FF3366] font-bold' : 'text-[#a3a3a3]'}`}>{day}</span>
+                    <span className={`text-[10.5px] leading-none ${isToday ? 'text-[#f87171] font-bold' : 'text-[#a3a3a3]'}`}>{day}</span>
                     {items.length > 0 && (
                       <span className="flex gap-0.5 mt-1 flex-wrap justify-center max-w-full">
                         {items.slice(0, 3).map((it, j) => <KindDot key={j} kind={it.kind} />)}
@@ -192,7 +192,7 @@ export default function WorkspacePlanner({ getToken, t, goTo }) {
                 <span className="text-[10.5px] text-[#a3a3a3] shrink-0 w-12">{new Date(`${it.date}T12:00:00`).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}</span>
                 <KindDot kind={it.kind} />
                 <span className="flex-1 min-w-0 text-[12.5px] text-[#d4d4d4] truncate">{it.label}</span>
-                {it.date === todayStr && <span className="text-[9px] uppercase font-bold text-[#FF3366] shrink-0">{t('ws.plan.today')}</span>}
+                {it.date === todayStr && <span className="text-[9px] uppercase font-bold text-[#f87171] shrink-0">{t('ws.plan.today')}</span>}
               </button>
             ))}
           </div>

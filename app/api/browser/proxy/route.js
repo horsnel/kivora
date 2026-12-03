@@ -227,13 +227,13 @@ function errorPage(target, reasonKey, lang, opts = {}) {
   const html = `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Kivora Browser</title></head>
 <body style="margin:0;background:#0a0a0a;color:#fafafa;font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;display:flex;align-items:center;justify-content:center;min-height:100vh;padding:24px">
 <div style="max-width:440px;text-align:center">
-<div style="width:52px;height:52px;border-radius:16px;background:#141414;border:1px solid #262626;display:flex;align-items:center;justify-content:center;margin:0 auto 18px"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#FF3366" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M3.5 9h17M3.5 15h17M12 3a15 15 0 0 1 0 18M12 3a15 15 0 0 0 0 18"/></svg></div>
-${status ? `<div style="display:inline-block;padding:2px 10px;border-radius:999px;background:#1c1c1c;border:1px solid #2e2e2e;color:#FF3366;font-size:11px;font-weight:700;letter-spacing:.08em;margin-bottom:12px">HTTP ${status}</div>` : ''}
+<div style="width:52px;height:52px;border-radius:16px;background:#141414;border:1px solid #262626;display:flex;align-items:center;justify-content:center;margin:0 auto 18px"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#f87171" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M3.5 9h17M3.5 15h17M12 3a15 15 0 0 1 0 18M12 3a15 15 0 0 0 0 18"/></svg></div>
+${status ? `<div style="display:inline-block;padding:2px 10px;border-radius:999px;background:#1c1c1c;border:1px solid #2e2e2e;color:#f87171;font-size:11px;font-weight:700;letter-spacing:.08em;margin-bottom:12px">HTTP ${status}</div>` : ''}
 <h1 style="font-size:18px;font-weight:600;margin:0 0 8px">${L.title}</h1>
 <p style="font-size:13px;line-height:1.6;color:#737373;margin:0 0 6px;word-break:break-all">${safe}</p>
 <p style="font-size:12px;color:#525252;margin:0 0 22px">${L[reasonKey] || L.status}</p>
 <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap">
-<a href="${retry}" data-kv-retry="1" style="display:inline-block;padding:10px 22px;border-radius:12px;background:#FF3366;color:#fff;font-size:13px;font-weight:600;text-decoration:none">${L.retry}</a>
+<a href="${retry}" data-kv-retry="1" style="display:inline-block;padding:10px 22px;border-radius:12px;background:#f87171;color:#fff;font-size:13px;font-weight:600;text-decoration:none">${L.retry}</a>
 ${readerBtn}
 <button type="button" data-kv-close="1" style="display:inline-block;padding:10px 22px;border-radius:12px;background:#1a1a1a;border:1px solid #2e2e2e;color:#d4d4d4;font-size:13px;font-weight:600;cursor:pointer">${L.back}</button>
 </div>
@@ -325,7 +325,7 @@ function replayWithBuffer(chunks, reader) {
 function serveSimplifiedView(article, baseUrl, lang, buildHrefFn, opts = {}) {
   const L = ERR_LOCALES[lang] || ERR_LOCALES.en
   const retryHref = opts.retryHref || ''
-  const banner = `<div style="background:#111;border-bottom:1px solid #262626;color:#a3a3a3;font:12px/1.5 system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;padding:10px 16px;display:flex;gap:10px;align-items:center;flex-wrap:wrap"><span style="color:#FF3366;font-weight:700">⚡ Kivora</span><span style="flex:1;min-width:200px">${L.simplified_banner}</span>${retryHref ? `<a href="${escAttr(retryHref)}" style="color:#FF3366;text-decoration:none;font-weight:600;white-space:nowrap">${L.simplified_retry}</a>` : ''}</div>`
+  const banner = `<div style="background:#111;border-bottom:1px solid #262626;color:#a3a3a3;font:12px/1.5 system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;padding:10px 16px;display:flex;gap:10px;align-items:center;flex-wrap:wrap"><span style="color:#f87171;font-weight:700">⚡ Kivora</span><span style="flex:1;min-width:200px">${L.simplified_banner}</span>${retryHref ? `<a href="${escAttr(retryHref)}" style="color:#f87171;text-decoration:none;font-weight:600;white-space:nowrap">${L.simplified_retry}</a>` : ''}</div>`
   const body = `<div style="max-width:720px;margin:0 auto;padding:28px 20px 64px;color:#171717;font:16px/1.7 Georgia,'Times New Roman',serif">${article.html}</div>`
   const title = String(article.title || '').slice(0, 120)
   const html = rewriteHtml(`${title ? `<title>${escAttr(title)}</title>` : ''}${banner}${body}`, baseUrl, buildHrefFn, AGENT_TAG)

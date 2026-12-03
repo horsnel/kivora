@@ -126,7 +126,7 @@ export default function FilePreview({ file, workspace, getToken, t, onClose }) {
       <div className="flex-1 overflow-auto overscroll-contain">
         {state === 'loading' && (
           <div className="flex items-center justify-center py-16">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" className="animate-spin text-[#FF3366]"><circle cx="12" cy="12" r="9" stroke="currentColor" strokeWidth="2.4" opacity="0.2" /><path d="M21 12a9 9 0 0 0-9-9" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" /></svg>
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" className="animate-spin text-[#f87171]"><circle cx="12" cy="12" r="9" stroke="currentColor" strokeWidth="2.4" opacity="0.2" /><path d="M21 12a9 9 0 0 0-9-9" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" /></svg>
           </div>
         )}
 
@@ -165,7 +165,7 @@ export default function FilePreview({ file, workspace, getToken, t, onClose }) {
           <div className="px-6 py-14 text-center">
             <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#3f3f3f" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="mx-auto mb-4"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /><path d="M7 10l5 5 5-5" /><path d="M12 15V3" /></svg>
             <p className="text-[13px] text-[#a3a3a3] leading-relaxed mb-4">{t('ws.preview.binary')}</p>
-            <button type="button" onClick={download} className="px-5 py-2.5 rounded-xl bg-[#FF3366] text-white text-[13px] font-semibold hover:bg-[#ff4d78] transition-colors">{t('vfs.download')}</button>
+            <button type="button" onClick={download} className="px-5 py-2.5 rounded-xl bg-[#f87171] text-white text-[13px] font-semibold hover:bg-[#ef4444] transition-colors">{t('vfs.download')}</button>
           </div>
         )}
       </div>
