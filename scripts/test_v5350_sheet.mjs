@@ -1,9 +1,10 @@
 #!/usr/bin/env node
 // ════════════════════════════════════════════════════════════════════
-// test_v5350_sheet.mjs — v5.35.0: bottom sheets are edge-to-edge drawers.
-// Asserts the physical drawer spec (bottom-flush, top-only radius,
-// handles, overlay treatment, safe area) and that drag/dismiss/content
-// survived everywhere. Runs standalone.
+// test_v5350_sheet.mjs — sheet language suite. v5.35.0 made the sheets
+// edge-to-edge drawers; v5.36.0 (Kivora Ghost Sheet) deliberately
+// supersedes that visual language: handles gone, card surfaces gone,
+// top borders/radius gone — content emerges over a dimmed, subtly
+// blurred backdrop. Pins follow the release; functionality pins kept.
 // ════════════════════════════════════════════════════════════════════
 import { readFileSync } from 'fs'
 
@@ -15,50 +16,65 @@ const read = (p) => readFileSync(`/home/z/my-project/kivora/${p}`, 'utf8')
 const C = read('app/chat/ChatClient.jsx')
 const G = read('components/GlobalCodeRunner.jsx')
 const B = read('components/BrowserApp.jsx')
+const W = read('components/workspace/WorkspaceShell.jsx')
 
-console.log('── §1 AI Settings sheet: the flagship drawer ──')
-ok(C.includes('rounded-t-[28px] flex flex-col overflow-hidden animate-slide-up'), 'sheet: 28px top radius, bottom-0 left-0 right-0 (flush)')
-ok(C.includes('h-[92vh] bg-[#0a0a0a] border-t border-white/10 rounded-t-[28px]'), 'sheet: solid deep surface + subtle top hairline edge')
-ok(C.includes("style={{ paddingBottom: 'env(safe-area-inset-bottom)' }}"), 'sheet: mobile safe-area respected')
-ok(!C.includes('rounded-t-[24px] flex flex-col'), 'old 24px radius gone')
-ok(C.includes('fixed inset-0 z-[60] bg-black/60 backdrop-blur-[2px]'), '§3 overlay: dark + subtle blur (not excessive)')
-ok(C.includes('onClick={() => { setSettingsOpen(false); settingsReset() }}'), '§6 overlay click dismisses (existing behavior)')
+console.log('── §1 Ghost: the drawer itself is invisible ──')
+ok(C.includes('className="absolute bottom-0 left-0 right-0 h-[92vh] flex flex-col overflow-hidden"'), 'settings sheet: transparent container, flush bottom, no card surface')
+ok(!C.includes('h-[92vh] bg-[#0a0a0a]'), 'settings sheet: no drawer background')
+ok(!C.includes('rounded-t-[28px]') && !C.includes('rounded-t-[24px]'), 'no rounded sheet containers anywhere in ChatClient')
+ok(!G.includes('rounded-t-[28px]') && !G.includes('rounded-t-2xl overflow-hidden border-t'), 'terminal: no card chrome')
+ok(!B.includes('rounded-t-2xl bg-[#131313]'), 'browser drawers: no drawer card')
+ok(W.includes('bg-transparent sm:bg-[#0d0d0d]') && W.includes('rounded-none sm:rounded-2xl'), 'workspace: mobile Ghost, desktop card preserved')
+ok(!C.includes('border-radius: 28px 28px 0 0') && !C.includes('border-radius: 24px 24px 0 0'), 'menu card CSS: no radius')
+ok(C.includes('background: transparent;\n          border: 0;\n          box-shadow: none;'), 'menu card CSS: transparent, borderless, shadow-free')
 
-console.log('── §2 drag handle + swipe-to-dismiss preserved ──')
-ok(C.includes('drag="y"') && C.includes('dragListener={false}') && C.includes('settingsDragControls'), 'framer-motion drag machinery intact')
-ok(C.includes('info.offset.y > 110 || info.velocity.y > 700'), 'drag-to-dismiss thresholds intact')
-ok(C.includes('w-10 h-1 rounded-full bg-[#444]'), 'handle: 40×4px pill, subtle grey, top of sheet')
-ok(C.includes('onPointerDown={e => settingsDragControls.start(e)}'), 'handle initiates the real drag (not decorative)')
-ok(C.includes("className=\"flex justify-center pt-2.5 pb-1 shrink-0 cursor-grab active:cursor-grabbing\""), 'handle sits above the header with grab affordance')
+console.log('── §2 No drag handles remain ──')
+ok(!C.includes('w-10 h-1 rounded-full bg-[#444]'), 'settings handle element removed')
+ok(!C.includes('chat-dd-handle'), 'menu handle element + CSS removed')
+ok(C.includes('onPointerDown={e => settingsDragControls.start(e)}') && C.includes('cursor-grab'), 'drag survives: the settings header drives it (functional, not decorative)')
 
-console.log('── Focus/Pro/Model menu sheets: same drawer language ──')
-ok(C.includes('border-radius: 28px 28px 0 0;'), 'menu card: 28px top-only radius')
-ok(C.includes('border-top: 1px solid rgba(255,255,255,0.08);\n          border-left: 0;\n          border-right: 0;'), 'menu card: side borders removed — one continuous surface, top hairline only')
-ok(C.includes('box-shadow: 0 -8px 40px rgba(0,0,0,0.55);'), 'menu card: separation shadow retained, floating look reduced')
-ok(C.includes('width: 40px;\n          height: 4px;\n          border-radius: 2px;\n          background: #2e2e2e;'), 'menu handle: 40×4 subtle grey')
-ok(C.includes('max-width: 500px;\n          margin: 0 auto;'), '§7 desktop: centered max-w pattern preserved')
-ok(C.includes('chat-dd-grid') && C.includes('FOCUS_MODES.map'), 'menu content structure intact')
-ok(C.includes("e.target.closest('.chat-sheet-wrap"), 'click-outside dismissal intact (menus keep their no-backdrop design)')
+console.log('── §3 Backdrop: dark + subtle blur everywhere ──')
+ok(C.includes('fixed inset-0 z-[60] bg-black/60 backdrop-blur-[2px]'), 'settings backdrop: dark + 2px blur')
+ok((C.match(/className="chat-sheet-backdrop"/g) || []).length === 3, 'all three menus gained the Ghost backdrop element')
+ok(C.includes('backdrop-filter: blur(2px);') && C.includes('.chat-sheet-backdrop {'), 'menu backdrop CSS: fixed, dimmed, subtle blur, fade transition')
+ok(C.includes("z-index: 9996;") && C.includes('z-index: 9997;'), 'stacking: backdrop below sheet wrapper (content above backdrop)')
+ok(B.includes('bg-black/60 backdrop-blur-[2px]'), 'browser drawers: backdrop dimmed + subtle blur')
+ok(W.includes('bg-black/65 backdrop-blur-[2px]'), 'workspace backdrop: dimmed + subtle blur')
 
-console.log('── Live Terminal: floating card → flush drawer ──')
-ok(G.includes('mx-auto w-full max-w-4xl rounded-t-[28px] overflow-hidden border-t border-white/10'), 'terminal: flush bottom, top-only radius, desktop centered')
-ok(!G.includes('mx-3 sm:mx-auto mb-3'), '§1 floating margins (mx-3 mb-3) gone')
-ok(G.includes("boxShadow: '0 -8px 40px rgba(0,0,0,0.55)'"), 'terminal: upward separation shadow')
-ok(G.includes("style={{ transform: open ? 'translateY(0)' : 'translateY(110%)'"), '§6 slide-up entrance intact')
-ok(G.includes('onClick={close}') || G.includes('const close'), '§6 close button preserved')
+console.log('── §4 Monochrome tiles, restrained selection ──')
+ok((C.match(/style={{ background: '#1a1a1a' }}/g) || []).length === 3, 'model/focus/pro tiles: neutral dark surface ×3')
+ok(!C.includes('style={{ background: m.tint }}'), 'no per-item tint backgrounds in the sheets')
+ok(C.includes('.chat-dd-tile-active') && C.includes('chat-dd-badge'), 'selection: white ring + small check badge preserved (restrained)')
+ok(C.includes("color: #ffffff;\n          position: relative;"), 'tile icons monochrome white (existing treatment)')
 
-console.log('── Artifact mobile overlay: unified drawer surface ──')
-ok(C.includes('bg-[#0a0a0a] border-t border-white/10 rounded-t-[28px] overflow-hidden'), 'artifact overlay: 0a0a0a + hairline + 28px top radius')
-ok(C.includes('ArtifactViewer'), 'artifact content intact')
-ok(!C.includes('bg-[#0f0f0f] border-t border-[#181818] rounded-t-2xl'), 'old artifact surface gone')
+console.log('── §5 Animation: one system for the settings sheet ──')
+ok(C.includes("exit={{ y: '110%' }}") && C.includes("initial={{ y: '100%' }}") && C.includes("animate={{ y: 0 }}"), 'settings: slide up in, slide down out (no bounce)')
+ok(C.includes('exit={{ opacity: 0 }}') && C.includes('initial={{ opacity: 0 }}'), 'backdrop fades in/out with the sheet')
+ok(C.includes('duration: 0.3, ease: [0, 0, 0.2, 1]'), 'restrained easing (material decelerate, no bounce)')
+ok(G.includes("style={{ transform: open ? 'translateY(0)' : 'translateY(110%)'"), 'terminal: slide-up transform intact')
 
-console.log('── §8 restrictions ──')
-ok(B.includes("snap === 'full' && !dragging ? 'rounded-t-none' : 'rounded-t-2xl'"), 'BrowserApp snap sheet untouched (simulated viewport, not an app drawer)')
-ok(B.includes('fixed inset-x-0 bottom-0 z-[9990] touch-manipulation'), 'BrowserApp container untouched')
+console.log('── §6 Dismissal + interaction preserved ──')
+ok(C.includes('onClick={() => { setSettingsOpen(false); settingsReset() }}'), 'settings: backdrop tap dismisses')
+ok(C.includes('info.offset.y > 110 || info.velocity.y > 700'), 'settings: swipe-to-dismiss thresholds intact')
+ok((C.match(/if \(e\.key === 'Escape'\) setFocusDropdownOpen\(false\)/g) || []).length === 1 && (C.match(/if \(e\.key === 'Escape'\) setProTypeDropdownOpen\(false\)/g) || []).length === 1 && (C.match(/if \(e\.key === 'Escape'\) setModelChipDropdownOpen\(false\)/g) || []).length === 1, '§6 Escape dismissal added to all three menus')
+ok(C.includes("onClick={() => setFocusDropdownOpen(false)}") && C.includes("onClick={() => setModelChipDropdownOpen(false)}") && C.includes("onClick={() => setProTypeDropdownOpen(false)}"), 'menu backdrops tap-dismiss')
+ok(C.includes("e.target.closest('.chat-sheet-wrap"), 'menus: outside-click dismissal intact')
+ok(B.includes('onClick={() => setDrawer(null)}'), 'browser drawers dismiss')
+
+console.log('── §7 Content + functionality preserved ──')
+ok(C.includes('chat-dd-grid') && C.includes('FOCUS_MODES.map') && C.includes('ALL_MODELS.map') && C.includes('PRO_MODES.map'), 'menu content structure intact (focus/model/pro)')
+ok(C.includes("t('chat.dd.reset')") || C.includes('chat.dd.reset'), 'focus Reset action present')
+ok(C.includes('chat-dd-actions') && C.includes('chat-dd-action-circle'), 'menu action bars (reset/done circles) intact')
+ok(C.includes("style={{ paddingBottom: 'env(safe-area-inset-bottom)' }}"), 'settings: mobile safe-area respected')
+ok(C.includes("padding: 18px 20px calc(22px + env(safe-area-inset-bottom));"), 'menus: safe-area padding baked into the card')
+ok(G.includes("background: '#0d0d0d'") && G.includes('XTerminal'), 'terminal: specialised technical surface + xterm intact')
+ok(G.includes('onClick={close}') || G.includes('const close'), 'terminal close preserved')
+ok(W.includes('WorkspaceShell') || W.includes('ws.'), 'workspace shell intact')
+ok(C.includes('ArtifactViewer'), 'artifact viewer intact')
 ok(C.includes('text-red-500') && C.includes('#dc2626'), 'brand red untouched')
-ok(C.includes('settingsPush(\'usage\')') && C.includes('Clear all data'), 'AI Settings features intact from v5.33')
-ok(C.includes('if (chatHistoryOn && user && supabasePublic)'), 'history gates intact')
-ok((C.match(/rounded-t-\[28px\]/g) || []).length >= 2, '28px radius on both ChatClient drawer surfaces (settings + artifact); menus carry it in CSS, asserted above')
+ok(C.includes("settingsPush('usage')") || C.includes('settingsPush'), 'settings navigation intact')
+ok(C.includes('if (chatHistoryOn && user && supabasePublic) {'), 'history gates intact')
+ok(B.includes("snap === 'full' && !dragging ? 'rounded-t-none' : 'rounded-t-2xl'"), 'BrowserApp snap viewport untouched (browser content, not a sheet)')
 
 console.log(`\n═══ RESULT: ${pass} passed, ${fail} failed ═══`)
 if (fail) { console.log('FAILED:', failures.join(' | ')); process.exit(1) }

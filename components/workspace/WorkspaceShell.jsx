@@ -158,7 +158,7 @@ export default function WorkspaceShell({ open, onClose, getToken, t, workspace =
     <div className="fixed inset-0 z-[9996] flex items-end sm:items-center justify-center" role="dialog" aria-modal="true" aria-label={t('ws.title')}>
       <div className="absolute inset-0 bg-black/65 backdrop-blur-[2px]" onClick={onClose} />
 
-      <div className="relative w-full sm:max-w-3xl mx-0 sm:mx-4 mb-0 sm:mb-8 h-[92dvh] sm:h-[80dvh] flex flex-col rounded-t-2xl sm:rounded-2xl bg-[#0d0d0d] border border-[#262626] shadow-2xl shadow-black/70 overflow-hidden">
+      <div className="relative w-full sm:max-w-3xl mx-0 sm:mx-4 mb-0 sm:mb-8 h-[92dvh] sm:h-[80dvh] flex flex-col rounded-none sm:rounded-2xl bg-transparent sm:bg-[#0d0d0d] border-0 sm:border sm:border-[#262626] shadow-none sm:shadow-2xl overflow-hidden">
         {/* header */}
         <div className="shrink-0 flex items-center gap-2.5 px-4 py-3 border-b border-[#262626] bg-[#111111]">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#FF3366" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" className="shrink-0">

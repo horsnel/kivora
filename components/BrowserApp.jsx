@@ -1170,8 +1170,8 @@ export default function BrowserApp({ open, onClose, pending }) {
         {/* ═══ bookmarks / history drawers (scoped to the browser panel) ═══ */}
         {drawer && (
           <div className="absolute inset-0 z-50" role="dialog" aria-modal="true">
-            <div className="absolute inset-0 bg-black/60" onClick={() => setDrawer(null)} />
-            <div className="absolute left-0 right-0 bottom-0 max-h-[70%] flex flex-col rounded-t-2xl bg-[#131313] border-t border-[#2e2e2e] shadow-2xl shadow-black/70">
+            <div className="absolute inset-0 bg-black/60 backdrop-blur-[2px]" onClick={() => setDrawer(null)} />
+            <div className="absolute left-0 right-0 bottom-0 max-h-[70%] flex flex-col">
               <div className="flex items-center justify-between px-5 pt-4 pb-3 border-b border-[#262626]">
                 <h2 className="text-sm font-semibold text-white">{drawer === 'ai' ? t('browser.ai.title') : drawer === 'bookmarks' ? t('browser.bookmarks') : t('browser.history')}</h2>
                 <div className="flex items-center gap-2">

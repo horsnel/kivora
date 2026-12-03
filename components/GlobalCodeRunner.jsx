@@ -153,8 +153,8 @@ export default function GlobalCodeRunner() {
       aria-hidden={!open}
     >
       <div
-        className="mx-auto w-full max-w-4xl rounded-t-[28px] overflow-hidden border-t border-white/10"
-        style={{ background: '#0d0d0d', boxShadow: '0 -8px 40px rgba(0,0,0,0.55)' }}
+        className="mx-auto w-full max-w-4xl overflow-hidden"
+        style={{ background: '#0d0d0d' }}
       >
         {/* Header */}
         <div className="flex items-center justify-between px-4 h-11 border-b border-[#222] bg-[#111]">

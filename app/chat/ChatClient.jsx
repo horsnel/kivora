@@ -1437,7 +1437,9 @@ export default function ChatClient() {
       }
     }
     document.addEventListener('mousedown', handleClick)
-    return () => document.removeEventListener('mousedown', handleClick)
+    function onKey(e) { if (e.key === 'Escape') setFocusDropdownOpen(false) }
+    document.addEventListener('keydown', onKey)
+    return () => { document.removeEventListener('mousedown', handleClick); document.removeEventListener('keydown', onKey) }
   }, [focusDropdownOpen])
 
   // Close pro type dropdown on click outside (v5.30.7: sheet clicks excluded)
@@ -1450,7 +1452,9 @@ export default function ChatClient() {
       }
     }
     document.addEventListener('mousedown', handleClick)
-    return () => document.removeEventListener('mousedown', handleClick)
+    function onKey(e) { if (e.key === 'Escape') setProTypeDropdownOpen(false) }
+    document.addEventListener('keydown', onKey)
+    return () => { document.removeEventListener('mousedown', handleClick); document.removeEventListener('keydown', onKey) }
   }, [proTypeDropdownOpen])
 
   // Close model chip dropdown on click outside (v5.30.7: sheet clicks excluded)
@@ -1463,7 +1467,9 @@ export default function ChatClient() {
       }
     }
     document.addEventListener('mousedown', handleClick)
-    return () => document.removeEventListener('mousedown', handleClick)
+    function onKey(e) { if (e.key === 'Escape') setModelChipDropdownOpen(false) }
+    document.addEventListener('keydown', onKey)
+    return () => { document.removeEventListener('mousedown', handleClick); document.removeEventListener('keydown', onKey) }
   }, [modelChipDropdownOpen])
 
   // v5.30.7 — sheet latch (GlobalCodeRunner mount pattern): once a menu
@@ -3568,7 +3574,7 @@ export default function ChatClient() {
       {artifactPanelOpen && activeArtifact && (
         <div className="fixed inset-0 z-50 lg:hidden">
           <div className="absolute inset-0 bg-black/60" onClick={() => { setArtifactPanelOpen(false); setActiveArtifact(null) }} />
-          <div className="absolute inset-x-0 bottom-0 top-12 bg-[#0a0a0a] border-t border-white/10 rounded-t-[28px] overflow-hidden">
+          <div className="absolute inset-x-0 bottom-0 top-12 overflow-hidden">
             <ArtifactViewer
               artifact={activeArtifact}
               onClose={() => { setArtifactPanelOpen(false); setActiveArtifact(null) }}
@@ -3726,8 +3732,13 @@ export default function ChatClient() {
       </aside>
 
       {/* ── Settings bottom sheet (Claude AI style) — at root level so it's not constrained by sidebar ── */}
+      <AnimatePresence>
       {settingsOpen && (
-        <div
+        <motion.div
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          transition={{ duration: 0.25, ease: 'easeOut' }}
           className="fixed inset-0 z-[60] bg-black/60 backdrop-blur-[2px]"
           onClick={() => { setSettingsOpen(false); settingsReset() }}
         >
@@ -3738,23 +3749,23 @@ export default function ChatClient() {
             dragConstraints={{ top: 0, bottom: 0 }}
             dragElastic={{ top: 0, bottom: 0.55 }}
             onDragEnd={(e, info) => { if (info.offset.y > 110 || info.velocity.y > 700) { setSettingsOpen(false); settingsReset() } }}
-            className="absolute bottom-0 left-0 right-0 h-[92vh] bg-[#0a0a0a] border-t border-white/10 rounded-t-[28px] flex flex-col overflow-hidden animate-slide-up"
+            initial={{ y: '100%' }}
+            animate={{ y: 0 }}
+            exit={{ y: '110%' }}
+            transition={{ duration: 0.3, ease: [0, 0, 0.2, 1] }}
+            className="absolute bottom-0 left-0 right-0 h-[92vh] flex flex-col overflow-hidden"
             style={{ paddingBottom: 'env(safe-area-inset-bottom)' }}
             onClick={e => e.stopPropagation()}
           >
-            {/* Handle bar — swipe down to close (v5.30.44). No close X on
-                the root header anymore: swipe, tap the dimmed backdrop, or
+            {/* Header — Ghost Sheet (v5.36.0): no handle, no card surface;
+                the header row drives the swipe-to-dismiss drag. No close X
+                on the root header: swipe, tap the dimmed backdrop, or
                 press Escape — no way to get trapped. */}
             <div
-              className="flex justify-center pt-2.5 pb-1 shrink-0 cursor-grab active:cursor-grabbing"
+              className="flex items-center justify-center px-4 py-3 relative min-h-[44px] shrink-0 cursor-grab active:cursor-grabbing"
               style={{ touchAction: 'none' }}
               onPointerDown={e => settingsDragControls.start(e)}
             >
-              <div className="w-10 h-1 rounded-full bg-[#444]" />
-            </div>
-
-            {/* Header */}
-            <div className="flex items-center justify-center px-4 py-2 relative min-h-[44px] shrink-0">
               {/* v5.30.44: the root page has NO close X — sub-pages keep
                   their back button for navigation */}
               {settingsCurrentPage !== 'root' && (
@@ -4183,8 +4194,9 @@ export default function ChatClient() {
               </AnimatePresence>
             </div>
           </motion.div>
-        </div>
+        </motion.div>
       )}
+      </AnimatePresence>
 
       {/* Main chat area — h-full + min-h-0 to prevent scroll collapse (research page pattern, commit 40cd66c) */}
       <div className="flex-1 min-h-0 flex flex-col min-w-0">
@@ -5317,12 +5329,19 @@ export default function ChatClient() {
           slide plays both ways — same mount pattern as the terminal. ═══ */}
 {focusSheetMounted && (
         <div
+          className="chat-sheet-backdrop"
+          style={{ opacity: focusDropdownOpen ? 1 : 0, pointerEvents: focusDropdownOpen ? 'auto' : 'none' }}
+          aria-hidden="true"
+          onClick={() => setFocusDropdownOpen(false)}
+        />
+        )}
+{focusSheetMounted && (
+        <div
           className="chat-sheet-wrap"
           style={{ transform: focusDropdownOpen ? 'translateY(0)' : 'translateY(110%)', pointerEvents: focusDropdownOpen ? 'auto' : 'none' }}
           aria-hidden={!focusDropdownOpen}
         >
           <div className="chat-dd-card">
-            <div className="chat-dd-handle" />
             <div className="chat-dd-title">{t('chat.dd.focus')}</div>
             <div className="chat-dd-grid">
               {FOCUS_MODES.map(m => {
@@ -5334,7 +5353,7 @@ export default function ChatClient() {
                     onClick={() => { setFocusMode(m.id); setFocusDropdownOpen(false) }}
                     className="chat-dd-item"
                   >
-                    <span className={`chat-dd-tile${active ? ' chat-dd-tile-active' : ''}`} style={{ background: m.tint }}>
+                    <span className={`chat-dd-tile${active ? ' chat-dd-tile-active' : ''}`} style={{ background: '#1a1a1a' }}>
                       <Icon size={26} />
                       {active && (
                         <span className="chat-dd-badge">
@@ -5364,12 +5383,19 @@ export default function ChatClient() {
 
 {user && modelSheetMounted && (
         <div
+          className="chat-sheet-backdrop"
+          style={{ opacity: modelChipDropdownOpen ? 1 : 0, pointerEvents: modelChipDropdownOpen ? 'auto' : 'none' }}
+          aria-hidden="true"
+          onClick={() => setModelChipDropdownOpen(false)}
+        />
+        )}
+{user && modelSheetMounted && (
+        <div
           className="chat-sheet-wrap"
           style={{ transform: modelChipDropdownOpen ? 'translateY(0)' : 'translateY(110%)', pointerEvents: modelChipDropdownOpen ? 'auto' : 'none' }}
           aria-hidden={!modelChipDropdownOpen}
         >
           <div className="chat-dd-card">
-            <div className="chat-dd-handle" />
             <div className="chat-dd-title">{t('chat.dd.model')}</div>
             <div className="chat-dd-grid">
               {ALL_MODELS.map(m => {
@@ -5389,7 +5415,7 @@ export default function ChatClient() {
                     }}
                     className="chat-dd-item"
                   >
-                    <span className={`chat-dd-tile${active ? ' chat-dd-tile-active' : ''}${locked ? ' chat-dd-tile-locked' : ''}`} style={{ background: m.tint }}>
+                    <span className={`chat-dd-tile${active ? ' chat-dd-tile-active' : ''}${locked ? ' chat-dd-tile-locked' : ''}`} style={{ background: '#1a1a1a' }}>
                       <Icon size={26} />
                       {locked ? (
                         <span className="chat-dd-badge-lock"><IconLock size={9} /></span>
@@ -5421,12 +5447,19 @@ export default function ChatClient() {
 
 {proSheetMounted && (
         <div
+          className="chat-sheet-backdrop"
+          style={{ opacity: proTypeDropdownOpen ? 1 : 0, pointerEvents: proTypeDropdownOpen ? 'auto' : 'none' }}
+          aria-hidden="true"
+          onClick={() => setProTypeDropdownOpen(false)}
+        />
+        )}
+{proSheetMounted && (
+        <div
           className="chat-sheet-wrap"
           style={{ transform: proTypeDropdownOpen ? 'translateY(0)' : 'translateY(110%)', pointerEvents: proTypeDropdownOpen ? 'auto' : 'none' }}
           aria-hidden={!proTypeDropdownOpen}
         >
           <div className="chat-dd-card">
-            <div className="chat-dd-handle" />
             <div className="chat-dd-title">{t('chat.dd.pro')}</div>
             <div className="chat-dd-grid">
               {PRO_MODES.map(m => {
@@ -5438,7 +5471,7 @@ export default function ChatClient() {
                     onClick={() => { setProModeType(m.id); setProTypeDropdownOpen(false) }}
                     className="chat-dd-item"
                   >
-                    <span className={`chat-dd-tile${active ? ' chat-dd-tile-active' : ''}`} style={{ background: m.tint }}>
+                    <span className={`chat-dd-tile${active ? ' chat-dd-tile-active' : ''}`} style={{ background: '#1a1a1a' }}>
                       <Icon size={26} />
                       {active && (
                         <span className="chat-dd-badge">
@@ -5847,27 +5880,31 @@ export default function ChatClient() {
           transition: transform 300ms cubic-bezier(0, 0, 0.2, 1);
         }
 
+        /* v5.36.0 — Ghost Sheet backdrop: dark + subtle blur, fades with the
+           sheet's slide. Sits below the sheet wrapper, dismisses on tap. */
+        .chat-sheet-backdrop {
+          position: fixed;
+          inset: 0;
+          z-index: 9996;
+          background: rgba(0, 0, 0, 0.6);
+          backdrop-filter: blur(2px);
+          -webkit-backdrop-filter: blur(2px);
+          transition: opacity 300ms cubic-bezier(0, 0, 0.2, 1);
+        }
+
         .chat-dd-card {
+          /* v5.36.0 Ghost Sheet: the drawer itself is invisible — no card
+             surface, no border, no radius, no shadow. Content sits directly
+             on the dimmed backdrop; items carry their own neutral surfaces. */
           position: static;
           width: 100%;
           max-width: 500px;
           margin: 0 auto;
-          background: #111111;
-          border-top: 1px solid rgba(255,255,255,0.08);
-          border-left: 0;
-          border-right: 0;
-          border-bottom: 0;
-          border-radius: 28px 28px 0 0;
-          box-shadow: 0 -8px 40px rgba(0,0,0,0.55);
-          padding: 18px 20px 22px;
+          background: transparent;
+          border: 0;
+          box-shadow: none;
+          padding: 18px 20px calc(22px + env(safe-area-inset-bottom));
           overflow: hidden;
-        }
-        .chat-dd-handle {
-          width: 40px;
-          height: 4px;
-          border-radius: 2px;
-          background: #2e2e2e;
-          margin: 0 auto 16px;
         }
         .chat-dd-title {
           text-align: center;

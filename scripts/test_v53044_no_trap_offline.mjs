@@ -37,15 +37,15 @@ console.log('── settings: no close X on root ──')
 ok('circle Close BackButton removed (no variant="circle" close in settings header)', !/variant="circle"/.test(cc))
 ok('sub-page back button kept (settingsPop navigation intact)', /settingsCurrentPage !== 'root' && \(\n                <BackButton\n                  onClick=\{settingsPop\}/.test(cc))
 ok('Escape still fully closes at root (settingsOpen false + reset)', /if \(e.key === 'Escape'\) \{\n        if \(settingsStack.length > 1\) settingsPop\(\)\n        else \{ setSettingsOpen\(false\); settingsReset\(\) \}/.test(cc))
-ok('dimmed backdrop tap still closes', /className="fixed inset-0 z-\[60\] bg-black\/60 backdrop-blur-\[2px\]"\n          onClick=\{\(\) => \{ setSettingsOpen\(false\); settingsReset\(\) \}\}/.test(cc))
+ok('dimmed backdrop tap still closes', cc.includes('className="fixed inset-0 z-[60] bg-black/60 backdrop-blur-[2px]"') && cc.includes('onClick={() => { setSettingsOpen(false); settingsReset() }}'))
 
 // ── 2. swipe-down-to-close (no trap) ────────────────────────────────
 console.log('── swipe-down-to-close ──')
 ok('sheet is motion.div with drag="y"', /<motion.div\n            drag="y"\n            dragListener=\{false\}\n            dragControls=\{settingsDragControls\}/.test(cc))
 ok('drag starts ONLY from the handle (dragListener false + onPointerDown start + touchAction none)', /onPointerDown=\{e => settingsDragControls.start\(e\)\}/.test(cc) && /style=\{\{ touchAction: 'none' \}\}/.test(cc))
 ok('fling/offset threshold dismisses (offset > 110 or velocity > 700)', /info.offset.y > 110 \|\| info.velocity.y > 700/.test(cc))
-ok('handle keeps visual style (w-10 h-1 bg-[#444])', cc.includes('<div className="w-10 h-1 rounded-full bg-[#444]" />'))
-ok('sheet closing tag is </motion.div> (balanced)', /<\/AnimatePresence>\n            <\/div>\n          <\/motion.div>\n        <\/div>\n      \)\}/.test(cc))
+ok('v5.36 Ghost: the drag handle element is gone (header drives the drag)', !cc.includes('w-10 h-1 rounded-full bg-[#444]'))
+ok('sheet closing tag is </motion.div> (balanced)', /<\/AnimatePresence>\n            <\/div>\n          <\/motion.div>\n        <\/motion.div>\n      \)\}\n      <\/AnimatePresence>/.test(cc))
 ok('animate-slide-up: forwards fill removed (drag transform no longer dead-locked)', (() => { const line = (css.match(/\.animate-slide-up \{[^\n]*\}/) || [''])[0]; return line.includes('animation: slideUp 0.35s cubic-bezier(0.32, 0.72, 0, 1); }') && !line.includes('forwards') })())
 ok('useDragControls imported', cc.includes("import { AnimatePresence, motion, useDragControls } from 'framer-motion'"))
 
