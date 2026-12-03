@@ -500,7 +500,9 @@ export default function DashboardPage() {
           <h1 className="font-semibold text-headline tracking-tight">{t('dashboard.title')}</h1>
         </div>
 
-        {/* Stats — credits tile (CreditPill) sits alongside the counters */}
+        {/* Stats — credits tile (CreditPill) sits alongside the counters.
+            v5.33.0: the mockup's uppercase section label pattern. */}
+        <p className="text-[11px] font-bold text-gray-500 uppercase tracking-wider mb-2 ml-2">Overview</p>
         <div className="grid grid-cols-3 sm:grid-cols-3 lg:grid-cols-6 gap-2 sm:gap-3 mb-7">
           {[
             { label: t('dashboard.streak'), value: streakInfo.current > 0 ? `${streakInfo.current}d` : '0d', icon: streakInfo.current > 0 ? 'flame' : null },

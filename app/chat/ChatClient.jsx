@@ -3,7 +3,7 @@ import Link from 'next/link'
 import { useState, useRef, useEffect, useCallback, useMemo } from 'react'
 import { usePathname, useRouter, useSearchParams } from 'next/navigation'
 import { AnimatePresence, motion, useDragControls } from 'framer-motion'
-import { IconSend, IconSpinner, IconCopy, IconCheck, IconChat, IconMenu, IconClose, IconUser, IconMoney, IconLightning, IconCode, IconBulb, IconBook, IconTool, IconGlobe, IconSearch, IconCompass, IconPaperclip, IconDownload, IconLock, IconFile, IconChevronDown, IconChevronRight, IconCpu, IconMicrophone, IconSliders, IconSettings, IconCopy as IconClipboard, IconWrite, IconFilter, IconRobot, IconTarget, IconDatabase, IconStack, IconSpeaker, IconArrowLeft, IconArrowRight, IconCube, IconLink, IconStar, IconThumbsUp, IconThumbsDown, IconRefresh, IconBookmark, IconBookmarkFill, IconQuote, IconTrending, IconVideo, IconEdit, IconShare } from '@/components/Icons'
+import { IconSend, IconSpinner, IconCopy, IconCheck, IconChat, IconMenu, IconClose, IconUser, IconMoney, IconLightning, IconCode, IconBulb, IconBook, IconTool, IconGlobe, IconSearch, IconCompass, IconPaperclip, IconDownload, IconLock, IconFile, IconChevronDown, IconChevronRight, IconCpu, IconMicrophone, IconSliders, IconSettings, IconCopy as IconClipboard, IconWrite, IconFilter, IconRobot, IconTarget, IconDatabase, IconStack, IconSpeaker, IconArrowLeft, IconArrowRight, IconCube, IconLink, IconStar, IconThumbsUp, IconThumbsDown, IconRefresh, IconBookmark, IconBookmarkFill, IconQuote, IconTrending, IconVideo, IconEdit, IconShare, IconClock, IconTrash } from '@/components/Icons'
 import BackButton from '@/components/BackButton'
 import { useSessionTracker } from '@/lib/useSessionTracker'
 import { usePlan } from '@/lib/usePlan'
@@ -1047,6 +1047,14 @@ export default function ChatClient() {
   const [settingsStack, setSettingsStack] = useState(['root']) // Navigation stack: ['root'] | ['root', 'model'] | ['root', 'model', 'effort'] etc
   const [settingsCurrentPage, setSettingsCurrentPage] = useState('root')
   const [settingsSlideDir, setSettingsSlideDir] = useState('push') // 'push' | 'pop'
+  // v5.33.0 — mockup completion: Usage tile (real balance + counts), Chat
+  // History toggle (profiles.chat_history_enabled, honored by every save
+  // path) and the Danger Zone clear-all-data flow.
+  const [chatHistoryOn, setChatHistoryOn] = useState(true)
+  const [creditsBalance, setCreditsBalance] = useState(null)
+  const [creditsPlan, setCreditsPlan] = useState(null)
+  const [usageStats, setUsageStats] = useState(null)
+  const [confirmClearData, setConfirmClearData] = useState(false)
   const [settingsExportFormat, setSettingsExportFormat] = useState('md')
   const [settingsPromptSaved, setSettingsPromptSaved] = useState(false)
   const [settingsExported, setSettingsExported] = useState(false)
@@ -1151,6 +1159,80 @@ export default function ChatClient() {
   }, [])
 
   // Settings navigation helpers with slide direction
+  // v5.33.0 — chat-history flag + credit balance for the settings mockup
+  const loadSettingsExtras = useCallback(async (uid) => {
+    if (!supabasePublic) return
+    try {
+      const { data } = await supabasePublic
+        .from('profiles')
+        .select('chat_history_enabled')
+        .eq('id', uid)
+        .single()
+      if (data) setChatHistoryOn(data.chat_history_enabled !== false)
+    } catch {}
+    try {
+      const { data: { session } } = await supabasePublic.auth.getSession()
+      if (session?.access_token) {
+        const res = await fetch('/api/credits/balance', {
+          headers: { Authorization: `Bearer ${session.access_token}` },
+        })
+        if (res.ok) {
+          const info = await res.json()
+          setCreditsBalance(info.raw_balance ?? null)
+          setCreditsPlan(info.plan?.name || null)
+        }
+      }
+    } catch {}
+  }, [])
+
+  // v5.33.0 — real per-user counts for the Usage sub-page (no fakes)
+  const loadUsageStats = useCallback(async (uid) => {
+    if (!supabasePublic || !uid) return
+    const tables = ['chat_sessions', 'saved_results', 'agent_files', 'projects', 'tasks', 'documents']
+    const entries = await Promise.all(tables.map(async (tb) => {
+      try {
+        const { count } = await supabasePublic.from(tb).select('id', { count: 'exact', head: true }).eq('user_id', uid)
+        return [tb, count ?? 0]
+      } catch { return [tb, null] }
+    }))
+    setUsageStats(Object.fromEntries(entries))
+  }, [])
+
+  // v5.33.0 — Danger Zone: clear every user-owned row (two-step in UI)
+  async function performClearData() {
+    try {
+      const { data: { session } } = await supabasePublic.auth.getSession()
+      if (!session?.access_token) throw new Error('auth')
+      const res = await fetch('/api/account/data', {
+        method: 'DELETE',
+        headers: { Authorization: `Bearer ${session.access_token}` },
+      })
+      if (!res.ok) throw new Error(await res.text().catch(() => 'failed'))
+      showFeedback({ variant: 'toast', message: 'All data cleared. Reloading…' })
+      setTimeout(() => { window.location.reload() }, 1200)
+    } catch {
+      showFeedback({ variant: 'toast', message: 'Could not clear data. Please try again.' })
+    }
+  }
+
+  // v5.33.0 — persist the Chat History toggle (RLS: owner-scoped update)
+  async function setChatHistoryPref(next) {
+    if (!user || !supabasePublic) return
+    const prev = chatHistoryOn
+    setChatHistoryOn(next)
+    try {
+      const { error } = await supabasePublic
+        .from('profiles')
+        .update({ chat_history_enabled: next })
+        .eq('id', user.id)
+      if (error) throw error
+      showFeedback({ variant: 'toast', message: next ? 'Chat history on. New chats will be saved.' : 'Chat history off. New chats will not be saved.' })
+    } catch {
+      setChatHistoryOn(prev)
+      showFeedback({ variant: 'toast', message: 'Could not update the setting. Please try again.' })
+    }
+  }
+
   const settingsPush = useCallback((page) => {
     setSettingsSlideDir('push')
     setSettingsStack(prev => [...prev, page])
@@ -1254,11 +1336,11 @@ export default function ChatClient() {
     if (!supabasePublic) return
     supabasePublic.auth.getUser().then(({ data: { user } }) => {
       setUser(user)
-      if (user) loadHistory(user.id)
+      if (user) { loadHistory(user.id); loadSettingsExtras(user.id) }
     })
     const { data: { subscription } } = supabasePublic.auth.onAuthStateChange((event, session) => {
       setUser(session?.user ?? null)
-      if (session?.user) loadHistory(session.user.id)
+      if (session?.user) { loadHistory(session.user.id); loadSettingsExtras(session.user.id) }
       else setChatHistory([])
     })
     return () => subscription.unsubscribe()
@@ -1859,7 +1941,7 @@ export default function ChatClient() {
     const meta = { ...readChatMeta(), [sid]: { ...(readChatMeta()[sid] || {}), ...patch, ts: Date.now() } }
     writeChatMeta(meta)
     setSessionMeta(meta)
-    if (user && supabasePublic) {
+    if (chatHistoryOn && user && supabasePublic) {
       try {
         await supabasePublic
           .from('chat_sessions')
@@ -2870,7 +2952,7 @@ export default function ChatClient() {
           else delete stampedMsg.feedback
           return stampedMsg
         }).filter(Boolean)
-        supabasePublic
+        if (chatHistoryOn) supabasePublic
           .from('chat_sessions')
           .update({ messages: stamped })
           .eq('id', sessionId)
@@ -3690,6 +3772,8 @@ export default function ChatClient() {
                   {settingsCurrentPage === 'effort' && 'Effort'}
                   {settingsCurrentPage === 'more-models' && 'More models'}
                   {settingsCurrentPage === 'voice' && 'Voice'}
+                  {settingsCurrentPage === 'usage' && 'Usage'}
+                  {settingsCurrentPage === 'history' && 'Chat History'}
                   {settingsCurrentPage === 'prompt' && (t('chat.custom_prompt') || 'System Prompt')}
                 </span>
               )}
@@ -3757,15 +3841,17 @@ export default function ChatClient() {
                         </div>
                       </button>
                       <button
-                        onClick={() => settingsPush('effort')}
+                        onClick={() => { settingsPush('usage'); if (user) loadUsageStats(user.id) }}
                         className="flex-1 bg-[#0a0a0a]/80 backdrop-blur-xl border border-white/5 rounded-3xl p-4 flex flex-col items-center justify-center gap-2 hover:bg-[#111] transition-colors shadow-lg"
                       >
                         <div className="w-8 h-8 rounded-full bg-[#161616] flex items-center justify-center text-gray-400">
                           <IconTarget size={16} />
                         </div>
                         <div className="text-center">
-                          <div className="text-[13px] font-medium text-white">Effort</div>
-                          <div className="text-[10px] text-gray-500 mt-0.5 truncate max-w-full px-1">{(EFFORT_LEVELS.find(l => l.level === effort) || EFFORT_LEVELS[0]).label}</div>
+                          <div className="text-[13px] font-medium text-white">Usage</div>
+                          <div className="text-[10px] text-gray-500 mt-0.5 truncate max-w-full px-1">
+                            {creditsBalance != null ? `${creditsBalance} credits${creditsPlan ? ' · ' + creditsPlan : ''}` : 'Sign in for usage'}
+                          </div>
                         </div>
                       </button>
                     </div>
@@ -3788,6 +3874,42 @@ export default function ChatClient() {
                         <div className="flex items-center gap-2">
                           <span className="text-[13px] text-gray-500">{customSystemPrompt ? 'Custom' : 'Default'}</span>
                           <IconChevronRight size={16} className="text-gray-600" />
+                        </div>
+                      </button>
+                      {/* v5.33.0 — the mockup's Chat History row (was deferred
+                          for lack of a backend; now real, see setChatHistoryPref) */}
+                      <button
+                        onClick={() => settingsPush('history')}
+                        className="w-full flex items-center justify-between p-4 active:bg-[#161616] transition-colors group border-t border-white/5"
+                      >
+                        <div className="flex items-center gap-4">
+                          <div className="w-10 h-10 rounded-2xl bg-gradient-to-b from-[#1a1a1a] to-[#0a0a0a] border border-white/10 flex items-center justify-center shadow-inner group-hover:border-gray-500/30 transition-colors">
+                            <IconClock size={20} className="text-gray-400" />
+                          </div>
+                          <div className="text-left">
+                            <div className="text-[15px] font-medium text-white">Chat History</div>
+                          </div>
+                        </div>
+                        <div className="flex items-center gap-2">
+                          <span className="text-[13px] text-gray-500">{chatHistoryOn ? 'On' : 'Off'}</span>
+                          <IconChevronRight size={16} className="text-gray-600" />
+                        </div>
+                      </button>
+                    </div>
+
+                    {/* v5.33.0 — Danger Zone (mockup): real clear-all-data,
+                        double-confirmed via ConfirmDialog before the API call */}
+                    <p className="text-[11px] font-bold text-gray-500 uppercase tracking-wider mb-2 ml-2">Danger Zone</p>
+                    <div className="bg-[#0a0a0a]/80 backdrop-blur-xl border border-white/5 rounded-3xl overflow-hidden shadow-2xl">
+                      <button
+                        onClick={() => setConfirmClearData(true)}
+                        className="w-full flex items-center justify-between p-4 active:bg-red-500/10 transition-colors text-red-500"
+                      >
+                        <div className="flex items-center gap-4">
+                          <div className="w-10 h-10 flex items-center justify-center">
+                            <IconTrash size={20} />
+                          </div>
+                          <div className="text-[15px] font-medium">Clear all data</div>
                         </div>
                       </button>
                     </div>
@@ -3888,6 +4010,81 @@ export default function ChatClient() {
                         </button>
                       )
                     })}
+                  </div>
+                )}
+
+                {/* ══════ USAGE — v5.33.0, the mockup's deferred tile, now
+                        backed by real data only: the credit balance from
+                        /api/credits/balance and per-table row counts for
+                        the signed-in user. Nothing here is estimated. ══════ */}
+                {settingsCurrentPage === 'usage' && (
+                  <div>
+                    <div className="bg-gradient-to-br from-[#1a1a1a] to-[#0a0a0a] border border-white/10 rounded-3xl p-5 shadow-2xl relative overflow-hidden mb-3">
+                      <div className="absolute -top-10 -right-10 w-32 h-32 bg-red-500/10 blur-3xl rounded-full" />
+                      <div className="flex justify-between items-start mb-4">
+                        <div className="w-10 h-10 rounded-xl bg-red-500/10 border border-red-500/20 text-red-500 flex items-center justify-center">
+                          <IconTarget size={20} />
+                        </div>
+                        {creditsPlan && (
+                          <span className="text-[10px] font-bold text-green-400 bg-green-500/10 px-2 py-1 rounded-full border border-green-500/20 uppercase tracking-wide">{creditsPlan}</span>
+                        )}
+                      </div>
+                      <div className="text-[12px] text-gray-500 font-medium mb-1 uppercase tracking-wide">Credit balance</div>
+                      <div className="text-xl font-bold text-white mb-1">{creditsBalance != null ? creditsBalance : 'Sign in to view usage'}</div>
+                      <div className="text-[12px] text-gray-500">Credits refill with your plan. Workspace files, chats and saved items are counted below.</div>
+                    </div>
+
+                    <p className="text-[11px] font-bold text-gray-500 uppercase tracking-wider mb-2 ml-2">Your data</p>
+                    <div className="bg-[#0a0a0a]/80 backdrop-blur-xl border border-white/5 rounded-3xl overflow-hidden shadow-2xl">
+                      {[
+                        ['Chats', 'chat_sessions'],
+                        ['Saved items', 'saved_results'],
+                        ['Workspace files', 'agent_files'],
+                        ['Projects', 'projects'],
+                        ['Tasks', 'tasks'],
+                        ['Documents', 'documents'],
+                      ].map(([label, key], i) => (
+                        <div key={key} className={`w-full flex items-center justify-between p-4 ${i > 0 ? 'border-t border-white/5' : ''}`}>
+                          <div className="text-[15px] font-medium text-white">{label}</div>
+                          <div className="text-[13px] text-gray-500">{usageStats ? (usageStats[key] ?? '—') : '—'}</div>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+                {/* ══════ CHAT HISTORY — v5.33.0, the mockup's deferred row,
+                        now real: the toggle persists to
+                        profiles.chat_history_enabled and every session
+                        save path (client and server) honors it. ══════ */}
+                {settingsCurrentPage === 'history' && (
+                  <div>
+                    <div className="bg-[#0a0a0a]/80 backdrop-blur-xl border border-white/5 rounded-3xl overflow-hidden shadow-2xl">
+                      <div className="w-full flex items-center justify-between p-4">
+                        <div className="flex items-center gap-4">
+                          <div className="w-10 h-10 rounded-2xl bg-gradient-to-b from-[#1a1a1a] to-[#0a0a0a] border border-white/10 flex items-center justify-center shadow-inner">
+                            <IconClock size={20} className="text-gray-400" />
+                          </div>
+                          <div>
+                            <div className="text-[15px] font-medium text-white">Save chat history</div>
+                            <div className="text-[12px] text-gray-500 mt-0.5">{chatHistoryOn ? 'New chats are saved to your account.' : 'New chats are not being saved.'}</div>
+                          </div>
+                        </div>
+                        <button
+                          role="switch"
+                          aria-checked={chatHistoryOn}
+                          aria-label="Save chat history"
+                          disabled={!user}
+                          onClick={() => setChatHistoryPref(!chatHistoryOn)}
+                          className={`relative w-11 h-6 rounded-full transition-colors shrink-0 disabled:opacity-40 ${chatHistoryOn ? 'bg-red-600' : 'bg-[#2a2a2a]'}`}
+                        >
+                          <span className={`absolute top-0.5 left-0.5 w-5 h-5 rounded-full bg-white transition-transform ${chatHistoryOn ? 'translate-x-5' : ''}`} />
+                        </button>
+                      </div>
+                    </div>
+                    <p className="text-[12px] text-gray-500 mt-3 ml-2 leading-relaxed">
+                      When off, new conversations stay on this device only and are not written to your account. Existing history is kept until you remove it — per-chat from the sidebar, or everything at once in the Danger Zone.
+                    </p>
                   </div>
                 )}
 
@@ -6511,6 +6708,18 @@ export default function ChatClient() {
           v5.31.0 — opens on the CURRENT chat's workspace (identity fix):
           files saved in this conversation are right here; the in-panel
           scope switch reaches the global view. */}
+      {/* v5.33.0 — Danger Zone confirm: the mockup's "Clear all data" row,
+          double-confirmed here before DELETE /api/account/data runs */}
+      <ConfirmDialog
+        open={confirmClearData}
+        title="Clear all data?"
+        message="This permanently deletes your chats, saved items, workspace files, projects, tasks and documents. Your account, plan and credits stay. This cannot be undone."
+        confirmLabel="Clear everything"
+        cancelLabel="Cancel"
+        onConfirm={() => { setConfirmClearData(false); performClearData() }}
+        onCancel={() => setConfirmClearData(false)}
+      />
+
       <WorkspacePanel
         open={wsOpen}
         onClose={() => setWsOpen(false)}

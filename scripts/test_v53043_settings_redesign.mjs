@@ -45,12 +45,12 @@ ok('glass tiles: bg-[#0a0a0a]/80 backdrop-blur-xl border-white/5 rounded-3xl', (
 const rootBlock = cc.slice(cc.indexOf('ROOT — v5.30.43'), cc.indexOf('MODEL SELECTOR'))
 ok('Switch Model → model page', rootBlock.includes("settingsPush('model')") && rootBlock.includes('Switch Model'))
 ok('Voice tile → voice page, live engine · speed', rootBlock.includes("settingsPush('voice')") && rootBlock.includes("'Browser TTS' : (tts.engines?.find(e => e.id === tts.currentEngine)?.name || 'Browser')} · {(tts.speed || 1.0).toFixed(1)}x") && rootBlock.includes('<div className="text-[13px] font-medium text-white">Voice</div>'))
-ok('Effort tile → effort page, live level', rootBlock.includes("settingsPush('effort')") && rootBlock.includes('{(EFFORT_LEVELS.find(l => l.level === effort) || EFFORT_LEVELS[0]).label}'))
+ok('Usage tile → usage page, live balance (mockup; Effort lives on the model page)', rootBlock.includes("settingsPush('usage')") && rootBlock.includes('${creditsBalance} credits'))
 
 console.log('── root: personalization list ──')
 ok('section label Personalization (uppercase tracking-wider)', cc.includes('text-[11px] font-bold text-gray-500 uppercase tracking-wider mb-2 ml-2">Personalization'))
 ok('System Prompt row: tile icon + Default/Custom value + chevron → prompt page', rootBlock.includes("settingsPush('prompt')") && rootBlock.includes('System Prompt</div>') && rootBlock.includes("{customSystemPrompt ? 'Custom' : 'Default'}") && rootBlock.includes('<IconChevronRight size={16} className="text-gray-600" />'))
-ok('mockup rows without real backend NOT faked (no Danger Zone / no runs counter / no history toggle)', !cc.includes('Clear all data') && !cc.includes('15 / 20 Runs') && !cc.includes('>Danger Zone<'))
+ok('mockup rows implemented FOR REAL (v5.33.0): Danger Zone + history toggle present, still no fake run counters', cc.includes('Clear all data') && cc.includes('Danger Zone') && cc.includes('chat_history_enabled') && !cc.includes('15 / 20 Runs'))
 
 // ── 2. header behavior ──────────────────────────────────────────────
 console.log('── header behavior ──')

@@ -383,6 +383,8 @@ export default function ProfilePage() {
 
           {/* Right — Form */}
           <div className="lg:col-span-2">
+            {/* v5.33.0: the mockup's uppercase section label pattern */}
+            <p className="text-[11px] font-bold text-gray-500 uppercase tracking-wider mb-2 ml-2">Account</p>
             <div className="bg-[#0a0a0a]/80 backdrop-blur-xl border border-white/5 rounded-3xl p-6 space-y-5 shadow-2xl">
               {/* Display name */}
               <div>

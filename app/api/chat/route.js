@@ -11,6 +11,18 @@ import { safeJson } from '@/lib/payload'
 import { toolDefs, toolHandlers, TOOL_INSTRUCTIONS, filterToolsByQuery, detectRequiredTool, setToolSandboxConfig } from '@/lib/toolRegistry'
 import { recoverToolCallFromText, stripActionTagToolBlocks } from '@/lib/toolCallRecovery'
 import { buildSystemPrompt } from '@/lib/systemPrompt'
+
+// v5.33.0 — Chat History preference (AI Settings mockup, previously
+// deferred): when the user turns history off, sessions are not written
+// to chat_sessions. Defaults to true; failures default to true.
+async function historyPersistEnabled(admin, uid) {
+  try {
+    const { data } = await admin.from('profiles').select('chat_history_enabled').eq('id', uid).single()
+    return data?.chat_history_enabled !== false
+  } catch {
+    return true
+  }
+}
 import { requireCredits, requireFeatureAccess, refundCredits, CREDIT_COSTS } from '@/lib/credits'
 
 const ALLOWED_MODEL_IDS = ALLOWED_MODELS.map(m => m.id)
@@ -1303,7 +1315,7 @@ async function processChat(req, body, _send, conn) {
 
         // Save session so the greeting shows up in history.
         // Identity comes from the verified JWT (chatUser), never the body.
-        if (chatUser?.id && sessionId) {
+        if (chatUser?.id && sessionId && (await historyPersistEnabled(admin, chatUser.id))) {
           try {
             const { data: session } = await admin
               .from('chat_sessions')
@@ -1475,7 +1487,7 @@ async function processChat(req, body, _send, conn) {
           try { await genRecorder?.fail({ error: 'The reply was interrupted before any content arrived — please send your message again.' }) } catch {}
           return
         }
-        if (chatUser?.id && sessionId) {
+        if (chatUser?.id && sessionId && (await historyPersistEnabled(admin, chatUser.id))) {
           try {
             const { data: session } = await admin
               .from('chat_sessions')
@@ -1539,7 +1551,7 @@ async function processChat(req, body, _send, conn) {
           ...(incompleteArtifact ? { artifactIncomplete: incompleteArtifact } : {}),
           ...(reasoningText ? { reasoning: reasoningText } : {}),
         }
-        if (chatUser?.id && sessionId && !interruptedFinalized) {
+        if (chatUser?.id && sessionId && !interruptedFinalized && (await historyPersistEnabled(admin, chatUser.id))) {
           try {
             const { data: session } = await admin
               .from('chat_sessions')
@@ -2210,7 +2222,7 @@ async function processChat(req, body, _send, conn) {
       // client-supplied body userId.
       // interruptedFinalized: the disconnect guard already saved the partial
       // reply — re-saving here would duplicate the user + assistant rows.
-      if (chatUser?.id && sessionId && !interruptedFinalized) {
+      if (chatUser?.id && sessionId && !interruptedFinalized && (await historyPersistEnabled(admin, chatUser.id))) {
         try {
           // v5.30.60 — read the row being replaced: its messages carry the
           // durable artifacts/checkpoints/reasoning of prior turns that the
@@ -2337,7 +2349,7 @@ async function processChat(req, body, _send, conn) {
     // Save session. Identity comes from the verified JWT (chatUser),
     // never the client-supplied body userId.
     // interruptedFinalized: the disconnect guard already saved (see above).
-    if (chatUser?.id && sessionId && !interruptedFinalized) {
+    if (chatUser?.id && sessionId && !interruptedFinalized && (await historyPersistEnabled(admin, chatUser.id))) {
       try {
         const { data: session } = await admin
           .from('chat_sessions')
