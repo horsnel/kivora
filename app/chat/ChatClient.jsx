@@ -17,6 +17,7 @@ import CodePreviewCard from '@/components/CodePreviewCard'
 import VoiceSettings from '@/components/VoiceSettings'
 import { useVoiceTTS } from '@/hooks/useVoiceTTS'
 import { useTranslation } from '@/components/LanguageProvider'
+import DeleteConfirmCard from '@/components/DeleteConfirmCard'
 import ConfirmDialog from '@/components/ConfirmDialog'
 import { showFeedback } from '@/components/FeedbackToast'
 import { stripMarkdown } from '@/lib/stripMarkdown'
@@ -1896,16 +1897,24 @@ export default function ChatClient() {
     clearSessionPress()
     sessionPressRef.current.timer = setTimeout(() => {
       sessionPressRef.current.longFired = true
-      const meta = sessionMeta[session.id] || {}
-      setSessionAction({
-        sid: session.id,
-        title: meta.title || session.title || chatTitle(session),
-        pinned: !!(meta.pinned ?? session.pinned),
-        starred: !!(meta.starred ?? session.starred),
-      })
-      setSessionRenameMode(false)
-      setSessionRenameValue(meta.title || '')
-      try { navigator.vibrate?.(15) } catch {}
+      // v5.44 — the menu must open no matter what the meta/title shapes do
+      try {
+        const meta = sessionMeta[session.id] || {}
+        setSessionAction({
+          sid: session.id,
+          title: meta.title || session.title || chatTitle(session),
+          pinned: !!(meta.pinned ?? session.pinned),
+          starred: !!(meta.starred ?? session.starred),
+          // anchored at the hold point, clamped inside the viewport
+          top: Math.max(8, Math.min(sessionPressRef.current.y, (window.innerHeight || 800) - 240)),
+          left: Math.max(8, Math.min(sessionPressRef.current.x, (window.innerWidth || 1200) - 200)),
+        })
+        setSessionRenameMode(false)
+        setSessionRenameValue(meta.title || '')
+        try { navigator.vibrate?.(15) } catch {}
+      } catch (err) {
+        console.error('[chat] conversation hold menu failed to open:', err)
+      }
     }, 450)
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [clearSessionPress, sessionMeta])
@@ -6610,134 +6619,106 @@ export default function ChatClient() {
         document.body
       )}
       {sessionAction && createPortal(
-        <div
-          className="fixed inset-0 z-[999] flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm"
-          onMouseDown={(e) => { if (e.target === e.currentTarget) closeSessionAction() }}
-          role="presentation"
-        >
+        <>
+          {/* invisible outside-tap catcher — no dimming, this is a popover */}
+          <div className="fixed inset-0 z-[998]" onPointerDown={closeSessionAction} role="presentation" />
           <div
-            role="dialog"
-            aria-modal="true"
+            id="session-action-card"
+            role="menu"
             aria-label={sessionAction.title}
-            className="w-full max-w-[360px] bg-[#141414] border border-[#2a2a2a] rounded-2xl p-5 shadow-[0_24px_64px_rgba(0,0,0,0.6)] animate-scale-in"
+            className="hush-pop fixed z-[999] w-48 bg-[#141414] border border-[#262626] rounded-xl shadow-2xl py-1 overflow-hidden"
+            style={{ top: sessionAction.top, left: sessionAction.left }}
           >
-            <div className="flex items-start justify-between gap-3 mb-2">
-              <div className="w-9 h-9 rounded-full bg-[#FF3366]/12 border border-[#FF3366]/25 flex items-center justify-center shrink-0 text-[#FF3366]" aria-hidden="true">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                  <path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z" />
-                </svg>
-              </div>
-              <button
-                onClick={closeSessionAction}
-                className="text-[#525252] hover:text-white transition-colors p-1 -m-1"
-                aria-label="Close"
-                tabIndex={-1}
-              >
-                <IconClose size={16} />
-              </button>
-            </div>
-
             {sessionRenameMode ? (
               <>
-                <h3 className="text-body text-white font-semibold leading-snug mb-1.5">{t('chat.session.rename_title') || 'Rename conversation'}</h3>
-                <p className="text-caption text-muted leading-relaxed mb-4">{sessionAction.title}</p>
-                <input
-                  autoFocus
-                  type="text"
-                  value={sessionRenameValue}
-                  onChange={e => setSessionRenameValue(e.target.value)}
-                  onKeyDown={e => { if (e.key === 'Enter') { e.preventDefault(); commitSessionRename() } }}
-                  maxLength={120}
-                  placeholder={t('chat.session.name_placeholder') || 'Conversation name'}
-                  className="w-full h-10 rounded-xl border border-[#2a2a2a] bg-[#1a1a1a] px-3 text-body text-white placeholder-[#525252] outline-none transition-colors mb-4"
-                />
-                <div className="flex gap-2.5">
-                  <button
-                    onClick={closeSessionAction}
-                    className="flex-1 h-10 rounded-xl border border-[#2a2a2a] bg-[#1a1a1a] text-caption text-white font-medium hover:border-[#404040] transition-colors"
-                  >
-                    {t('common.cancel') || 'Cancel'}
-                  </button>
-                  <button
-                    onClick={commitSessionRename}
-                    disabled={!sessionRenameValue.trim()}
-                    className="flex-1 h-10 rounded-xl bg-[#FF3366] text-caption text-white font-semibold hover:bg-[#e62e5c] transition-colors disabled:opacity-60"
-                  >
-                    {t('chat.session.rename_save') || 'Save'}
-                  </button>
+                <div className="px-2 pt-1.5 pb-1">
+                  <input
+                    autoFocus
+                    type="text"
+                    value={sessionRenameValue}
+                    onChange={e => setSessionRenameValue(e.target.value)}
+                    onKeyDown={e => { if (e.key === 'Enter') { e.preventDefault(); commitSessionRename() } }}
+                    maxLength={120}
+                    placeholder={t('chat.session.name_placeholder') || 'Conversation name'}
+                    className="w-full h-8 rounded-lg border border-[#2a2a2a] bg-[#1a1a1a] px-2 text-[13px] text-white placeholder-[#525252] outline-none"
+                  />
                 </div>
+                <button
+                  onClick={commitSessionRename}
+                  disabled={!sessionRenameValue.trim()}
+                  className="w-full flex items-center px-3 py-2.5 text-[13px] text-[#737373] hover:text-white hover:bg-[#1a1a1a] transition-colors text-left disabled:opacity-50"
+                >
+                  <span className="w-6 flex justify-start shrink-0"><IconCheck size={14} className="text-[#737373]" /></span>
+                  <span className="flex-1">{t('chat.session.rename_save') || 'Save'}</span>
+                </button>
+                <button onClick={closeSessionAction} className="w-full flex items-center px-3 py-2.5 text-[13px] text-[#737373] hover:text-white hover:bg-[#1a1a1a] transition-colors text-left">
+                  <span className="w-6 flex justify-start shrink-0"><IconClose size={14} className="text-[#737373]" /></span>
+                  <span className="flex-1">{t('common.cancel') || 'Cancel'}</span>
+                </button>
               </>
             ) : (
               <>
-                <h3 className="text-body text-white font-semibold leading-snug mb-1.5 truncate" title={sessionAction.title}>{sessionAction.title}</h3>
-                <p className="text-caption text-muted leading-relaxed mb-4">{t('chat.session.subtitle') || 'What would you like to do with this conversation?'}</p>
-                <div className="space-y-2">
-                  <button
-                    onClick={toggleSessionPin}
-                    className="w-full h-10 rounded-xl border border-[#2a2a2a] bg-[#1a1a1a] text-caption text-white font-medium hover:border-[#404040] transition-colors flex items-center gap-2.5 px-3 text-left"
-                  >
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-[#737373] shrink-0" aria-hidden="true">
+                <button onClick={toggleSessionPin} className="w-full flex items-center px-3 py-2.5 text-[13px] text-[#737373] hover:text-white hover:bg-[#1a1a1a] transition-colors text-left">
+                  <span className="w-6 flex justify-start shrink-0">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-[#737373]" aria-hidden="true">
                       <path d="M12 17v5" />
                       <path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1Z" />
                     </svg>
-                    {sessionAction.pinned ? (t('chat.session.unpin') || 'Unpin') : (t('chat.session.pin') || 'Pin')}
-                  </button>
-                  <button
-                    onClick={toggleSessionStar}
-                    className="w-full h-10 rounded-xl border border-[#2a2a2a] bg-[#1a1a1a] text-caption text-white font-medium hover:border-[#404040] transition-colors flex items-center gap-2.5 px-3 text-left"
-                  >
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-[#737373] shrink-0" aria-hidden="true">
+                  </span>
+                  <span className="flex-1">{sessionAction.pinned ? (t('chat.session.unpin') || 'Unpin') : (t('chat.session.pin') || 'Pin')}</span>
+                </button>
+                <button onClick={toggleSessionStar} className="w-full flex items-center px-3 py-2.5 text-[13px] text-[#737373] hover:text-white hover:bg-[#1a1a1a] transition-colors text-left">
+                  <span className="w-6 flex justify-start shrink-0">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-[#737373]" aria-hidden="true">
                       <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" />
                     </svg>
-                    {sessionAction.starred ? (t('chat.session.unstar') || 'Unstar') : (t('chat.session.star') || 'Star')}
-                  </button>
-                  <button
-                    onClick={() => setSessionRenameMode(true)}
-                    className="w-full h-10 rounded-xl border border-[#2a2a2a] bg-[#1a1a1a] text-caption text-white font-medium hover:border-[#404040] transition-colors flex items-center gap-2.5 px-3 text-left"
-                  >
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-[#737373] shrink-0" aria-hidden="true">
+                  </span>
+                  <span className="flex-1">{sessionAction.starred ? (t('chat.session.unstar') || 'Unstar') : (t('chat.session.star') || 'Star')}</span>
+                </button>
+                <button onClick={() => setSessionRenameMode(true)} className="w-full flex items-center px-3 py-2.5 text-[13px] text-[#737373] hover:text-white hover:bg-[#1a1a1a] transition-colors text-left">
+                  <span className="w-6 flex justify-start shrink-0">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-[#737373]" aria-hidden="true">
                       <path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z" />
                     </svg>
-                    {t('chat.session.rename') || 'Rename'}
-                  </button>
-                  <button
-                    onClick={shareSession}
-                    className="w-full h-10 rounded-xl border border-[#2a2a2a] bg-[#1a1a1a] text-caption text-white font-medium hover:border-[#404040] transition-colors flex items-center gap-2.5 px-3 text-left"
-                  >
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-[#737373] shrink-0" aria-hidden="true">
+                  </span>
+                  <span className="flex-1">{t('chat.session.rename') || 'Rename'}</span>
+                </button>
+                <button onClick={shareSession} className="w-full flex items-center px-3 py-2.5 text-[13px] text-[#737373] hover:text-white hover:bg-[#1a1a1a] transition-colors text-left">
+                  <span className="w-6 flex justify-start shrink-0">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-[#737373]" aria-hidden="true">
                       <path d="M12 2v13" />
                       <path d="m16 6-4-4-4 4" />
                       <path d="M4 12v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7" />
                     </svg>
-                    {t('chat.session.share') || 'Share'}
-                  </button>
-                  <button
-                    onClick={() => { const sid = sessionAction.sid; closeSessionAction(); deleteSession(sid) }}
-                    className="w-full h-10 rounded-xl bg-red-950/30 border border-red-900/40 text-caption text-red-400 font-semibold hover:bg-red-950/50 transition-colors flex items-center gap-2.5 px-3 text-left"
-                  >
+                  </span>
+                  <span className="flex-1">{t('chat.session.share') || 'Share'}</span>
+                </button>
+                <button
+                  onClick={() => { const sid = sessionAction.sid; closeSessionAction(); deleteSession(sid) }}
+                  className="w-full flex items-center px-3 py-2.5 text-[13px] text-red-500 hover:bg-red-500/10 transition-colors text-left"
+                >
+                  <span className="w-6 flex justify-start shrink-0">
                     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                       <path d="M3 6h18M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6" />
                       <path d="M10 11v6M14 11v6" />
                     </svg>
-                    {t('chat.session.delete') || 'Delete'}
-                  </button>
-                </div>
+                  </span>
+                  <span className="flex-1">{t('chat.session.delete') || 'Delete'}</span>
+                </button>
               </>
             )}
           </div>
-        </div>,
+        </>,
         document.body
       )}
 
-      {/* v5.17 — delete confirmation card */}
-      <ConfirmDialog
+      {/* v5.17 — delete confirmation card (v5.44: compact DNA card) */}
+      <DeleteConfirmCard
         open={!!pendingDelete}
-        title={t('chat.history.delete_confirm') || t('common.delete_confirm_title')}
-        message={t('common.delete_confirm_body')}
-        confirmLabel={t('common.delete_confirm_action')}
-        cancelLabel={t('common.cancel')}
         onConfirm={() => { const p = pendingDelete; setPendingDelete(null); if (p?.sid) performDeleteSession(p.sid) }}
         onCancel={() => setPendingDelete(null)}
+        cancelLabel={t('common.cancel')}
+        confirmLabel={t('common.delete_confirm_action')}
       />
 
       {/* v5.27 — agent workspace panel (persistent AI file system).

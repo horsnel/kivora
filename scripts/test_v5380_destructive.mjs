@@ -35,7 +35,7 @@ ok(F.includes('hover:border-red-900/40 hover:text-red-400'), 'Files empty-trash 
 ok(F.includes("bg-red-950/30 border-red-900/40 text-red-400"), 'Files trash-mode chip: Profile treatment')
 ok(F.includes('hover:text-red-400 hover:bg-white/[0.07]'), 'Files row delete icon hover: coral')
 ok(T.includes('hover:text-red-400') && D.includes('hover:text-red-400') && PR.includes('hover:text-red-400'), 'Tasks/Documents/Projects delete hovers: coral')
-ok(C.includes('bg-red-950/30 border border-red-900/40 text-caption text-red-400 font-semibold hover:bg-red-950/50'), 'Delete-conversation button: Profile treatment')
+ok(C.includes('text-red-500 hover:bg-red-500/10 transition-colors text-left'), 'conversation Delete row: red-500 danger spec (v5.44 DNA card; coral Profile tier superseded for action-card deletes)')
 const B = read('components/BrowserApp.jsx')
 ok((B.match(/hover:text-red-400/g) || []).length >= 2, 'Browser clear-history + remove-bookmark hovers: coral')
 const R = read('app/research/page.jsx')
@@ -46,7 +46,7 @@ ok(T.includes("urgent: '#FF3366'"), 'task urgent priority: untouched (warning, n
 ok(C.includes('tint: \'#FF3366\'') || C.includes("'#FF3366'"), 'chat accents: untouched')
 ok(read('components/NoticeCard.jsx').includes('bg-[#FF3366]'), 'NoticeCard explore CTA: untouched (non-destructive)')
 ok(C.includes('from-[#FF3366]/45'), 'Image Generation card: protected identity intact')
-ok(C.includes("bg-[#FF3366] text-caption text-white font-semibold hover:bg-[#e62e5c]"), 'rename modal confirm: untouched (primary, not destructive)')
+ok(C.includes('<IconCheck size={14} className="text-[#737373]" /></span>') && C.includes('commitSessionRename'), 'rename view: Save is now a DNA row (check icon, v5.44 compact card) — not a destructive surface')
 
 console.log('── §5 Explore card menus (same OutputMenu card as opportunities) ──')
 const E = read('app/explore/page.jsx')

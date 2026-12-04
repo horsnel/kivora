@@ -79,11 +79,17 @@ const files = {
   dashboard: '../app/dashboard/page.jsx',
   chat: '../app/chat/ChatClient.jsx',
 }
-t('all four pages import ConfirmDialog and gate deletes', () => {
+t('all four pages gate deletes (v5.44: chat+research via compact DeleteConfirmCard, community+dashboard via ConfirmDialog)', () => {
   for (const [name, path] of Object.entries(files)) {
     const src = readFileSync(path, 'utf8')
-    assert(src.includes("import ConfirmDialog from '@/components/ConfirmDialog'"), `${name}: import missing`)
-    assert(src.includes('<ConfirmDialog'), `${name}: dialog not mounted`)
+    if (name === 'chat' || name === 'research') {
+      assert(src.includes("import DeleteConfirmCard from '@/components/DeleteConfirmCard'"), `${name}: DeleteConfirmCard import missing`)
+      assert(src.includes('<DeleteConfirmCard'), `${name}: compact delete card not mounted`)
+      assert(src.includes('pendingDelete'), `${name}: confirm gate missing`)
+    } else {
+      assert(src.includes("import ConfirmDialog from '@/components/ConfirmDialog'"), `${name}: import missing`)
+      assert(src.includes('<ConfirmDialog'), `${name}: dialog not mounted`)
+    }
   }
 })
 t('no instant delete buttons remain on community', () => {

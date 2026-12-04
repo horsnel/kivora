@@ -3,7 +3,7 @@ import { useState, useEffect, useRef, useMemo, Suspense, memo, Fragment, Childre
 import { createPortal } from 'react-dom'
 import { useSearchParams, useRouter } from 'next/navigation'
 import { useTranslation } from '@/components/LanguageProvider'
-import ConfirmDialog from '@/components/ConfirmDialog'
+import DeleteConfirmCard from '@/components/DeleteConfirmCard'
 import dynamic from 'next/dynamic'
 import remarkGfm from 'remark-gfm'
 const ReactMarkdown = dynamic(() => import('react-markdown'), { ssr: false })
@@ -569,17 +569,23 @@ function HistoryPill({ item, active, onLoad, onDelete, compact }) {
     clearPress()
     pressTimer.current = setTimeout(() => {
       longPressed.current = true
-      const rect = btnRef.current?.getBoundingClientRect()
-      if (rect) {
-        const CARD_W = 148
-        const left = Math.max(8, Math.min(rect.right - CARD_W, window.innerWidth - CARD_W - 8))
-        // Prefer opening below the pill; flip above when clipped at the bottom
-        const below = rect.bottom + 6
-        const top = below + 96 > window.innerHeight ? Math.max(8, rect.top - 96) : below
-        setMenuPos({ top, left })
+      // v5.44 — never let a geometry hiccup swallow the menu
+      try {
+        const rect = btnRef.current?.getBoundingClientRect()
+        if (rect) {
+          const CARD_W = 148
+          const left = Math.max(8, Math.min(rect.right - CARD_W, window.innerWidth - CARD_W - 8))
+          // Prefer opening below the pill; flip above when clipped at the bottom
+          const below = rect.bottom + 6
+          const top = below + 96 > window.innerHeight ? Math.max(8, rect.top - 96) : below
+          setMenuPos({ top, left })
+        }
+        setMenuOpen(true)
+        try { navigator.vibrate?.(15) } catch {}
+      } catch (err) {
+        setMenuOpen(true)
+        console.error('[research] hold menu failed to position:', err)
       }
-      setMenuOpen(true)
-      try { navigator.vibrate?.(15) } catch {}
     }, LONG_PRESS_MS)
   }
 
@@ -3630,15 +3636,13 @@ function ResearchPageContent() {
         <Lightbox src={previewImage} alt="Attachment preview" onClose={() => setPreviewImage(null)} />
       )}
 
-      {/* v5.17 — delete confirmation card */}
-      <ConfirmDialog
+      {/* v5.17 — delete confirmation card (v5.44: compact DNA card) */}
+      <DeleteConfirmCard
         open={!!pendingDelete}
-        title={t('common.delete_confirm_title')}
-        message={t('common.delete_confirm_body')}
-        confirmLabel={t('common.delete_confirm_action')}
-        cancelLabel={t('common.cancel')}
         onConfirm={() => { const it = pendingDelete; setPendingDelete(null); if (it) performDeleteResearchItem(it) }}
         onCancel={() => setPendingDelete(null)}
+        cancelLabel={t('common.cancel')}
+        confirmLabel={t('common.delete_confirm_action')}
       />
     </main>
   )

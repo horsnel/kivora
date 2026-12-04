@@ -63,7 +63,7 @@ check('450ms long-press timer', chat.includes('sessionPressRef.current.timer = s
 check('press movement cancels (>8px)', /Math\.abs\(e\.clientX - p\.x\) > 8/.test(chat.split('moveSessionPress')[1] || ''))
 check('click after hold is swallowed', chat.includes('sessionClickGuard'))
 check('haptic feedback on hold', /navigator\.vibrate\?\.\(15\)/.test(chat))
-check('card uses ConfirmDialog shell', chat.includes('w-full max-w-[360px] bg-[#141414] border border-[#2a2a2a] rounded-2xl p-5 shadow-[0_24px_64px_rgba(0,0,0,0.6)] animate-scale-in'))
+check('card = compact Currency-DNA popover (v5.44, anchored at the hold point)', chat.includes('hush-pop fixed z-[999] w-48 bg-[#141414] border border-[#262626] rounded-xl shadow-2xl py-1 overflow-hidden') && chat.includes('style={{ top: sessionAction.top, left: sessionAction.left }}'))
 check('Pin option wired', chat.includes('toggleSessionPin'))
 check('Rename option wired (inline mode)', chat.includes('commitSessionRename') && chat.includes('setSessionRenameMode(true)'))
 check('Share option wired (Web Share + clipboard fallback)', chat.includes('navigator.share') && chat.includes('navigator.clipboard.writeText(text)'))
