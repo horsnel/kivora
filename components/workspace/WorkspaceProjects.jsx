@@ -213,7 +213,7 @@ export default function WorkspaceProjects({ getToken, t, goTo, onChanged }) {
                     <svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3.4" strokeLinecap="round"><path d="M20 6L9 17l-5-5" /></svg>
                   </button>
                   <MilestoneTitle m={m} onCommit={(title) => patchProject(detail.id, { milestones: detail.milestones.map((x) => (x.id === m.id ? { ...x, title } : x)) })} />
-                  <button type="button" onClick={() => patchProject(detail.id, { milestones: detail.milestones.filter((x) => x.id !== m.id) })} className="text-[#525252] hover:text-[#FF3366] text-[12px] px-1 opacity-0 group-hover:opacity-100">✕</button>
+                  <button type="button" onClick={() => patchProject(detail.id, { milestones: detail.milestones.filter((x) => x.id !== m.id) })} className="text-[#525252] hover:text-red-400 text-[12px] px-1 opacity-0 group-hover:opacity-100">✕</button>
                 </div>
               ))}
               {!(detail.milestones || []).length && <p className="text-[11px] text-[#525252] px-1 py-1">{t('ws.proj.noMilestones')}</p>}
@@ -253,7 +253,7 @@ export default function WorkspaceProjects({ getToken, t, goTo, onChanged }) {
             {(detail.file_links || []).map((l, i) => (
               <div key={i} className="flex items-center gap-2 px-1 py-1">
                 <span className="flex-1 text-[11.5px] text-[#a3a3a3] truncate font-mono">{l.path}</span>
-                <button type="button" onClick={() => patchProject(detail.id, { file_links: detail.file_links.filter((_, j) => j !== i) })} className="text-[#525252] hover:text-[#FF3366] text-[12px] px-1">✕</button>
+                <button type="button" onClick={() => patchProject(detail.id, { file_links: detail.file_links.filter((_, j) => j !== i) })} className="text-[#525252] hover:text-red-400 text-[12px] px-1">✕</button>
               </div>
             ))}
             {!(detail.file_links || []).length && <p className="text-[11px] text-[#525252] px-1 py-1">{t('ws.proj.noFiles')}</p>}
@@ -261,7 +261,7 @@ export default function WorkspaceProjects({ getToken, t, goTo, onChanged }) {
           </div>
 
           <div className="px-1 pb-2">
-            <button type="button" onClick={() => { setForceDelete(false); setConfirmDel(detail) }} className="text-[11.5px] text-[#737373] hover:text-[#FF3366] transition-colors">
+            <button type="button" onClick={() => { setForceDelete(false); setConfirmDel(detail) }} className="text-[11.5px] text-[#737373] hover:text-red-400 transition-colors">
               {detail.status === 'archived' ? t('ws.proj.delete') : t('ws.proj.archiveOrDelete')}
             </button>
           </div>

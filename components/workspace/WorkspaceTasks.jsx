@@ -140,7 +140,7 @@ export default function WorkspaceTasks({ getToken, t, onChanged }) {
       </button>
       {!compact && <PrioChip p={x.priority} />}
       <DueChip task={x} />
-      <button type="button" onClick={() => setConfirmDel(x)} aria-label={t('vfs.delete')} className="shrink-0 w-7 h-7 rounded-lg flex items-center justify-center text-[#3f3f3f] hover:text-[#FF3366] hover:bg-white/[0.07] transition-colors">
+      <button type="button" onClick={() => setConfirmDel(x)} aria-label={t('vfs.delete')} className="shrink-0 w-7 h-7 rounded-lg flex items-center justify-center text-[#3f3f3f] hover:text-red-400 hover:bg-white/[0.07] transition-colors">
         <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M3 6h18" /><path d="M8 6V4h8v2" /><path d="M6 6l1 14h10l1-14" /></svg>
       </button>
     </div>
@@ -161,7 +161,7 @@ export default function WorkspaceTasks({ getToken, t, onChanged }) {
           <div className="flex items-center justify-between mb-3">
             <h3 className="text-[13.5px] font-semibold text-white">{f.id ? t('ws.task.edit') : t('ws.task.new')}</h3>
             {f.id && (
-              <button type="button" onClick={() => setConfirmDel(f)} className="text-[11px] text-[#FF3366] hover:underline">{t('vfs.delete')}</button>
+              <button type="button" onClick={() => setConfirmDel(f)} className="text-[11px] text-red-400 hover:underline">{t('vfs.delete')}</button>
             )}
           </div>
           <input
@@ -207,7 +207,7 @@ export default function WorkspaceTasks({ getToken, t, onChanged }) {
                     <svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3.4" strokeLinecap="round"><path d="M20 6L9 17l-5-5" /></svg>
                   </button>
                   <span className={`flex-1 text-[12px] truncate ${s.done ? 'text-[#525252] line-through' : 'text-[#d4d4d4]'}`}>{s.title}</span>
-                  <button type="button" onClick={() => setF({ ...f, subtasks: f.subtasks.filter((x2) => x2.id !== s.id) })} className="text-[#525252] hover:text-[#FF3366] text-[12px] px-1">✕</button>
+                  <button type="button" onClick={() => setF({ ...f, subtasks: f.subtasks.filter((x2) => x2.id !== s.id) })} className="text-[#525252] hover:text-red-400 text-[12px] px-1">✕</button>
                 </div>
               ))}
             </div>
@@ -224,7 +224,7 @@ export default function WorkspaceTasks({ getToken, t, onChanged }) {
               {(f.file_links || []).map((l, i) => (
                 <div key={i} className="flex items-center gap-2">
                   <span className="flex-1 text-[11.5px] text-[#a3a3a3] truncate font-mono">{l.path}</span>
-                  <button type="button" onClick={() => setF({ ...f, file_links: f.file_links.filter((_, j) => j !== i) })} className="text-[#525252] hover:text-[#FF3366] text-[12px] px-1">✕</button>
+                  <button type="button" onClick={() => setF({ ...f, file_links: f.file_links.filter((_, j) => j !== i) })} className="text-[#525252] hover:text-red-400 text-[12px] px-1">✕</button>
                 </div>
               ))}
             </div>

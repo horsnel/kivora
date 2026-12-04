@@ -356,7 +356,7 @@ export default function WorkspaceFiles({ getToken, t, workspace, scope, onChange
           <button
             type="button"
             onClick={() => { setTrashMode((v) => !v); setSearch(''); setSearchLive(''); setStarredOnly(false) }}
-            className={`ml-auto px-2.5 h-8 rounded-lg border text-[11.5px] font-medium transition-colors ${trashMode ? 'bg-[#FF3366]/15 border-[#FF3366]/40 text-[#FF3366]' : 'bg-[#1c1c1c] border-[#2a2a2a] text-[#e5e5e5] hover:border-[#404040]'}`}
+            className={`ml-auto px-2.5 h-8 rounded-lg border text-[11.5px] font-medium transition-colors ${trashMode ? 'bg-red-950/30 border-red-900/40 text-red-400' : 'bg-[#1c1c1c] border-[#2a2a2a] text-[#e5e5e5] hover:border-[#404040]'}`}
           >
             {t('ws.files.trash')}
           </button>
@@ -455,7 +455,7 @@ export default function WorkspaceFiles({ getToken, t, workspace, scope, onChange
               <p className="text-[10.5px] text-[#525252] truncate">{f.path} · {t('ws.files.deletedAt', { time: fmtDay(f.deleted_at) })}</p>
             </div>
             <button type="button" onClick={() => restore(f.path)} disabled={busy === f.path} className="shrink-0 px-2.5 h-8 rounded-lg bg-[#1c1c1c] border border-[#2a2a2a] text-[11px] text-[#e5e5e5] hover:border-[#404040] transition-colors disabled:opacity-40">{t('ws.files.restore')}</button>
-            <button type="button" onClick={() => setConfirmDelete({ paths: [f.path], purge: true })} disabled={busy === f.path} className="shrink-0 w-8 h-8 rounded-lg flex items-center justify-center text-[#737373] hover:text-[#FF3366] hover:bg-white/[0.07] transition-colors disabled:opacity-40" aria-label={t('ws.files.deleteForever')}>
+            <button type="button" onClick={() => setConfirmDelete({ paths: [f.path], purge: true })} disabled={busy === f.path} className="shrink-0 w-8 h-8 rounded-lg flex items-center justify-center text-[#737373] hover:text-red-400 hover:bg-white/[0.07] transition-colors disabled:opacity-40" aria-label={t('ws.files.deleteForever')}>
               <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M3 6h18" /><path d="M8 6V4h8v2" /><path d="M6 6l1 14h10l1-14" /></svg>
             </button>
           </div>
@@ -498,7 +498,7 @@ export default function WorkspaceFiles({ getToken, t, workspace, scope, onChange
                   <button type="button" onClick={() => download(f)} disabled={isBusy} aria-label={t('vfs.download')} className="shrink-0 w-7 h-7 rounded-lg flex items-center justify-center text-[#737373] hover:text-white hover:bg-white/[0.07] transition-colors disabled:opacity-40">
                     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 3v13" /><path d="M8 12l4 4 4-4" /><path d="M5 21h14" /></svg>
                   </button>
-                  <button type="button" onClick={() => setConfirmDelete({ paths: [f.path], purge: false })} disabled={isBusy} aria-label={t('vfs.delete')} className="shrink-0 w-7 h-7 rounded-lg flex items-center justify-center text-[#737373] hover:text-[#FF3366] hover:bg-white/[0.07] transition-colors disabled:opacity-40">
+                  <button type="button" onClick={() => setConfirmDelete({ paths: [f.path], purge: false })} disabled={isBusy} aria-label={t('vfs.delete')} className="shrink-0 w-7 h-7 rounded-lg flex items-center justify-center text-[#737373] hover:text-red-400 hover:bg-white/[0.07] transition-colors disabled:opacity-40">
                     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M3 6h18" /><path d="M8 6V4h8v2" /><path d="M6 6l1 14h10l1-14" /></svg>
                   </button>
                 </>
@@ -513,7 +513,7 @@ export default function WorkspaceFiles({ getToken, t, workspace, scope, onChange
         <div className="shrink-0 flex items-center gap-2 px-3 py-2 border-t border-[#262626] bg-[#111111]">
           <span className="text-[11.5px] text-[#a3a3a3]">{t('ws.files.selected', { n: selection.size })}</span>
           <button type="button" onClick={downloadSelected} className="ml-auto px-3 h-8 rounded-lg bg-[#1c1c1c] border border-[#2a2a2a] text-[11.5px] text-[#e5e5e5] font-medium hover:border-[#404040] transition-colors">{t('vfs.download')}</button>
-          <button type="button" onClick={() => setConfirmDelete({ paths: [...selection], purge: false })} className="px-3 h-8 rounded-lg bg-[#FF3366] text-[11.5px] text-white font-semibold hover:bg-[#ff4d78] transition-colors">{t('vfs.delete')}</button>
+          <button type="button" onClick={() => setConfirmDelete({ paths: [...selection], purge: false })} className="px-3 h-8 rounded-lg bg-red-950/30 border border-red-900/40 text-[11.5px] text-red-400 font-semibold hover:bg-red-950/50 transition-colors">{t('vfs.delete')}</button>
         </div>
       )}
 
@@ -521,7 +521,7 @@ export default function WorkspaceFiles({ getToken, t, workspace, scope, onChange
       {trashMode && (files || []).length > 0 && (
         <div className="shrink-0 flex items-center px-3 py-2 border-t border-[#262626] bg-[#111111]">
           <p className="text-[10.5px] text-[#525252]">{t('ws.files.trashHint')}</p>
-          <button type="button" onClick={() => setConfirmDelete({ paths: (files || []).map((f) => f.path), purge: true, allTrash: true })} className="ml-auto px-3 h-8 rounded-lg bg-[#1c1c1c] border border-[#2a2a2a] text-[11.5px] text-[#e5e5e5] font-medium hover:border-[#FF3366]/50 hover:text-[#FF3366] transition-colors">{t('ws.files.emptyTrash')}</button>
+          <button type="button" onClick={() => setConfirmDelete({ paths: (files || []).map((f) => f.path), purge: true, allTrash: true })} className="ml-auto px-3 h-8 rounded-lg bg-[#1c1c1c] border border-[#2a2a2a] text-[11.5px] text-[#e5e5e5] font-medium hover:border-red-900/40 hover:text-red-400 transition-colors">{t('ws.files.emptyTrash')}</button>
         </div>
       )}
 

@@ -1176,7 +1176,7 @@ export default function BrowserApp({ open, onClose, pending }) {
                 <h2 className="text-sm font-semibold text-white">{drawer === 'ai' ? t('browser.ai.title') : drawer === 'bookmarks' ? t('browser.bookmarks') : t('browser.history')}</h2>
                 <div className="flex items-center gap-2">
                   {drawer === 'history' && history.length > 0 && (
-                    <button type="button" onClick={clearHistory} className="text-[11px] text-[#737373] hover:text-[#FF3366] transition-colors">
+                    <button type="button" onClick={clearHistory} className="text-[11px] text-[#737373] hover:text-red-400 transition-colors">
                       {t('browser.clear_history')}
                     </button>
                   )}
@@ -1259,7 +1259,7 @@ export default function BrowserApp({ open, onClose, pending }) {
                           type="button"
                           onClick={() => setBookmarks((prev) => prev.filter((x) => x.url !== b.url))}
                           aria-label={t('browser.remove_bookmark')}
-                          className="shrink-0 w-8 h-8 rounded-lg flex items-center justify-center text-[#525252] hover:text-[#FF3366] transition-colors"
+                          className="shrink-0 w-8 h-8 rounded-lg flex items-center justify-center text-[#525252] hover:text-red-400 transition-colors"
                         >
                           <IconTrash size={15} />
                         </button>

@@ -161,7 +161,7 @@ export default function WorkspaceDocuments({ getToken, t, projects, goTo, onChan
           <button type="button" onClick={() => { setLinkPick((v) => !v) }} className={`px-2 h-7 rounded-lg border text-[10px] font-medium transition-colors shrink-0 max-w-[120px] truncate ${open.project_id ? 'bg-[#FF3366]/15 border-[#FF3366]/40 text-[#FF3366]' : 'bg-[#1c1c1c] border-[#2a2a2a] text-[#a3a3a3]'}`}>
             {linkedProject ? linkedProject.name : t('ws.doc.linkProject')}
           </button>
-          <button type="button" onClick={() => setConfirmDel(open)} aria-label={t('vfs.delete')} className="w-7 h-7 rounded-lg flex items-center justify-center text-[#3f3f3f] hover:text-[#FF3366] hover:bg-white/[0.07] transition-colors shrink-0">
+          <button type="button" onClick={() => setConfirmDel(open)} aria-label={t('vfs.delete')} className="w-7 h-7 rounded-lg flex items-center justify-center text-[#3f3f3f] hover:text-red-400 hover:bg-white/[0.07] transition-colors shrink-0">
             <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M3 6h18" /><path d="M8 6V4h8v2" /><path d="M6 6l1 14h10l1-14" /></svg>
           </button>
         </div>

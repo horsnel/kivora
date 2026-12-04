@@ -11,6 +11,7 @@ import {
 } from '@/components/Icons'
 import ThinkingState, { STAGE_CONFIGS } from '@/components/ThinkingState'
 import NoticeCard from '@/components/NoticeCard'
+import OutputMenu from '@/components/OutputMenu'
 
 const PILL_KEYS = [
   { key: 'make_money',  Icon: IconMoney,  query: 'make money with AI automation 2024' },
@@ -30,6 +31,14 @@ const SUGGESTIONS = [
   'AI content agency for 20 clients',
   'Affiliate blog with Claude writing',
 ]
+
+// v5.38.0 — plain-text snapshot of an explore card for the shared
+// OutputMenu Copy row (the same menu card the opportunity card uses).
+function exploreCardAsText(card) {
+  const title = card.result?.title || card.query || ''
+  const tags = (card.result?.tags || []).join(', ')
+  return [title, tags].filter(Boolean).join('\n')
+}
 
 // NoticeCard titles per error kind — i18n key home.err.<kind> overrides
 // these English fallbacks when the locale file carries a translation.
@@ -310,8 +319,8 @@ export default function HomePage() {
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
                 {cards.map(card => (
+                  <div key={card.slug} className="relative">
                   <button
-                    key={card.slug}
                     onClick={() => router.push(`/explore/${card.slug}`)}
                     className="bg-[#141414] border border-white/[0.06] rounded-xl p-5 sm:p-6 text-left transition-all group hover:-translate-y-0.5 hover:border-white/[0.1] hover:bg-[#161616]"
                   >
@@ -338,6 +347,27 @@ export default function HomePage() {
                       ))}
                     </div>
                   </button>
+                  <div className="absolute top-3 right-3 z-20">
+                    <OutputMenu
+                      direction="down"
+                      align="right"
+                      title={t('menu.actions')}
+                      getText={() => exploreCardAsText(card)}
+                      copyLabel={t('common.copy')}
+                      copiedLabel={t('feedback.copied')}
+                      shareData={() => ({
+                        title: card.result?.title || card.query || 'Kivora',
+                        text: '',
+                        url: `${window.location.origin}/explore/${card.slug}`,
+                      })}
+                      shareLabel={t('menu.share')}
+                      shareFallbackLabel={t('feedback.link_copied')}
+                      errorText={t('export.failed')}
+                      successText={t('feedback.export_done')}
+                      startedText={t('feedback.export_started')}
+                    />
+                  </div>
+                  </div>
                 ))}
               </div>
             </section>

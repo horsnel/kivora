@@ -24,16 +24,20 @@ function check(name, cond) {
 console.log('\n[1] NoticeCard design parity')
 const notice = read('components/NoticeCard.jsx')
 const confirm = read('components/ConfirmDialog.jsx')
+// v5.38.0: the shared shell tokens remain identical; the ACCENT roles are
+// now intentionally different — NoticeCard (non-destructive notice) keeps
+// its pink CTA, ConfirmDialog (destructive) uses the confirmation red.
 for (const token of [
   'fixed inset-0 z-[999] flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm',
   'w-full max-w-[360px] bg-[#141414] border border-[#2a2a2a] rounded-2xl p-5 shadow-[0_24px_64px_rgba(0,0,0,0.6)] animate-scale-in',
-  'w-9 h-9 rounded-full bg-[#FF3366]/12 border border-[#FF3366]/25',
   'text-body text-white font-semibold leading-snug mb-1.5',
   'text-caption text-muted leading-relaxed mb-4',
-  'rounded-xl bg-[#FF3366] text-caption text-white font-semibold hover:bg-[#e62e5c]',
 ]) {
   check(`NoticeCard shares token: ${token.slice(0, 44)}…`, notice.includes(token) && confirm.includes(token))
 }
+check('ConfirmDialog chip: red-500 family', confirm.includes('bg-red-500/10 border border-red-500/25'))
+check('ConfirmDialog CTA: confirmation red', confirm.includes('rounded-xl bg-red-500 text-caption text-white font-semibold hover:bg-red-600'))
+check('NoticeCard CTA: unchanged pink (non-destructive)', notice.includes('rounded-xl bg-[#FF3366]'))
 check('NoticeCard has Escape close', notice.includes("e.key === 'Escape'"))
 check('NoticeCard has alertdialog role', notice.includes('role="alertdialog"'))
 check('ConfirmDialog untouched (still 2-button delete card)', confirm.includes("confirmLabel || 'Delete'"))

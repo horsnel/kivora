@@ -6717,7 +6717,7 @@ export default function ChatClient() {
                   </button>
                   <button
                     onClick={() => { const sid = sessionAction.sid; closeSessionAction(); deleteSession(sid) }}
-                    className="w-full h-10 rounded-xl bg-[#FF3366] text-caption text-white font-semibold hover:bg-[#e62e5c] transition-colors flex items-center gap-2.5 px-3 text-left"
+                    className="w-full h-10 rounded-xl bg-red-950/30 border border-red-900/40 text-caption text-red-400 font-semibold hover:bg-red-950/50 transition-colors flex items-center gap-2.5 px-3 text-left"
                   >
                     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                       <path d="M3 6h18M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6" />

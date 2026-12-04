@@ -9,7 +9,7 @@ import remarkGfm from 'remark-gfm'
 const ReactMarkdown = dynamic(() => import('react-markdown'), { ssr: false })
 import { supabasePublic } from '@/lib/supabase'
 import { streamSSE, createDeltaFlusher } from '@/lib/sseClient'
-import { IconSearch, IconWrite, IconCheck, IconChartBar, IconDna, IconTrending, IconRocket, IconHeart, IconMicroscope, IconWarning, IconLock, IconTrash } from '@/components/Icons'
+import { IconSearch, IconWrite, IconCheck, IconChartBar, IconDna, IconTrending, IconRocket, IconHeart, IconMicroscope, IconWarning, IconLock, IconTrash, IconCopy } from '@/components/Icons'
 import { usePlan } from '@/lib/usePlan'
 import UpgradeCard from '@/components/UpgradeCard'
 import OutputMenu from '@/components/OutputMenu'
@@ -617,6 +617,20 @@ function HistoryPill({ item, active, onLoad, onDelete, compact }) {
           className="hush-pop fixed z-[999] min-w-[148px] bg-[#141414] border border-[#2a2a2a] rounded-xl shadow-2xl overflow-hidden"
           style={{ top: menuPos.top, left: menuPos.left }}
         >
+          <button
+            onClick={() => { try { navigator.clipboard?.writeText(item.query || '') } catch {} ; setMenuOpen(false) }}
+            className="flex items-center gap-2 w-full px-3.5 py-2.5 text-[12px] text-[#d4d4d4] hover:bg-[#1f1f1f] cursor-pointer tracking-[-0.01em]"
+          >
+            <IconCopy size={13} />
+            <span>Copy query</span>
+          </button>
+          <button
+            onClick={() => { setMenuOpen(false); onLoad(item) }}
+            className="flex items-center gap-2 w-full px-3.5 py-2.5 text-[12px] text-[#d4d4d4] hover:bg-[#1f1f1f] cursor-pointer tracking-[-0.01em]"
+          >
+            <IconMicroscope size={13} />
+            <span>Open research</span>
+          </button>
           <button
             onClick={handleDelete}
             className="flex items-center gap-2 w-full px-3.5 py-2.5 text-[12px] text-red-400 hover:bg-[#1f1f1f] cursor-pointer tracking-[-0.01em]"
