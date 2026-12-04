@@ -56,7 +56,7 @@ export function BentoHeroAction({ children, className = '', ...props }) {
  * Compact tile — the mockup's Voice/Usage split-row tile: glass
  * surface, circular chip, centered label + quiet sub-line.
  */
-export function BentoTile({ icon, label, sub, onClick, className = '', as = 'div', ghost = false }) {
+export function BentoTile({ icon, label, sub, onClick, className = '', as = 'div' }) {
   const inner = (
     <>
       <div className="w-8 h-8 rounded-full bg-[#161616] flex items-center justify-center text-gray-400">
@@ -68,11 +68,7 @@ export function BentoTile({ icon, label, sub, onClick, className = '', as = 'div
       </div>
     </>
   )
-  // v5.39.0 — ghost tier: simple statistics sit directly on the page
-  // (tap target + hover affordance kept, surface removed). Default = glass.
-  const cls = ghost
-    ? `p-4 flex flex-col items-center justify-center gap-2 rounded-3xl ${onClick ? 'hover:bg-white/[0.04] active:bg-white/[0.06] cursor-pointer' : ''} transition-colors ${className}`
-    : `bg-[#0a0a0a]/80 backdrop-blur-xl border border-white/5 rounded-3xl p-4 flex flex-col items-center justify-center gap-2 shadow-lg ${onClick ? 'hover:bg-[#111] active:bg-[#161616] cursor-pointer' : ''} transition-colors ${className}`
+  const cls = `bg-[#0a0a0a]/80 backdrop-blur-xl border border-white/5 rounded-3xl p-4 flex flex-col items-center justify-center gap-2 shadow-lg ${onClick ? 'hover:bg-[#111] active:bg-[#161616] cursor-pointer' : ''} transition-colors ${className}`
   if (as === 'button' || onClick) {
     return <button onClick={onClick} className={cls}>{inner}</button>
   }
@@ -80,25 +76,16 @@ export function BentoTile({ icon, label, sub, onClick, className = '', as = 'div
 }
 
 /** Generic glass container — the p-5 card variant (streak/heatmap cards). */
-export function BentoCard({ children, className = '', variant = 'glass' }) {
-  // v5.39.0 — 'borderless': subtle surface, no visible boundary, no depth.
-  const cls = variant === 'borderless'
-    ? `bg-[#0a0a0a]/80 backdrop-blur-xl rounded-3xl p-5 ${className}`
-    : `bg-[#0a0a0a]/80 backdrop-blur-xl border border-white/5 rounded-3xl p-5 shadow-lg ${className}`
+export function BentoCard({ children, className = '' }) {
   return (
-    <div className={cls}>
+    <div className={`bg-[#0a0a0a]/80 backdrop-blur-xl border border-white/5 rounded-3xl p-5 shadow-lg ${className}`}>
       {children}
     </div>
   )
 }
 
 /** Glass list container — the Personalization list wrapper (no padding). */
-export function BentoList({ children, className = '', variant = 'glass' }) {
-  // v5.39.0 — 'ghost': simple lists sit on the page; rows keep their own
-  // hairline dividers and hover states. Default = glass container.
-  if (variant === 'ghost') {
-    return <div className={className}>{children}</div>
-  }
+export function BentoList({ children, className = '' }) {
   return (
     <div className={`bg-[#0a0a0a]/80 backdrop-blur-xl border border-white/5 rounded-3xl overflow-hidden shadow-2xl ${className}`}>
       {children}
