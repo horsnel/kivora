@@ -522,7 +522,7 @@ export default function DashboardPage() {
           </div>
 
           {allTimeSessions.length > 0 && (
-            <div className="bg-[#141414]/60 rounded-2xl p-4 lg:col-span-2">
+            <div className="bg-[#0a0a0a]/80 backdrop-blur-xl rounded-2xl p-4 lg:col-span-2">
               <div className="flex items-center gap-2 mb-2.5">
                 <div className="w-6 h-6 bg-red-600/10 rounded-lg flex items-center justify-center">
                   <IconActivity size={14} className="text-red-400" />
@@ -567,7 +567,7 @@ export default function DashboardPage() {
         {/* v5.40.0 — one coherent statistics surface: consistent icon chip,
             number typography and secondary labels; CreditPill shares the
             hierarchy instead of dangling beside it. Cells deep-link into tabs. */}
-        <div className={`bg-[#141414]/60 rounded-2xl grid grid-cols-2 sm:grid-cols-4 ${isAdmin ? 'lg:grid-cols-5' : ''} mb-6 overflow-hidden`}>
+        <div className={`bg-[#0a0a0a]/80 backdrop-blur-xl rounded-2xl grid grid-cols-2 sm:grid-cols-4 ${isAdmin ? 'lg:grid-cols-5' : ''} mb-6 overflow-hidden`}>
           {[
             { key: 'goals', label: 'Goals', value: goals.length, Icon: IconTarget, tab: 'goals' },
             { key: 'saved', label: t('dashboard.saved'), value: saves.length, Icon: IconBookmark, tab: 'saved' },
