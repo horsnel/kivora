@@ -39,7 +39,7 @@ const cc = read('app/chat/ChatClient.jsx')
 
 // ── 1. the shape morph is dead ──────────────────────────────────────
 console.log('── shape morph dead ──')
-ok('global :focus-visible rule no longer sets border-radius', /:focus-visible \{\n  outline: 2px solid #dc2626;\n  outline-offset: 2px;\n\}/.test(css))
+ok('global :focus-visible rule no longer sets border-radius', /:focus-visible \{\n  outline: 2px solid #FF3366;\n  outline-offset: 2px;\n\}/.test(css))
 ok('buttons/links keep their own 4px radius on the a11y ring', /button:focus-visible,\na:focus-visible \{[\s\S]*?border-radius: 4px;/.test(css))
 ok('input reset rule still in place (outline + box-shadow none)', /input:focus-visible,\ntextarea:focus-visible,\nselect:focus-visible \{\n  outline: none !important;\n  box-shadow: none !important;\n\}/.test(css))
 

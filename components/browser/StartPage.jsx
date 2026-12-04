@@ -1,7 +1,7 @@
 'use client'
 // ════════════════════════════════════════════════════════════════════
 // StartPage — Kivora Browser new-tab surface (v5.24.6)
-// Branded search hero + quick links + recents. HUSH dark, #f87171 accent.
+// Branded search hero + quick links + recents. HUSH dark, #FF3366 accent.
 // ════════════════════════════════════════════════════════════════════
 import { useState } from 'react'
 
@@ -42,21 +42,21 @@ export default function StartPage({ onNavigate, recents, bookmarks, t }) {
       <div className="mx-auto w-full max-w-xl px-5 pt-14 pb-24">
         {/* Brand */}
         <div className="flex flex-col items-center text-center">
-          <div className="w-16 h-16 rounded-2xl bg-[#141414] border border-white/[0.08] flex items-center justify-center shadow-[0_0_40px_rgba(220,38,38,0.15)]">
-            <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#dc2626" strokeWidth="1.6" strokeLinecap="round" aria-hidden="true">
+          <div className="w-16 h-16 rounded-2xl bg-[#141414] border border-white/[0.08] flex items-center justify-center shadow-[0_0_40px_rgba(255,51,102,0.15)]">
+            <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#FF3366" strokeWidth="1.6" strokeLinecap="round" aria-hidden="true">
               <circle cx="12" cy="12" r="9" />
               <path d="M3.5 9h17M3.5 15h17M12 3a15 15 0 0 1 0 18M12 3a15 15 0 0 0 0 18" />
             </svg>
           </div>
           <h1 className="mt-4 text-xl font-semibold tracking-tight text-[#fafafa]">
-            Kivora <span className="text-[#dc2626]">Browser</span>
+            Kivora <span className="text-[#FF3366]">Browser</span>
           </h1>
           <p className="mt-1 text-xs text-[#737373]">{t('browser.tagline')}</p>
         </div>
 
         {/* Omnibox */}
         <form onSubmit={submit} className="mt-7" role="search">
-          <div className="flex items-center gap-2.5 bg-[#141414] border border-white/[0.08] focus-within:border-[#f87171]/60 rounded-2xl px-4 h-12 transition-colors">
+          <div className="flex items-center gap-2.5 bg-[#141414] border border-white/[0.08] focus-within:border-[#FF3366]/60 rounded-2xl px-4 h-12 transition-colors">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#737373" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
               <circle cx="11" cy="11" r="7" />
               <path d="m20 20-3.5-3.5" />
@@ -86,7 +86,7 @@ export default function StartPage({ onNavigate, recents, bookmarks, t }) {
             >
               <span className="w-9 h-9 rounded-lg bg-[#1a1a1a] border border-white/[0.06] flex items-center justify-center overflow-hidden">
                 {imgErr[l.url] ? (
-                  <span className="text-xs font-bold text-[#f87171]">{l.name[0]}</span>
+                  <span className="text-xs font-bold text-[#FF3366]">{l.name[0]}</span>
                 ) : (
                   <img
                     src={faviconFor(l.url)}

@@ -68,7 +68,7 @@ function TreeNode({ node, depth = 0 }) {
         className={`w-full text-left flex items-baseline gap-1.5 py-[3px] pr-2 font-mono text-[11.5px] leading-tight hover:bg-white/[0.04] rounded transition-colors ${kids ? 'cursor-pointer' : 'cursor-default'}`}
       >
         <span className="w-3 shrink-0 text-[#525252]">{kids ? (open ? '▾' : '▸') : ''}</span>
-        <span className="text-[#f87171]/90">{node.tag}</span>
+        <span className="text-[#FF3366]/90">{node.tag}</span>
         {node.id && <span className="text-[#8ab4f8]">#{node.id}</span>}
         {node.cls && <span className="text-[#4ade80]">.{node.cls.split(' ').filter(Boolean).slice(0, 3).join('.')}</span>}
         {node.text && <span className="text-[#a3a3a3] truncate max-w-[200px]">{node.text}</span>}
@@ -160,7 +160,7 @@ export default function DevToolsDock({
     >
       {label}
       {badge ? (
-        <span className="ml-1.5 inline-block min-w-[16px] px-1 rounded-full bg-[#f87171]/15 text-[#f87171] text-[9.5px] font-bold tabular-nums align-middle">
+        <span className="ml-1.5 inline-block min-w-[16px] px-1 rounded-full bg-[#FF3366]/15 text-[#FF3366] text-[9.5px] font-bold tabular-nums align-middle">
           {badge > 99 ? '99+' : badge}
         </span>
       ) : null}
@@ -205,7 +205,7 @@ export default function DevToolsDock({
             aria-label={t('bdt.find')}
           />
           {state.findCount != null && (
-            <span className="absolute -right-1 -top-1.5 px-1 rounded-full bg-[#f87171] text-white text-[9px] font-bold tabular-nums">{state.findCount}</span>
+            <span className="absolute -right-1 -top-1.5 px-1 rounded-full bg-[#FF3366] text-white text-[9px] font-bold tabular-nums">{state.findCount}</span>
           )}
         </div>
         {/* element picker crosshair */}
@@ -216,7 +216,7 @@ export default function DevToolsDock({
           title={t('bdt.pick')}
           aria-label={t('bdt.pick')}
           className={`shrink-0 w-8 h-8 rounded-lg flex items-center justify-center transition-colors disabled:opacity-40 ${
-            state.pickerOn ? 'bg-[#f87171]/15 text-[#f87171]' : 'text-[#737373] hover:text-white hover:bg-white/[0.06]'
+            state.pickerOn ? 'bg-[#FF3366]/15 text-[#FF3366]' : 'text-[#737373] hover:text-white hover:bg-white/[0.06]'
           }`}
         >
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
@@ -260,7 +260,7 @@ export default function DevToolsDock({
                 onSubmit={(e) => { e.preventDefault(); runEval(evalInput) }}
                 className="shrink-0 flex items-center gap-2 px-3 py-2 border-t border-[#262626] bg-[#111111]"
               >
-                <span className="text-[#f87171] font-mono text-[13px] font-bold">›</span>
+                <span className="text-[#FF3366] font-mono text-[13px] font-bold">›</span>
                 <input
                   ref={evalRef}
                   type="text"
@@ -289,7 +289,7 @@ export default function DevToolsDock({
                 <button
                   type="button"
                   onClick={onClearConsole}
-                  className="shrink-0 text-[10.5px] text-[#525252] hover:text-[#f87171] transition-colors"
+                  className="shrink-0 text-[10.5px] text-[#525252] hover:text-[#FF3366] transition-colors"
                 >
                   {t('bdt.clear')}
                 </button>
@@ -334,8 +334,8 @@ export default function DevToolsDock({
                 <>
                   <TreeNode node={state.tree} />
                   {state.picked && (
-                    <div className="mt-3 rounded-xl bg-[#141414] border border-[#f87171]/25 p-3">
-                      <div className="text-[10px] uppercase tracking-wider text-[#f87171] mb-1.5">{t('bdt.picked')}</div>
+                    <div className="mt-3 rounded-xl bg-[#141414] border border-[#FF3366]/25 p-3">
+                      <div className="text-[10px] uppercase tracking-wider text-[#FF3366] mb-1.5">{t('bdt.picked')}</div>
                       <pre className="font-mono text-[10.5px] text-[#d4d4d4] whitespace-pre-wrap break-all max-h-24 overflow-y-auto">{state.picked.outer || ''}</pre>
                       {state.picked.styles && (
                         <div className="mt-2 grid grid-cols-2 gap-x-4 gap-y-0.5 font-mono text-[10.5px]">

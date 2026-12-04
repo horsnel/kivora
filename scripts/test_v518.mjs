@@ -24,21 +24,16 @@ function check(name, cond) {
 console.log('\n[1] NoticeCard design parity')
 const notice = read('components/NoticeCard.jsx')
 const confirm = read('components/ConfirmDialog.jsx')
-// v5.37.0: the shared shell tokens remain identical; the ACCENT roles are
-// now intentionally different — NoticeCard (generic notices) uses System Red
-// with a neutral icon chip, ConfirmDialog (destructive) uses Danger Red.
 for (const token of [
   'fixed inset-0 z-[999] flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm',
   'w-full max-w-[360px] bg-[#141414] border border-[#2a2a2a] rounded-2xl p-5 shadow-[0_24px_64px_rgba(0,0,0,0.6)] animate-scale-in',
+  'w-9 h-9 rounded-full bg-[#FF3366]/12 border border-[#FF3366]/25',
   'text-body text-white font-semibold leading-snug mb-1.5',
   'text-caption text-muted leading-relaxed mb-4',
+  'rounded-xl bg-[#FF3366] text-caption text-white font-semibold hover:bg-[#e62e5c]',
 ]) {
   check(`NoticeCard shares token: ${token.slice(0, 44)}…`, notice.includes(token) && confirm.includes(token))
 }
-check('NoticeCard icon chip: neutral', notice.includes('w-9 h-9 rounded-full bg-white/[0.06] border border-white/[0.10]'))
-check('NoticeCard CTA: system red', notice.includes('rounded-xl bg-[#dc2626] text-caption text-white font-semibold hover:bg-[#b91c1c]'))
-check('ConfirmDialog icon chip: danger red', confirm.includes('bg-[#ef4444]/12'))
-check('ConfirmDialog CTA: danger red', confirm.includes('bg-[#ef4444] text-caption text-white font-semibold hover:bg-[#dc2626]'))
 check('NoticeCard has Escape close', notice.includes("e.key === 'Escape'"))
 check('NoticeCard has alertdialog role', notice.includes('role="alertdialog"'))
 check('ConfirmDialog untouched (still 2-button delete card)', confirm.includes("confirmLabel || 'Delete'"))
@@ -78,7 +73,7 @@ check('DB write scoped to owner', chat.includes(".eq('user_id', user.id)"))
 check('delete cleans up ghost meta', /performDeleteSession[\s\S]{0,200}removeSessionMeta\(sid\)/.test(chat))
 check('pinned group above dates', chat.includes("groups.push({ labelKey: 'chat.date.pinned', sessions: pinned })"))
 check('renamed title wins in chatTitle', /const metaTitle = sessionMeta\[session\?\.id\]\?\.title[\s\S]{0,120}if \(metaTitle\) return metaTitle/.test(chat))
-check('suggestion banner icon went neutral (v5.37 colour standardisation)', chat.includes('text-[#737373] shrink-0'))
+check('pin indicator dot on rows', chat.includes('text-[#FF3366] shrink-0'))
 
 // ── 5. Mobile pass ─────────────────────────────────────────────────────
 console.log('\n[5] Mobile optimization')

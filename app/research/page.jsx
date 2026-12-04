@@ -246,7 +246,7 @@ function AttachmentChipRow({ files, onRemove, onPreview }) {
               <img
                 src={f.content}
                 alt={f.name}
-                className="w-8 h-8 rounded-md object-cover border border-white/[0.08] group-hover/th:border-[#f87171]/50 transition-colors"
+                className="w-8 h-8 rounded-md object-cover border border-white/[0.08] group-hover/th:border-[#FF3366]/50 transition-colors"
               />
               <span className="absolute inset-0 flex items-center justify-center rounded-md bg-black/0 group-hover/th:bg-black/30 transition-colors">
                 <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="2" strokeLinecap="round" className="opacity-0 group-hover/th:opacity-100 transition-opacity"><circle cx="11" cy="11" r="8" /><path d="m21 21-4.3-4.3" /></svg>

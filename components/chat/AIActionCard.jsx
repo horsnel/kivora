@@ -9,7 +9,7 @@ import { useTranslation } from '@/components/LanguageProvider'
 // calls before anything renders (lib/toolCallRecovery.js) — this card is
 // what legacy persisted messages and unrecoverable payloads fall back to.
 // Chrome matches the app's card language: #111 surface, #262626 border,
-// rounded-2xl, neutral chip (v5.37.0 colour standardisation — the old FF3366 accent is retired).
+// rounded-2xl, #FF3366 accent chip (ChatNoticeCard convention).
 export default function AIActionCard({ toolName, title, args, rawJson, valid }) {
   const { t } = useTranslation()
   const pretty = (() => {
@@ -26,7 +26,7 @@ export default function AIActionCard({ toolName, title, args, rawJson, valid }) 
     <div className="my-3 max-w-2xl rounded-2xl border border-[#262626] bg-[#111] overflow-hidden text-left">
       <div className="flex items-center justify-between gap-2 px-4 py-2.5 bg-[#1a1a1a] border-b border-[#262626]">
         <div className="flex items-center gap-2 min-w-0">
-          <span className="inline-flex items-center gap-1.5 shrink-0 bg-white/[0.06] border border-white/[0.10] rounded-full px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-[#a3a3a3]">
+          <span className="inline-flex items-center gap-1.5 shrink-0 bg-[#FF3366]/10 border border-[#FF3366]/25 rounded-full px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-[#FF3366]">
             <IconTool size={11} />
             {t('chat.action.badge')}
           </span>

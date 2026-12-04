@@ -8,7 +8,7 @@
 import { useEffect, useState, useCallback } from 'react'
 import ConfirmDialog from '@/components/ConfirmDialog'
 
-const PRIO_COLOR = { urgent: '#ef4444', high: '#f59e0b', medium: '#38bdf8', low: '#22c55e' }
+const PRIO_COLOR = { urgent: '#FF3366', high: '#f59e0b', medium: '#38bdf8', low: '#22c55e' }
 const STATUS_LABEL = { todo: 'ws.task.col_todo', in_progress: 'ws.task.col_doing', done: 'ws.task.col_done' }
 const today = () => new Date().toISOString().slice(0, 10)
 
@@ -110,7 +110,7 @@ export default function WorkspaceTasks({ getToken, t, onChanged }) {
 
   const projectName = (id) => projects.find((p) => p.id === id)?.name
   const DueChip = ({ task }) => task.due_date ? (
-    <span className={`text-[9.5px] px-1.5 py-0.5 rounded-md shrink-0 ${task.due_date < today() && task.status !== 'done' ? 'bg-[#ef4444]/15 text-[#ef4444]' : 'bg-[#1c1c1c] text-[#737373]'}`}>
+    <span className={`text-[9.5px] px-1.5 py-0.5 rounded-md shrink-0 ${task.due_date < today() && task.status !== 'done' ? 'bg-[#FF3366]/15 text-[#FF3366]' : 'bg-[#1c1c1c] text-[#737373]'}`}>
       {task.due_date.slice(5)}
     </span>
   ) : null
@@ -140,7 +140,7 @@ export default function WorkspaceTasks({ getToken, t, onChanged }) {
       </button>
       {!compact && <PrioChip p={x.priority} />}
       <DueChip task={x} />
-      <button type="button" onClick={() => setConfirmDel(x)} aria-label={t('vfs.delete')} className="shrink-0 w-7 h-7 rounded-lg flex items-center justify-center text-[#3f3f3f] hover:text-[#ef4444] hover:bg-white/[0.07] transition-colors">
+      <button type="button" onClick={() => setConfirmDel(x)} aria-label={t('vfs.delete')} className="shrink-0 w-7 h-7 rounded-lg flex items-center justify-center text-[#3f3f3f] hover:text-[#FF3366] hover:bg-white/[0.07] transition-colors">
         <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M3 6h18" /><path d="M8 6V4h8v2" /><path d="M6 6l1 14h10l1-14" /></svg>
       </button>
     </div>
@@ -161,21 +161,21 @@ export default function WorkspaceTasks({ getToken, t, onChanged }) {
           <div className="flex items-center justify-between mb-3">
             <h3 className="text-[13.5px] font-semibold text-white">{f.id ? t('ws.task.edit') : t('ws.task.new')}</h3>
             {f.id && (
-              <button type="button" onClick={() => setConfirmDel(f)} className="text-[11px] text-[#ef4444] hover:underline">{t('vfs.delete')}</button>
+              <button type="button" onClick={() => setConfirmDel(f)} className="text-[11px] text-[#FF3366] hover:underline">{t('vfs.delete')}</button>
             )}
           </div>
           <input
             value={f.title}
             onChange={(e) => setF({ ...f, title: e.target.value })}
             placeholder={t('ws.task.titlePlaceholder')}
-            className="w-full h-10 px-3 rounded-xl bg-[#0d0d0d] border border-[#2a2a2a] text-[13px] text-white placeholder:text-[#525252] outline-none focus:border-[#f87171]/60 transition-colors mb-2.5"
+            className="w-full h-10 px-3 rounded-xl bg-[#0d0d0d] border border-[#2a2a2a] text-[13px] text-white placeholder:text-[#525252] outline-none focus:border-[#FF3366]/60 transition-colors mb-2.5"
           />
           <textarea
             value={f.notes || ''}
             onChange={(e) => setF({ ...f, notes: e.target.value })}
             placeholder={t('ws.task.notesPlaceholder')}
             rows={2}
-            className="w-full px-3 py-2 rounded-xl bg-[#0d0d0d] border border-[#2a2a2a] text-[12.5px] text-white placeholder:text-[#525252] outline-none focus:border-[#f87171]/60 transition-colors resize-none mb-2.5"
+            className="w-full px-3 py-2 rounded-xl bg-[#0d0d0d] border border-[#2a2a2a] text-[12.5px] text-white placeholder:text-[#525252] outline-none focus:border-[#FF3366]/60 transition-colors resize-none mb-2.5"
           />
           <div className="grid grid-cols-3 gap-2 mb-2.5">
             <label className="block">
@@ -207,7 +207,7 @@ export default function WorkspaceTasks({ getToken, t, onChanged }) {
                     <svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3.4" strokeLinecap="round"><path d="M20 6L9 17l-5-5" /></svg>
                   </button>
                   <span className={`flex-1 text-[12px] truncate ${s.done ? 'text-[#525252] line-through' : 'text-[#d4d4d4]'}`}>{s.title}</span>
-                  <button type="button" onClick={() => setF({ ...f, subtasks: f.subtasks.filter((x2) => x2.id !== s.id) })} className="text-[#525252] hover:text-[#ef4444] text-[12px] px-1">✕</button>
+                  <button type="button" onClick={() => setF({ ...f, subtasks: f.subtasks.filter((x2) => x2.id !== s.id) })} className="text-[#525252] hover:text-[#FF3366] text-[12px] px-1">✕</button>
                 </div>
               ))}
             </div>
@@ -224,7 +224,7 @@ export default function WorkspaceTasks({ getToken, t, onChanged }) {
               {(f.file_links || []).map((l, i) => (
                 <div key={i} className="flex items-center gap-2">
                   <span className="flex-1 text-[11.5px] text-[#a3a3a3] truncate font-mono">{l.path}</span>
-                  <button type="button" onClick={() => setF({ ...f, file_links: f.file_links.filter((_, j) => j !== i) })} className="text-[#525252] hover:text-[#ef4444] text-[12px] px-1">✕</button>
+                  <button type="button" onClick={() => setF({ ...f, file_links: f.file_links.filter((_, j) => j !== i) })} className="text-[#525252] hover:text-[#FF3366] text-[12px] px-1">✕</button>
                 </div>
               ))}
             </div>
@@ -251,7 +251,7 @@ export default function WorkspaceTasks({ getToken, t, onChanged }) {
 
           <div className="flex gap-2">
             <button type="button" onClick={() => setEditing(null)} className="flex-1 h-9 rounded-xl border border-[#2a2a2a] bg-[#1a1a1a] text-[12.5px] text-white font-medium hover:border-[#404040] transition-colors">{t('common.cancel')}</button>
-            <button type="button" disabled={!f.title?.trim()} onClick={() => { const { __pick, ...rest } = f; saveTask(rest) }} className="flex-1 h-9 rounded-xl bg-[#f87171] text-[12.5px] text-white font-semibold hover:bg-[#ef4444] transition-colors disabled:opacity-50">{t('ws.save')}</button>
+            <button type="button" disabled={!f.title?.trim()} onClick={() => { const { __pick, ...rest } = f; saveTask(rest) }} className="flex-1 h-9 rounded-xl bg-[#FF3366] text-[12.5px] text-white font-semibold hover:bg-[#ff4d78] transition-colors disabled:opacity-50">{t('ws.save')}</button>
           </div>
         </div>
       </div>
@@ -262,7 +262,7 @@ export default function WorkspaceTasks({ getToken, t, onChanged }) {
     return (
       <div className="px-6 py-12 text-center">
         <p className="text-[13.5px] text-[#a3a3a3] leading-relaxed mb-4">{t('vfs.signin')}</p>
-        <a href="/auth" className="inline-block px-5 py-2.5 rounded-xl bg-[#f87171] text-white text-[13px] font-semibold hover:bg-[#ef4444] transition-colors">{t('vfs.signin_cta')}</a>
+        <a href="/auth" className="inline-block px-5 py-2.5 rounded-xl bg-[#FF3366] text-white text-[13px] font-semibold hover:bg-[#ff4d78] transition-colors">{t('vfs.signin_cta')}</a>
       </div>
     )
   }
@@ -273,11 +273,11 @@ export default function WorkspaceTasks({ getToken, t, onChanged }) {
     <div className="flex flex-col h-full min-h-0">
       <div className="shrink-0 px-3 pt-1 pb-2 space-y-2">
         <div className="flex items-center gap-1.5 flex-wrap">
-          <button type="button" onClick={() => setEditing({ title: '', priority: 'medium', status: 'todo', subtasks: [], file_links: [] })} className="px-2.5 h-8 rounded-lg bg-[#f87171] text-[11.5px] text-white font-semibold hover:bg-[#ef4444] transition-colors flex items-center gap-1.5">
+          <button type="button" onClick={() => setEditing({ title: '', priority: 'medium', status: 'todo', subtasks: [], file_links: [] })} className="px-2.5 h-8 rounded-lg bg-[#FF3366] text-[11.5px] text-white font-semibold hover:bg-[#ff4d78] transition-colors flex items-center gap-1.5">
             <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round"><path d="M12 5v14" /><path d="M5 12h14" /></svg>
             {t('ws.task.new')}
           </button>
-          <button type="button" onClick={() => setBoard((v) => !v)} className={`px-2.5 h-8 rounded-lg border text-[11.5px] font-medium transition-colors ${board ? 'bg-[#f87171]/15 border-[#f87171]/40 text-[#f87171]' : 'bg-[#1c1c1c] border-[#2a2a2a] text-[#e5e5e5] hover:border-[#404040]'}`}>
+          <button type="button" onClick={() => setBoard((v) => !v)} className={`px-2.5 h-8 rounded-lg border text-[11.5px] font-medium transition-colors ${board ? 'bg-[#FF3366]/15 border-[#FF3366]/40 text-[#FF3366]' : 'bg-[#1c1c1c] border-[#2a2a2a] text-[#e5e5e5] hover:border-[#404040]'}`}>
             {t('ws.task.board')}
           </button>
           <select value={projectFilter} onChange={(e) => setProjectFilter(e.target.value)} className="ml-auto h-8 px-2 rounded-lg bg-[#1c1c1c] border border-[#2a2a2a] text-[10.5px] text-[#a3a3a3] outline-none cursor-pointer max-w-[130px]">
@@ -288,7 +288,7 @@ export default function WorkspaceTasks({ getToken, t, onChanged }) {
         {!board && (
           <div className="flex items-center gap-1.5 flex-wrap">
             {['all', 'today', 'upcoming', 'overdue', 'completed'].map((v) => (
-              <button key={v} type="button" onClick={() => setView(v)} className={`px-2 h-7 rounded-lg text-[10.5px] font-medium transition-colors ${view === v ? 'bg-[#f87171]/15 text-[#f87171] border border-[#f87171]/40' : 'bg-[#1c1c1c] text-[#a3a3a3] border border-[#2a2a2a] hover:text-white'}`}>
+              <button key={v} type="button" onClick={() => setView(v)} className={`px-2 h-7 rounded-lg text-[10.5px] font-medium transition-colors ${view === v ? 'bg-[#FF3366]/15 text-[#FF3366] border border-[#FF3366]/40' : 'bg-[#1c1c1c] text-[#a3a3a3] border border-[#2a2a2a] hover:text-white'}`}>
                 {t(`ws.task.view_${v}`)}
               </button>
             ))}
@@ -299,7 +299,7 @@ export default function WorkspaceTasks({ getToken, t, onChanged }) {
       <div className="flex-1 overflow-y-auto overscroll-contain px-2 pb-2">
         {tasks === null && (
           <div className="flex items-center justify-center py-14">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" className="animate-spin text-[#f87171]"><circle cx="12" cy="12" r="9" stroke="currentColor" strokeWidth="2.4" opacity="0.2" /><path d="M21 12a9 9 0 0 0-9-9" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" /></svg>
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" className="animate-spin text-[#FF3366]"><circle cx="12" cy="12" r="9" stroke="currentColor" strokeWidth="2.4" opacity="0.2" /><path d="M21 12a9 9 0 0 0-9-9" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" /></svg>
           </div>
         )}
         {failed && <p className="px-6 py-12 text-center text-[13px] text-[#737373]">{t('ws.error')}</p>}

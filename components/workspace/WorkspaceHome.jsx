@@ -63,7 +63,7 @@ export default function WorkspaceHome({ getToken, t, workspace, scope, goTo, ref
       <div className="px-6 py-12 text-center">
         <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#3f3f3f" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" className="mx-auto mb-4"><rect x="3" y="11" width="18" height="11" rx="2" /><path d="M7 11V7a5 5 0 0 1 10 0v4" /></svg>
         <p className="text-[13.5px] text-[#a3a3a3] leading-relaxed mb-4">{t('vfs.signin')}</p>
-        <a href="/auth" className="inline-block px-5 py-2.5 rounded-xl bg-[#f87171] text-white text-[13px] font-semibold hover:bg-[#ef4444] transition-colors">{t('vfs.signin_cta')}</a>
+        <a href="/auth" className="inline-block px-5 py-2.5 rounded-xl bg-[#FF3366] text-white text-[13px] font-semibold hover:bg-[#ff4d78] transition-colors">{t('vfs.signin_cta')}</a>
       </div>
     )
   }
@@ -76,8 +76,8 @@ export default function WorkspaceHome({ getToken, t, workspace, scope, goTo, ref
       {!failed && (
         <div className="rounded-2xl bg-[#141414] border border-[#262626] p-4">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-[#f87171]/12 border border-[#f87171]/25 flex items-center justify-center shrink-0">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#f87171" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z" /></svg>
+            <div className="w-10 h-10 rounded-xl bg-[#FF3366]/12 border border-[#FF3366]/25 flex items-center justify-center shrink-0">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#FF3366" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z" /></svg>
             </div>
             <div className="flex-1 min-w-0">
               <p className="text-[14px] font-semibold text-white leading-tight">{t('ws.title')}</p>
@@ -85,7 +85,7 @@ export default function WorkspaceHome({ getToken, t, workspace, scope, goTo, ref
             </div>
           </div>
           <div className="flex gap-2 mt-3.5">
-            <button type="button" onClick={() => goTo('files')} className="flex-1 h-9 rounded-xl bg-[#f87171] text-[12px] text-white font-semibold hover:bg-[#ef4444] transition-colors flex items-center justify-center gap-1.5">
+            <button type="button" onClick={() => goTo('files')} className="flex-1 h-9 rounded-xl bg-[#FF3366] text-[12px] text-white font-semibold hover:bg-[#ff4d78] transition-colors flex items-center justify-center gap-1.5">
               <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round"><path d="M12 5v14" /><path d="M5 12h14" /></svg>
               {t('ws.home.create')}
             </button>
@@ -132,7 +132,7 @@ export default function WorkspaceHome({ getToken, t, workspace, scope, goTo, ref
               <div className="flex-1 min-w-0">
                 <p className="text-[12.5px] text-[#e5e5e5] truncate font-medium leading-tight">{p.name}</p>
                 <div className="h-1 rounded-full bg-[#262626] mt-1 overflow-hidden">
-                  <div className="h-full rounded-full bg-[#f87171]" style={{ width: `${p.tasks_total ? Math.round((p.tasks_done / p.tasks_total) * 100) : 0}%` }} />
+                  <div className="h-full rounded-full bg-[#FF3366]" style={{ width: `${p.tasks_total ? Math.round((p.tasks_done / p.tasks_total) * 100) : 0}%` }} />
                 </div>
               </div>
               <span className="text-[10px] text-[#525252] shrink-0">{p.tasks_done}/{p.tasks_total}</span>
@@ -147,9 +147,9 @@ export default function WorkspaceHome({ getToken, t, workspace, scope, goTo, ref
           <p className="text-[10.5px] uppercase tracking-wider text-[#737373] font-semibold px-1 pb-2">{t('ws.home.attention')}</p>
           {attention.map((x) => (
             <button key={x.id} type="button" onClick={() => goTo('tasks')} className="w-full flex items-center gap-2.5 px-2 py-2 rounded-lg hover:bg-white/[0.04] transition-colors text-left">
-              <span className="w-1.5 h-1.5 rounded-full shrink-0" style={{ background: x.due_date < todayStr ? '#ef4444' : '#f59e0b' }} />
+              <span className="w-1.5 h-1.5 rounded-full shrink-0" style={{ background: x.due_date < todayStr ? '#FF3366' : '#f59e0b' }} />
               <p className="flex-1 min-w-0 text-[12.5px] text-[#e5e5e5] truncate">{x.title}</p>
-              <span className={`text-[10px] shrink-0 ${x.due_date < todayStr ? 'text-[#ef4444]' : 'text-[#f59e0b]'}`}>{x.due_date.slice(5)}</span>
+              <span className={`text-[10px] shrink-0 ${x.due_date < todayStr ? 'text-[#FF3366]' : 'text-[#f59e0b]'}`}>{x.due_date.slice(5)}</span>
             </button>
           ))}
         </div>

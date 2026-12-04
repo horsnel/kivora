@@ -91,7 +91,7 @@ ok(has(panel, 'download=1') || has(panel, "download: '1'"), 'blob download flow'
 ok(has(panel, "method: 'DELETE'"), 'delete flow')
 ok(has(panel, "res.status === 401") && has(panel, "setSignedOut(true)"), '401 → sign-in state')
 ok(has(panel, 'aria-label={t(\'vfs.title\')}') || has(panel, 'aria-label={t(\'ws.title\')}'), 'localized label')
-ok(has(panel, '#f87171') && has(panel, '#0d0d0d') && has(panel, '#262626'), 'HUSH palette (v5.37: research red accent)')
+ok(has(panel, '#FF3366') && has(panel, '#0d0d0d') && has(panel, '#262626'), 'HUSH palette')
 
 const route = src('app/api/vfs/route.js')
 ok(has(route, "export const runtime = 'edge'"), 'vfs route edge runtime')

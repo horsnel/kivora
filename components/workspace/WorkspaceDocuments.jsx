@@ -158,10 +158,10 @@ export default function WorkspaceDocuments({ getToken, t, projects, goTo, onChan
           <span className={`text-[10px] shrink-0 ${saveState === 'dirty' ? 'text-[#f59e0b]' : saveState === 'saving' ? 'text-[#38bdf8]' : 'text-[#22c55e]'}`}>
             {saveState === 'dirty' ? t('ws.doc.unsaved') : saveState === 'saving' ? t('ws.saving') : saveState === 'saved' ? t('ws.doc.savedAt') : ''}
           </span>
-          <button type="button" onClick={() => { setLinkPick((v) => !v) }} className={`px-2 h-7 rounded-lg border text-[10px] font-medium transition-colors shrink-0 max-w-[120px] truncate ${open.project_id ? 'bg-[#f87171]/15 border-[#f87171]/40 text-[#f87171]' : 'bg-[#1c1c1c] border-[#2a2a2a] text-[#a3a3a3]'}`}>
+          <button type="button" onClick={() => { setLinkPick((v) => !v) }} className={`px-2 h-7 rounded-lg border text-[10px] font-medium transition-colors shrink-0 max-w-[120px] truncate ${open.project_id ? 'bg-[#FF3366]/15 border-[#FF3366]/40 text-[#FF3366]' : 'bg-[#1c1c1c] border-[#2a2a2a] text-[#a3a3a3]'}`}>
             {linkedProject ? linkedProject.name : t('ws.doc.linkProject')}
           </button>
-          <button type="button" onClick={() => setConfirmDel(open)} aria-label={t('vfs.delete')} className="w-7 h-7 rounded-lg flex items-center justify-center text-[#3f3f3f] hover:text-[#ef4444] hover:bg-white/[0.07] transition-colors shrink-0">
+          <button type="button" onClick={() => setConfirmDel(open)} aria-label={t('vfs.delete')} className="w-7 h-7 rounded-lg flex items-center justify-center text-[#3f3f3f] hover:text-[#FF3366] hover:bg-white/[0.07] transition-colors shrink-0">
             <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M3 6h18" /><path d="M8 6V4h8v2" /><path d="M6 6l1 14h10l1-14" /></svg>
           </button>
         </div>
@@ -203,7 +203,7 @@ export default function WorkspaceDocuments({ getToken, t, projects, goTo, onChan
     return (
       <div className="px-6 py-12 text-center">
         <p className="text-[13.5px] text-[#a3a3a3] leading-relaxed mb-4">{t('vfs.signin')}</p>
-        <a href="/auth" className="inline-block px-5 py-2.5 rounded-xl bg-[#f87171] text-white text-[13px] font-semibold hover:bg-[#ef4444] transition-colors">{t('vfs.signin_cta')}</a>
+        <a href="/auth" className="inline-block px-5 py-2.5 rounded-xl bg-[#FF3366] text-white text-[13px] font-semibold hover:bg-[#ff4d78] transition-colors">{t('vfs.signin_cta')}</a>
       </div>
     )
   }
@@ -212,7 +212,7 @@ export default function WorkspaceDocuments({ getToken, t, projects, goTo, onChan
     <div className="flex flex-col h-full min-h-0">
       <div className="shrink-0 px-3 pt-1 pb-2 space-y-2">
         <div className="flex items-center gap-1.5">
-          <button type="button" onClick={() => setCreating({ title: '', folder: folderFilter || '' })} className="px-2.5 h-8 rounded-lg bg-[#f87171] text-[11.5px] text-white font-semibold hover:bg-[#ef4444] transition-colors flex items-center gap-1.5">
+          <button type="button" onClick={() => setCreating({ title: '', folder: folderFilter || '' })} className="px-2.5 h-8 rounded-lg bg-[#FF3366] text-[11.5px] text-white font-semibold hover:bg-[#ff4d78] transition-colors flex items-center gap-1.5">
             <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round"><path d="M12 5v14" /><path d="M5 12h14" /></svg>
             {t('ws.doc.new')}
           </button>
@@ -220,14 +220,14 @@ export default function WorkspaceDocuments({ getToken, t, projects, goTo, onChan
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder={t('ws.doc.search')}
-            className="flex-1 min-w-0 h-8 px-3 rounded-lg bg-[#0d0d0d] border border-[#2a2a2a] text-[12px] text-white placeholder:text-[#525252] outline-none focus:border-[#f87171]/60 transition-colors"
+            className="flex-1 min-w-0 h-8 px-3 rounded-lg bg-[#0d0d0d] border border-[#2a2a2a] text-[12px] text-white placeholder:text-[#525252] outline-none focus:border-[#FF3366]/60 transition-colors"
           />
         </div>
         {folders.length > 0 && (
           <div className="flex items-center gap-1.5 flex-wrap">
-            <button type="button" onClick={() => setFolderFilter('')} className={`px-2 h-7 rounded-lg text-[10.5px] font-medium transition-colors ${!folderFilter ? 'bg-[#f87171]/15 text-[#f87171] border border-[#f87171]/40' : 'bg-[#1c1c1c] text-[#a3a3a3] border border-[#2a2a2a] hover:text-white'}`}>{t('ws.files.root')}</button>
+            <button type="button" onClick={() => setFolderFilter('')} className={`px-2 h-7 rounded-lg text-[10.5px] font-medium transition-colors ${!folderFilter ? 'bg-[#FF3366]/15 text-[#FF3366] border border-[#FF3366]/40' : 'bg-[#1c1c1c] text-[#a3a3a3] border border-[#2a2a2a] hover:text-white'}`}>{t('ws.files.root')}</button>
             {folders.slice(0, 6).map((f) => (
-              <button key={f} type="button" onClick={() => setFolderFilter(f)} className={`px-2 h-7 rounded-lg text-[10.5px] font-medium transition-colors truncate max-w-[120px] ${folderFilter === f ? 'bg-[#f87171]/15 text-[#f87171] border border-[#f87171]/40' : 'bg-[#1c1c1c] text-[#a3a3a3] border border-[#2a2a2a] hover:text-white'}`}>{f}</button>
+              <button key={f} type="button" onClick={() => setFolderFilter(f)} className={`px-2 h-7 rounded-lg text-[10.5px] font-medium transition-colors truncate max-w-[120px] ${folderFilter === f ? 'bg-[#FF3366]/15 text-[#FF3366] border border-[#FF3366]/40' : 'bg-[#1c1c1c] text-[#a3a3a3] border border-[#2a2a2a] hover:text-white'}`}>{f}</button>
             ))}
           </div>
         )}
@@ -236,7 +236,7 @@ export default function WorkspaceDocuments({ getToken, t, projects, goTo, onChan
       <div className="flex-1 overflow-y-auto overscroll-contain px-2 pb-2">
         {docs === null && (
           <div className="flex items-center justify-center py-14">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" className="animate-spin text-[#f87171]"><circle cx="12" cy="12" r="9" stroke="currentColor" strokeWidth="2.4" opacity="0.2" /><path d="M21 12a9 9 0 0 0-9-9" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" /></svg>
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" className="animate-spin text-[#FF3366]"><circle cx="12" cy="12" r="9" stroke="currentColor" strokeWidth="2.4" opacity="0.2" /><path d="M21 12a9 9 0 0 0-9-9" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" /></svg>
           </div>
         )}
         {failed && <p className="px-6 py-12 text-center text-[13px] text-[#737373]">{t('ws.error')}</p>}
@@ -280,7 +280,7 @@ function CreateDialog({ t, initial, projects, onSubmit, onCancel }) {
     <div className="absolute inset-0 z-30 flex items-center justify-center p-4 bg-black/70" role="dialog" aria-modal="true">
       <div className="w-full max-w-[340px] bg-[#141414] border border-[#2a2a2a] rounded-2xl p-4 shadow-2xl shadow-black/60">
         <h3 className="text-[13.5px] font-semibold text-white mb-3">{t('ws.doc.new')}</h3>
-        <input autoFocus value={f.title} onChange={(e) => setF({ ...f, title: e.target.value })} onKeyDown={(e) => { if (e.key === 'Enter' && f.title.trim()) onSubmit(f) }} placeholder={t('ws.doc.titlePlaceholder')} className="w-full h-10 px-3 rounded-xl bg-[#0d0d0d] border border-[#2a2a2a] text-[13px] text-white placeholder:text-[#525252] outline-none focus:border-[#f87171]/60 transition-colors mb-2.5" />
+        <input autoFocus value={f.title} onChange={(e) => setF({ ...f, title: e.target.value })} onKeyDown={(e) => { if (e.key === 'Enter' && f.title.trim()) onSubmit(f) }} placeholder={t('ws.doc.titlePlaceholder')} className="w-full h-10 px-3 rounded-xl bg-[#0d0d0d] border border-[#2a2a2a] text-[13px] text-white placeholder:text-[#525252] outline-none focus:border-[#FF3366]/60 transition-colors mb-2.5" />
         <input value={f.folder} onChange={(e) => setF({ ...f, folder: e.target.value })} placeholder={t('ws.doc.folderPlaceholder')} className="w-full h-9 px-3 rounded-xl bg-[#0d0d0d] border border-[#2a2a2a] text-[12px] text-white placeholder:text-[#525252] outline-none mb-2.5" />
         <select value={f.project_id || ''} onChange={(e) => setF({ ...f, project_id: e.target.value || null })} className="w-full h-9 px-2 rounded-xl bg-[#0d0d0d] border border-[#2a2a2a] text-[12px] text-white outline-none cursor-pointer mb-3">
           <option value="">{t('ws.task.noProject')}</option>
@@ -288,7 +288,7 @@ function CreateDialog({ t, initial, projects, onSubmit, onCancel }) {
         </select>
         <div className="flex gap-2">
           <button type="button" onClick={onCancel} className="flex-1 h-9 rounded-xl border border-[#2a2a2a] bg-[#1a1a1a] text-[12.5px] text-white font-medium hover:border-[#404040] transition-colors">{t('common.cancel')}</button>
-          <button type="button" onClick={() => onSubmit(f)} className="flex-1 h-9 rounded-xl bg-[#f87171] text-[12.5px] text-white font-semibold hover:bg-[#ef4444] transition-colors">{t('ws.doc.create')}</button>
+          <button type="button" onClick={() => onSubmit(f)} className="flex-1 h-9 rounded-xl bg-[#FF3366] text-[12.5px] text-white font-semibold hover:bg-[#ff4d78] transition-colors">{t('ws.doc.create')}</button>
         </div>
       </div>
     </div>

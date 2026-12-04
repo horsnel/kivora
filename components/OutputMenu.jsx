@@ -187,7 +187,7 @@ export default function OutputMenu({
     }
   }, [busy, successText, startedText, errorText, close])
 
-  const menuRow = 'w-full flex items-center gap-2.5 px-3.5 py-2 text-xs text-[#d4d4d4] hover:text-white hover:bg-white/[0.06] transition-colors text-left disabled:opacity-50'
+  const menuRow = 'w-full flex items-center gap-2.5 px-3.5 py-2 text-xs text-[#d4d4d4] hover:text-white hover:bg-[#FF3366]/[0.07] transition-colors text-left disabled:opacity-50'
 
   return (
     <div ref={rootRef} className={`relative ${className}`} data-output-menu="">
@@ -199,7 +199,7 @@ export default function OutputMenu({
           if (!busy) { setOpen(true); setView('main') }
         }}
         disabled={busy}
-        className="inline-flex items-center justify-center w-[30px] h-[30px] shrink-0 rounded-full border border-[#2a2a2a] bg-[#0a0a0a]/60 text-[#a3a3a3] hover:border-white/25 hover:text-white hover:bg-white/[0.05] transition-all duration-200 active:scale-[0.96]"
+        className="inline-flex items-center justify-center w-[30px] h-[30px] shrink-0 rounded-full border border-[#2a2a2a] bg-[#0a0a0a]/60 text-[#a3a3a3] hover:border-[#FF3366]/60 hover:text-[#FF3366] hover:bg-[#FF3366]/[0.05] transition-all duration-200 active:scale-[0.96]"
         title={title}
         aria-label={title}
         aria-haspopup="menu"
@@ -233,7 +233,7 @@ export default function OutputMenu({
               {typeof getText === 'function' && (
                 <button role="menuitem" onClick={handleCopy} className={menuRow}>
                   {copied
-                    ? <IconCheck size={14} className="shrink-0 text-white" />
+                    ? <IconCheck size={14} className="shrink-0 text-[#FF3366]" />
                     : <IconCopy size={14} className="shrink-0 text-[#737373]" />}
                   <span className="flex-1">{copied ? copiedLabel : copyLabel}</span>
                 </button>
