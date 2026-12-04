@@ -447,16 +447,16 @@ export default function DashboardPage() {
         </div>
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-7">
           {Array.from({ length: 4 }).map((_, i) => (
-            <div key={i} className="skeleton border border-white/5 rounded-3xl px-4 py-3 text-center">
+            <div key={i} className="skeleton rounded-3xl px-4 py-3 text-center">
               <div className="skeleton w-8 h-5 rounded mx-auto mb-1.5" />
               <div className="skeleton w-12 h-3 rounded mx-auto" />
             </div>
           ))}
         </div>
-        <div className="skeleton border border-white/5 p-1 rounded-2xl mb-6 h-10" />
+        <div className="skeleton p-1 rounded-2xl mb-6 h-10" />
         <div className="space-y-2">
           {Array.from({ length: 3 }).map((_, i) => (
-            <div key={i} className="skeleton border border-white/5 rounded-3xl h-16" />
+            <div key={i} className="skeleton rounded-3xl h-16" />
           ))}
         </div>
       </div>
@@ -501,6 +501,8 @@ export default function DashboardPage() {
           <h1 className="text-3xl font-semibold text-white tracking-tight">{t('dashboard.title')}</h1>
         </div>
 
+        {/* v5.39.0 — 80/20 Ghost + Borderless: most content sits directly on the page (ghost);
+            only genuinely complex/featured modules keep a subtle glass surface (borderless). */}
         {/* v5.34.0 — Bento overview (the AI Settings composition):
             a featured Study Streak hero (the Active Model pattern) beside
             the Weekly Activity glass card, then the compact stat tiles
@@ -508,7 +510,7 @@ export default function DashboardPage() {
             established look inside the tile row. */}
         <BentoLabel>Overview</BentoLabel>
         <div className={`grid grid-cols-1 ${allTimeSessions.length > 0 ? 'lg:grid-cols-3' : ''} gap-3 mb-3`}>
-          <BentoHero className={allTimeSessions.length > 0 ? 'lg:col-span-2' : ''}>
+          <BentoHero variant="restrained" className={allTimeSessions.length > 0 ? 'lg:col-span-2' : ''}>
             <div className="flex justify-between items-start mb-4">
               <BentoHeroChip><IconFlame size={20} /></BentoHeroChip>
               <span className="text-[10px] font-bold text-green-400 bg-green-500/10 px-2 py-1 rounded-full border border-green-500/20 uppercase tracking-wide">
@@ -524,7 +526,7 @@ export default function DashboardPage() {
           </BentoHero>
 
           {allTimeSessions.length > 0 && (
-            <BentoCard>
+            <BentoCard variant="borderless">
               <div className="flex items-center gap-2 mb-3">
                 <div className="w-6 h-6 bg-red-600/10 rounded-lg flex items-center justify-center">
                   <IconActivity size={14} className="text-red-400" />
@@ -569,17 +571,17 @@ export default function DashboardPage() {
         {/* Compact stat tiles — the mockup's Voice/Usage split-row pattern.
             Tiles deep-link into their tabs; messages only for admins. */}
         <div className={`grid grid-cols-2 sm:grid-cols-3 ${isAdmin ? 'lg:grid-cols-5' : 'lg:grid-cols-4'} gap-3 mb-7`}>
-          <BentoTile as="button" onClick={() => setTab('goals')} icon={<IconTarget size={16} />} label={goals.length} sub="Goals" />
-          <BentoTile as="button" onClick={() => setTab('saved')} icon={<IconBookmark size={16} />} label={saves.length} sub={t('dashboard.saved')} />
-          <BentoTile as="button" onClick={() => setTab('chats')} icon={<IconChat size={16} />} label={chats.length} sub={t('dashboard.chats')} />
+          <BentoTile as="button" onClick={() => setTab('goals')} icon={<IconTarget size={16} />} label={goals.length} sub="Goals" ghost />
+          <BentoTile as="button" onClick={() => setTab('saved')} icon={<IconBookmark size={16} />} label={saves.length} sub={t('dashboard.saved')} ghost />
+          <BentoTile as="button" onClick={() => setTab('chats')} icon={<IconChat size={16} />} label={chats.length} sub={t('dashboard.chats')} ghost />
           {isAdmin && (
-            <BentoTile as="button" onClick={() => setTab('messages')} icon={<IconMail size={16} />} label={contactMsgs.length} sub={t('dashboard.messages')} />
+            <BentoTile as="button" onClick={() => setTab('messages')} icon={<IconMail size={16} />} label={contactMsgs.length} sub={t('dashboard.messages')} ghost />
           )}
           <div className="min-h-[92px] flex items-center justify-center"><CreditPill /></div>
         </div>
 
         {/* Tabs */}
-        <div className="flex gap-1 bg-[#0a0a0a]/80 backdrop-blur-xl border border-white/5 p-1 rounded-2xl mb-6 overflow-x-auto scrollbar-hide shadow-lg">
+        <div className="flex gap-1 p-1 rounded-2xl mb-6 overflow-x-auto scrollbar-hide">
           {[
             { id: 'saved', label: t('dashboard.tab_saved'), shortLabel: t('dashboard.tab_saved'), Icon: IconBookmark },
             { id: 'goals', label: 'Goals', shortLabel: 'Goals', Icon: IconTarget },
@@ -618,7 +620,7 @@ export default function DashboardPage() {
             </div>
 
             {goals.length === 0 ? (
-              <div className="bg-[#0a0a0a]/80 backdrop-blur-xl border border-white/5 rounded-3xl p-8 text-center shadow-lg">
+              <div className="p-8 text-center">
                 <div className="w-10 h-10 bg-[#1a1a1a] rounded-xl flex items-center justify-center mx-auto mb-3">
                   <IconTarget size={18} className="text-muted" />
                 </div>
@@ -639,7 +641,7 @@ export default function DashboardPage() {
                   const isGapOpen = showGapAnalysis === gi
 
                   return (
-                    <div key={goal.id} className="bg-[#0a0a0a]/80 backdrop-blur-xl border border-white/5 rounded-3xl overflow-hidden shadow-lg">
+                    <div key={goal.id} className="bg-[#0a0a0a]/80 backdrop-blur-xl rounded-3xl overflow-hidden">
                       <div className="p-4">
                         <div className="flex items-center justify-between mb-3">
                           <div className="flex items-center gap-2.5 min-w-0">
@@ -858,8 +860,8 @@ export default function DashboardPage() {
         {tab === 'tools' && (
           !activityData ? (
             <div className="space-y-4">
-              <div className="skeleton border border-white/5 rounded-3xl p-5 h-48" />
-              <div className="skeleton border border-white/5 rounded-3xl p-5 h-64" />
+              <div className="skeleton rounded-3xl p-5 h-48" />
+              <div className="skeleton rounded-3xl p-5 h-64" />
             </div>
           ) : totalSessions === 0 ? (
             <Empty icon={<IconCode size={20} className="text-[#2e2e2e]" />} title="No tool usage yet" desc="Use any tool on the platform while signed in to see your usage stats here." action={{ label: 'Try a tool', href: '/research' }} router={router} />
@@ -873,7 +875,7 @@ export default function DashboardPage() {
                     .map(([cat, data]) => {
                       const colors = CATEGORY_COLORS[cat] || { dot: 'bg-[#404040]', text: 'text-[#888]' }
                       return (
-                        <div key={cat} className="bg-[#0a0a0a]/80 backdrop-blur-xl border border-white/5 rounded-3xl p-4 shadow-lg">
+                        <div key={cat} className="p-4">
                           <div className="flex items-center gap-2 mb-2">
                             <div className={`w-2.5 h-2.5 rounded-full ${colors.dot}`} />
                             <span className={`text-[13px] font-semibold ${colors.text}`}>{cat}</span>
@@ -888,7 +890,7 @@ export default function DashboardPage() {
 
               {/* Per-tool breakdown */}
               {Object.keys(toolBreakdown).length > 0 && (
-                <div className="bg-[#0a0a0a]/80 backdrop-blur-xl border border-white/5 rounded-3xl p-5 shadow-lg">
+                <div className="bg-[#0a0a0a]/80 backdrop-blur-xl rounded-3xl p-5">
                   <h3 className="font-semibold text-body mb-4 text-muted">Tool Breakdown</h3>
                   <div className="space-y-1.5">
                     {Object.entries(toolBreakdown)
@@ -928,7 +930,7 @@ export default function DashboardPage() {
           saves.length === 0 ? (
             <Empty icon={<IconBookmark size={20} className="text-[#2e2e2e]" />} title={t('dashboard.empty_saved')} desc="Explore an opportunity and click Save to bookmark it here." action={{ label: 'Start exploring', href: '/research' }} router={router} />
           ) : (
-            <BentoList>
+            <BentoList variant="ghost">
               {saves.map((save, i) => (
                 <div key={save.id} className={`w-full flex items-center justify-between gap-4 p-4 hover:bg-[#111] transition-colors group ${i > 0 ? 'border-t border-white/5' : ''}`}>
                   <div className="flex items-center gap-4 min-w-0">
@@ -957,7 +959,7 @@ export default function DashboardPage() {
           chats.length === 0 ? (
             <Empty icon={<IconChat size={20} className="text-[#2e2e2e]" />} title={t('dashboard.empty_chats')} desc="Chat sessions are saved when you're signed in." action={{ label: 'Start a chat', href: '/chat' }} router={router} />
           ) : (
-            <BentoList>
+            <BentoList variant="ghost">
               {chats.map((chat, i) => {
                 const msgs = chat.messages || []
                 const first = msgs.find(m => m.role === 'user')
@@ -989,7 +991,7 @@ export default function DashboardPage() {
           contactMsgs.length === 0 ? (
             <Empty icon={<IconMail size={20} className="text-[#2e2e2e]" />} title={t('dashboard.empty_messages')} desc="Contact form submissions will appear here." action={{ label: 'View contact page', href: '/contact' }} router={router} />
           ) : (
-            <BentoList>
+            <BentoList variant="ghost">
               {contactMsgs.map((msg, i) => (
                 <div key={msg.id} className={`w-full px-4 py-4 transition-colors ${msg.read ? '' : 'bg-red-950/10'} ${i > 0 ? 'border-t border-white/5' : ''}`}>
                   <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-2 sm:gap-3">
@@ -1036,10 +1038,10 @@ export default function DashboardPage() {
             <div className="space-y-4">
               <div className="grid grid-cols-3 gap-3">
                 {Array.from({ length: 3 }).map((_, i) => (
-                  <div key={i} className="skeleton border border-white/5 rounded-3xl p-5 h-28" />
+                  <div key={i} className="skeleton rounded-3xl p-5 h-28" />
                 ))}
               </div>
-              <div className="skeleton border border-white/5 rounded-3xl p-5 h-48" />
+              <div className="skeleton rounded-3xl p-5 h-48" />
             </div>
           ) : totalSessions === 0 ? (
             <Empty icon={<IconActivity size={20} className="text-[#2e2e2e]" />} title={t('dashboard.empty_activity')} desc="Use StudyDesk, DevTools, or Chat while signed in to see your stats here." action={{ label: 'Try StudyDesk', href: '/study' }} router={router} />
@@ -1063,7 +1065,7 @@ export default function DashboardPage() {
 
               {/* Overview stats */}
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                <div className="bg-[#0a0a0a]/80 backdrop-blur-xl border border-white/5 rounded-3xl p-5 shadow-lg">
+                <div className="p-5">
                   <div className="flex items-center gap-2 mb-3">
                     <div className="w-6 h-6 bg-red-600/10 rounded-lg flex items-center justify-center">
                       <IconClock size={14} className="text-red-400" />
@@ -1072,7 +1074,7 @@ export default function DashboardPage() {
                   </div>
                   <div className="font-bold text-headline tracking-tight">{formatDuration(totalTimeMs)}</div>
                 </div>
-                <div className="bg-[#0a0a0a]/80 backdrop-blur-xl border border-white/5 rounded-3xl p-5 shadow-lg">
+                <div className="p-5">
                   <div className="flex items-center gap-2 mb-3">
                     <div className="w-6 h-6 bg-red-600/10 rounded-lg flex items-center justify-center">
                       <IconActivity size={14} className="text-red-400" />
@@ -1081,7 +1083,7 @@ export default function DashboardPage() {
                   </div>
                   <div className="font-bold text-headline tracking-tight">{totalSessions}</div>
                 </div>
-                <div className="bg-[#0a0a0a]/80 backdrop-blur-xl border border-white/5 rounded-3xl p-5 shadow-lg">
+                <div className="p-5">
                   <div className="flex items-center gap-2 mb-3">
                     <div className="w-6 h-6 bg-red-600/10 rounded-lg flex items-center justify-center">
                       <IconBook size={14} className="text-red-400" />
@@ -1096,7 +1098,7 @@ export default function DashboardPage() {
               <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
                 {/* Category breakdown */}
                 {Object.keys(categoryBreakdown).length > 0 && (
-                  <div className="bg-[#0a0a0a]/80 backdrop-blur-xl border border-white/5 rounded-3xl p-5 shadow-lg">
+                  <div className="bg-[#0a0a0a]/80 backdrop-blur-xl rounded-3xl p-5">
                     <h3 className="font-semibold text-body mb-4 text-muted">{t('dashboard.tool_categories')}</h3>
                     <div className="space-y-3">
                       {Object.entries(categoryBreakdown)
@@ -1122,7 +1124,7 @@ export default function DashboardPage() {
 
                 {/* Subject breakdown */}
                 {topSubjects.length > 0 && (
-                  <div className="bg-[#0a0a0a]/80 backdrop-blur-xl border border-white/5 rounded-3xl p-5 shadow-lg">
+                  <div className="p-5">
                     <h3 className="font-semibold text-body mb-4 text-muted">{t('dashboard.subjects')}</h3>
                     <div className="flex flex-wrap gap-2">
                       {topSubjects.map(([subject, count]) => (
@@ -1137,7 +1139,7 @@ export default function DashboardPage() {
 
               {/* Recent sessions */}
               {activitySessions.length > 0 && (
-                <div className="bg-[#0a0a0a]/80 backdrop-blur-xl border border-white/5 rounded-3xl p-5 shadow-lg">
+                <div className="bg-[#0a0a0a]/80 backdrop-blur-xl rounded-3xl p-5">
                   <h3 className="font-semibold text-body mb-4 text-muted">{t('dashboard.recent_sessions')}</h3>
                   <div className="space-y-2">
                     {activitySessions.slice(0, 15).map(s => {
