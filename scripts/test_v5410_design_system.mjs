@@ -44,11 +44,11 @@ ok(WT.includes('bg-black/70 backdrop-blur-[2px]') && WP.includes('bg-black/70 ba
 ok(read('components/workspace/WorkspaceFiles.jsx').includes('rounded-2xl p-5 shadow-2xl shadow-black/60') && read('components/workspace/WorkspaceDocuments.jsx').includes('rounded-2xl p-5 shadow-2xl shadow-black/60'), 'confirm dialogs: standard padding tier')
 
 console.log('── §5 Pop cards: borderless, elevation-led ──')
-ok(CC.includes('hush-pop fixed z-[999] w-[224px] bg-[#1a1a1a] rounded-2xl shadow-[0_16px_48px_rgba(0,0,0,0.6)]'), 'bubble action card borderless')
+ok(CC.includes('hush-pop fixed z-[999] w-[224px] bg-[#141414] border border-[#262626] rounded-xl shadow-2xl overflow-hidden'), 'bubble action card = Currency DNA surface (v5.42)')
 ok(CC.includes('fixed z-[999] w-80 bg-[#1e1e1e] rounded-xl p-4 shadow-2xl'), 'quota card borderless')
-ok(read('components/OutputMenu.jsx').includes('w-52 bg-[#1a1a1a] rounded-2xl shadow-2xl py-1.5'), 'OutputMenu borderless')
+ok(read('components/OutputMenu.jsx').includes('w-52 bg-[#141414] border border-[#262626] rounded-xl shadow-2xl py-1'), 'OutputMenu = Currency DNA surface (v5.42)')
 ok(read('components/Select.jsx').includes('bg-[#1a1a1a] rounded-xl overflow-hidden shadow-2xl'), 'Select borderless')
-ok(read('app/research/page.jsx').includes('hush-pop fixed z-[999] min-w-[148px] bg-[#1a1a1a] rounded-xl shadow-2xl'), 'research history menu borderless')
+ok(read('app/research/page.jsx').includes('hush-pop fixed z-[999] min-w-[148px] bg-[#141414] border border-[#262626] rounded-xl shadow-2xl'), 'research action card = Currency DNA surface (v5.42)')
 ok(read('components/VoiceSettings.jsx').includes('ghost-enter-shadow-right') && !read('components/VoiceSettings.jsx').includes('border border-[var(--border)] shadow-xl z-10'), 'voice drawer shadow-edge + selects borderless')
 ok(read('components/InstallPrompt.jsx').includes('bg-[#141414] rounded-2xl shadow-2xl p-4'), 'install prompt borderless')
 

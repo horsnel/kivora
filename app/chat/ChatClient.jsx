@@ -6437,65 +6437,64 @@ export default function ChatClient() {
         <div
           id="bubble-action-card"
           role="menu"
-          className="hush-pop fixed z-[999] w-[224px] bg-[#1a1a1a] rounded-2xl shadow-[0_16px_48px_rgba(0,0,0,0.6)] overflow-hidden"
+          className="hush-pop fixed z-[999] w-[224px] bg-[#141414] border border-[#262626] rounded-xl shadow-2xl overflow-hidden"
           style={{ top: bubbleAction.top, left: bubbleAction.left }}
         >
-          <div className="px-4 pt-3 pb-1.5 text-[10px] font-semibold uppercase tracking-[0.14em] text-[#525252]">
+          <div className="px-3 pt-2 pb-1.5 text-[10px] font-semibold uppercase tracking-[0.14em] text-[#525252]">
             {bubbleAction.role === 'user' ? 'Your message' : 'Assistant'}
           </div>
           <button
             onClick={bubbleCopy}
-            className="w-full flex items-center gap-3 px-4 py-3 text-[13px] font-medium text-[#e2e2e2] hover:bg-white/[0.05] transition-colors text-left cursor-pointer"
+            className="w-full flex items-center justify-between px-3 py-2 text-sm text-[#737373] hover:text-white hover:bg-[#1a1a1a] transition-colors text-left cursor-pointer"
           >
             {/* v5.30.20 — no inline "Copied" swap: bubbleCopy closes the card
                 and the global toast (copy()) confirms it, matching research */}
-            <IconCopy size={15} className="text-[#737373]" />
+            <span className="w-6 flex justify-start shrink-0"><IconCopy size={14} className="text-[#737373]" /></span>
             {t('chat.actions.copy')}
           </button>
           {bubbleAction.role === 'user' && (
             <button
               onClick={bubbleShare}
-              className="w-full flex items-center gap-3 px-4 py-3 text-[13px] font-medium text-[#e2e2e2] hover:bg-white/[0.05] transition-colors text-left cursor-pointer"
+              className="w-full flex items-center justify-between px-3 py-2 text-sm text-[#737373] hover:text-white hover:bg-[#1a1a1a] transition-colors text-left cursor-pointer"
             >
-              <IconShare size={15} className="text-[#737373]" />
+              <span className="w-6 flex justify-start shrink-0"><IconShare size={14} className="text-[#737373]" /></span>
               Share
             </button>
           )}
           {bubbleAction.role === 'user' && bubbleAction.editSource != null && (
             <button
               onClick={bubbleEdit}
-              className="w-full flex items-center gap-3 px-4 py-3 text-[13px] font-medium text-[#e2e2e2] hover:bg-white/[0.05] transition-colors text-left cursor-pointer"
+              className="w-full flex items-center justify-between px-3 py-2 text-sm text-[#737373] hover:text-white hover:bg-[#1a1a1a] transition-colors text-left cursor-pointer"
             >
-              <IconEdit size={15} className="text-[#737373]" />
+              <span className="w-6 flex justify-start shrink-0"><IconEdit size={14} className="text-[#737373]" /></span>
               Edit message
             </button>
           )}
           {bubbleAction.role === 'assistant' && !bubbleAction.isImage && (
             <button
               onClick={bubbleSpeak}
-              className="w-full flex items-center gap-3 px-4 py-3 text-[13px] font-medium text-[#e2e2e2] hover:bg-white/[0.05] transition-colors text-left cursor-pointer"
+              className="w-full flex items-center justify-between px-3 py-2 text-sm text-[#737373] hover:text-white hover:bg-[#1a1a1a] transition-colors text-left cursor-pointer"
             >
-              <IconSpeaker size={15} className="text-[#737373]" />
+              <span className="w-6 flex justify-start shrink-0"><IconSpeaker size={14} className="text-[#737373]" /></span>
               {tts.isSpeaking ? 'Stop reading' : 'Read aloud'}
             </button>
           )}
           {bubbleAction.role === 'assistant' && (
             <button
               onClick={bubbleShare}
-              className="w-full flex items-center gap-3 px-4 py-3 text-[13px] font-medium text-[#e2e2e2] hover:bg-white/[0.05] transition-colors text-left cursor-pointer"
+              className="w-full flex items-center justify-between px-3 py-2 text-sm text-[#737373] hover:text-white hover:bg-[#1a1a1a] transition-colors text-left cursor-pointer"
             >
-              <IconLink size={15} className="text-[#737373]" />
+              <span className="w-6 flex justify-start shrink-0"><IconLink size={14} className="text-[#737373]" /></span>
               Copy share link
             </button>
           )}
           {bubbleAction.role === 'assistant' && (
             <>
-              <div className="h-px bg-white/[0.06]" />
               <button
                 onClick={() => setBubbleAction(a => ({ ...a, showExport: !a.showExport }))}
-                className="w-full flex items-center gap-3 px-4 py-3 text-[13px] font-medium text-[#e2e2e2] hover:bg-white/[0.05] transition-colors text-left cursor-pointer"
+                className="w-full flex items-center justify-between px-3 py-2 text-sm text-[#737373] hover:text-white hover:bg-[#1a1a1a] transition-colors text-left cursor-pointer"
               >
-                <IconDownload size={15} className="text-[#737373]" />
+                <span className="w-6 flex justify-start shrink-0"><IconDownload size={14} className="text-[#737373]" /></span>
                 Export chat
                 <svg width="12" height="12" viewBox="0 0 16 16" fill="none" className={`ml-auto text-[#525252] transition-transform ${bubbleAction.showExport ? 'rotate-180' : ''}`}><path d="M4 6l4 4 4-4" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/></svg>
               </button>
@@ -6505,7 +6504,7 @@ export default function ChatClient() {
                     <button
                       key={fmt}
                       onClick={() => bubbleExport(fmt)}
-                      className="py-2 rounded-lg bg-white/[0.04] hover:bg-[#FF3366]/15 hover:text-[#FF3366] border border-white/[0.05] hover:border-[#FF3366]/30 text-[10px] font-semibold uppercase text-[#999] transition-colors cursor-pointer"
+                      className="py-2 rounded-lg bg-white/[0.04] hover:bg-white/[0.08] hover:text-white border border-white/[0.05] hover:border-white/[0.12] text-[10px] font-semibold uppercase text-[#999] transition-colors cursor-pointer"
                     >
                       {fmt}
                     </button>

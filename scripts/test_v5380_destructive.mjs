@@ -3,8 +3,10 @@
 // test_v5380_destructive.mjs — v5.38.0 two-level destructive colours
 // + explore card menus + research card options.
 // References: Profile Danger Zone (bg-red-950/30 border-red-900/40
-// text-red-400) = ordinary deletes everywhere; AI Settings "Clear all
+// text-red-400) = ordinary inline deletes; AI Settings "Clear all
 // data" red (red-500 = #ef4444) = solid destructive confirmations.
+// v5.42: action-card Delete rows (history pill etc.) = red-500 text +
+// red-500/10 hover per the Currency-DNA danger spec.
 // ════════════════════════════════════════════════════════════════════
 import { readFileSync } from 'fs'
 let pass = 0, fail = 0
@@ -37,7 +39,7 @@ ok(C.includes('bg-red-950/30 border border-red-900/40 text-caption text-red-400 
 const B = read('components/BrowserApp.jsx')
 ok((B.match(/hover:text-red-400/g) || []).length >= 2, 'Browser clear-history + remove-bookmark hovers: coral')
 const R = read('app/research/page.jsx')
-ok(R.includes("text-red-400 hover:bg-[#1f1f1f]"), 'research pill Delete row: coral (was already)')
+ok(R.includes('text-red-500 hover:bg-red-500/10'), 'research pill Delete row: red-500 + red-500/10 hover (v5.42 Currency-DNA danger spec supersedes the coral tier for action-card delete rows)')
 
 console.log('── §4 Untreated roles preserved ──')
 ok(T.includes("urgent: '#FF3366'"), 'task urgent priority: untouched (warning, not delete)')

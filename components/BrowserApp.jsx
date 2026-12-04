@@ -895,7 +895,7 @@ export default function BrowserApp({ open, onClose, pending }) {
               {menuOpen && (
                 <>
                   <div className="fixed inset-0 z-30" onClick={() => setMenuOpen(false)} />
-                  <div className="absolute right-0 top-11 z-40 w-60 rounded-2xl bg-[#1a1a1a] shadow-2xl shadow-black/70 py-1.5 overflow-hidden">
+                  <div className="absolute right-0 top-11 z-40 w-60 bg-[#141414] border border-[#262626] rounded-xl shadow-2xl shadow-black/70 py-1 overflow-hidden">
                     {[
                       {
                         icon: <IconBook size={17} />,
@@ -937,7 +937,6 @@ export default function BrowserApp({ open, onClose, pending }) {
                           setDtOpen((v) => !v)
                         },
                       },
-                      { divider: true },
                       {
                         icon: isBookmarked ? <IconBmFill size={17} className="text-[#FF3366]" /> : <IconBm size={17} />,
                         label: isBookmarked ? t('browser.remove_bookmark') : t('browser.add_bookmark'),
@@ -954,7 +953,6 @@ export default function BrowserApp({ open, onClose, pending }) {
                           window.open(activeUrl, '_blank', 'noopener,noreferrer')
                         },
                       },
-                      { divider: true },
                       { icon: <IconTrash size={17} />, label: t('browser.clear_history'), disabled: !history.length, act: clearHistory },
                     ].map((item, i) =>
                       item.divider ? (
@@ -965,11 +963,11 @@ export default function BrowserApp({ open, onClose, pending }) {
                           key={item.label}
                           onClick={item.act}
                           disabled={item.disabled}
-                          className={`w-full flex items-center gap-3.5 px-4 py-3 text-[13.5px] transition-colors ${
-                            item.on ? 'text-[#FF3366]' : 'text-[#d4d4d4]'
-                          } ${item.disabled ? 'opacity-40' : 'hover:bg-white/[0.06]'}`}
+                          className={`w-full flex items-center justify-between px-3 py-2 text-sm transition-colors ${
+                            item.on ? 'text-[#FF3366]' : 'text-[#737373] hover:text-white'
+                          } ${item.disabled ? 'opacity-40' : 'hover:bg-[#1a1a1a]'}`}
                         >
-                          {item.icon}
+                          <span className="w-6 flex justify-start shrink-0">{item.icon}</span>
                           <span className="flex-1 text-left">{item.label}</span>
                           {item.on && <span className="w-2 h-2 rounded-full bg-[#FF3366]" />}
                         </button>

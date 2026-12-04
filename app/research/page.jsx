@@ -614,28 +614,28 @@ function HistoryPill({ item, active, onLoad, onDelete, compact }) {
       {menuOpen && createPortal(
         <div
           id="history-pill-delete-card"
-          className="hush-pop fixed z-[999] min-w-[148px] bg-[#1a1a1a] rounded-xl shadow-2xl overflow-hidden"
+          className="hush-pop fixed z-[999] min-w-[148px] bg-[#141414] border border-[#262626] rounded-xl shadow-2xl overflow-hidden py-1"
           style={{ top: menuPos.top, left: menuPos.left }}
         >
           <button
             onClick={() => { try { navigator.clipboard?.writeText(item.query || '') } catch {} ; setMenuOpen(false) }}
-            className="flex items-center gap-2 w-full px-3.5 py-2.5 text-[12px] text-[#d4d4d4] hover:bg-[#1f1f1f] cursor-pointer tracking-[-0.01em]"
+            className="flex items-center justify-between w-full px-3 py-2 text-sm text-[#737373] hover:text-white hover:bg-[#1a1a1a] transition-colors cursor-pointer"
           >
-            <IconCopy size={13} />
+            <span className="w-6 flex justify-start shrink-0"><IconCopy size={14} className="text-[#737373]" /></span>
             <span>Copy query</span>
           </button>
           <button
             onClick={() => { setMenuOpen(false); onLoad(item) }}
-            className="flex items-center gap-2 w-full px-3.5 py-2.5 text-[12px] text-[#d4d4d4] hover:bg-[#1f1f1f] cursor-pointer tracking-[-0.01em]"
+            className="flex items-center justify-between w-full px-3 py-2 text-sm text-[#737373] hover:text-white hover:bg-[#1a1a1a] transition-colors cursor-pointer"
           >
-            <IconMicroscope size={13} />
+            <span className="w-6 flex justify-start shrink-0"><IconMicroscope size={14} className="text-[#737373]" /></span>
             <span>Open research</span>
           </button>
           <button
             onClick={handleDelete}
-            className="flex items-center gap-2 w-full px-3.5 py-2.5 text-[12px] text-red-400 hover:bg-[#1f1f1f] cursor-pointer tracking-[-0.01em]"
+            className="flex items-center justify-between w-full px-3 py-2 text-sm text-red-500 hover:bg-red-500/10 transition-colors cursor-pointer"
           >
-            <IconTrash size={13} />
+            <span className="w-6 flex justify-start shrink-0"><IconTrash size={14} className="text-red-500" /></span>
             <span>Delete research</span>
           </button>
         </div>,

@@ -229,12 +229,6 @@ export default function WelcomePage() {
         </div>
 
         <div className="relative max-w-4xl mx-auto w-full">
-          {/* badge */}
-          <div className="inline-flex items-center gap-2 bg-[#111111] border border-[#1f1f1f] rounded-full px-3 sm:px-4 py-1.5 mb-6 sm:mb-8 animate-fade-up">
-            <span className="w-1.5 h-1.5 bg-red-500 rounded-full pulse-dot" />
-            <span className="text-[11px] sm:text-xs text-muted font-medium">{t('welcome.badge')}</span>
-          </div>
-
           <h1 className="text-[clamp(2.5rem,8vw,5rem)] font-extrabold leading-[1.05] tracking-[-0.02em] text-white mb-5 sm:mb-6 max-w-[15ch] mx-auto animate-fade-up animate-fade-up-1">
             Intelligence for<br />
             <span className="bg-gradient-to-r from-[#FF6B6B] to-[#FF8E53] bg-clip-text text-transparent">builders</span> everywhere.

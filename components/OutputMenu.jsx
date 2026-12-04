@@ -187,7 +187,7 @@ export default function OutputMenu({
     }
   }, [busy, successText, startedText, errorText, close])
 
-  const menuRow = 'w-full flex items-center gap-2.5 px-3.5 py-2 text-xs text-[#d4d4d4] hover:text-white hover:bg-[#FF3366]/[0.07] transition-colors text-left disabled:opacity-50'
+  const menuRow = 'w-full flex items-center justify-between px-3 py-2 text-sm text-[#737373] hover:text-white hover:bg-[#1a1a1a] transition-colors text-left disabled:opacity-50'
 
   return (
     <div ref={rootRef} className={`relative ${className}`} data-output-menu="">
@@ -214,11 +214,11 @@ export default function OutputMenu({
           onClick={(e) => { if (stopPropagation) e.stopPropagation() }}
           className={`absolute ${direction === 'up' ? 'bottom-full mb-1.5' : 'top-full mt-1.5'} ${
             align === 'right' ? 'right-0' : 'left-0'
-          } w-52 bg-[#1a1a1a] rounded-2xl shadow-2xl py-1.5 z-50 animate-scale-in overflow-hidden`}
+          } w-52 bg-[#141414] border border-[#262626] rounded-xl shadow-2xl py-1 z-50 animate-scale-in overflow-hidden`}
         >
           {/* ── header: menu name only (v5.30.12 — X close removed; the menu
               closes on outside tap / Escape / action, like Claude) ── */}
-          <div className="pl-4 pr-4 pt-1.5 pb-2 mb-1 border-b border-white/[0.06]">
+          <div className="px-3 pt-2 pb-1.5">
             <span className="text-[10px] font-semibold uppercase tracking-wider text-[#737373] truncate">{title}</span>
           </div>
           {view === 'main' ? (
@@ -226,21 +226,21 @@ export default function OutputMenu({
               {/* ── Main view: Share / Copy / Export ── */}
               {hasShare && (
                 <button role="menuitem" onClick={handleShare} className={menuRow}>
-                  <IconShare size={14} className="shrink-0 text-[#737373]" />
+                  <span className="w-6 flex justify-start shrink-0"><IconShare size={14} className="text-[#737373]" /></span>
                   <span className="flex-1">{shareLabel}</span>
                 </button>
               )}
               {typeof getText === 'function' && (
                 <button role="menuitem" onClick={handleCopy} className={menuRow}>
-                  {copied
-                    ? <IconCheck size={14} className="shrink-0 text-[#FF3366]" />
-                    : <IconCopy size={14} className="shrink-0 text-[#737373]" />}
+                  <span className="w-6 flex justify-start shrink-0">{copied
+                    ? <IconCheck size={14} className="text-red-400" />
+                    : <IconCopy size={14} className="text-[#737373]" />}</span>
                   <span className="flex-1">{copied ? copiedLabel : copyLabel}</span>
                 </button>
               )}
               {hasFormats && (
                 <button role="menuitem" onClick={() => setView('export')} className={menuRow}>
-                  <IconDownloadReport size={14} className="shrink-0 text-[#737373]" />
+                  <span className="w-6 flex justify-start shrink-0"><IconDownloadReport size={14} className="text-[#737373]" /></span>
                   <span className="flex-1">{exportLabel}</span>
                 </button>
               )}
@@ -253,7 +253,7 @@ export default function OutputMenu({
               <button
                 role="menuitem"
                 onClick={() => setView('main')}
-                className="w-full flex items-center gap-2.5 px-3.5 pt-0.5 pb-2 mb-1 text-[10px] text-[#737373] hover:text-white font-medium uppercase tracking-wider border-b border-white/[0.06] transition-colors text-left"
+                className="w-full flex items-center px-3 py-2 text-[10px] text-[#737373] hover:text-white font-medium uppercase tracking-wider transition-colors text-left"
               >
                 <span className="flex-1">{exportLabel}</span>
               </button>
