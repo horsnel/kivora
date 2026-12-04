@@ -59,8 +59,8 @@ ok(!/formats={/.test(E.split('OutputMenu')[1] || ''), 'no export formats on expl
 
 console.log('── §6 Research card options ──')
 ok(R.includes('IconCopy }') || R.includes(', IconCopy }'), 'IconCopy imported')
-ok(R.includes('<span>Copy query</span>') && R.includes('<span>Open research</span>'), 'Copy + Open rows added to the pill menu')
-ok(R.includes('<span>Delete research</span>'), 'existing Delete row preserved')
+ok(R.includes('<span className="flex-1">Copy query</span>') && R.includes('<span className="flex-1">Open research</span>'), 'Copy + Open rows added to the pill menu (v5.43 flex-1 DNA)')
+ok(R.includes('<span className="flex-1">Delete research</span>'), 'existing Delete row preserved (v5.43 flex-1 DNA)')
 ok(R.includes("onClick={() => { setMenuOpen(false); onLoad(item) }}"), 'Open row loads the research item')
 
 console.log(`\n═══ RESULT: ${pass} passed, ${fail} failed ═══`)

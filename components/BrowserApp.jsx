@@ -963,7 +963,7 @@ export default function BrowserApp({ open, onClose, pending }) {
                           key={item.label}
                           onClick={item.act}
                           disabled={item.disabled}
-                          className={`w-full flex items-center justify-between px-3 py-2 text-sm transition-colors ${
+                          className={`w-full flex items-center justify-between px-3 py-2.5 text-sm transition-colors ${
                             item.on ? 'text-[#FF3366]' : 'text-[#737373] hover:text-white'
                           } ${item.disabled ? 'opacity-40' : 'hover:bg-[#1a1a1a]'}`}
                         >

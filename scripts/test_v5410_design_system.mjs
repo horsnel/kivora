@@ -46,7 +46,7 @@ ok(read('components/workspace/WorkspaceFiles.jsx').includes('rounded-2xl p-5 sha
 console.log('── §5 Pop cards: borderless, elevation-led ──')
 ok(CC.includes('hush-pop fixed z-[999] w-[224px] bg-[#141414] border border-[#262626] rounded-xl shadow-2xl overflow-hidden'), 'bubble action card = Currency DNA surface (v5.42)')
 ok(CC.includes('fixed z-[999] w-80 bg-[#1e1e1e] rounded-xl p-4 shadow-2xl'), 'quota card borderless')
-ok(read('components/OutputMenu.jsx').includes('w-52 bg-[#141414] border border-[#262626] rounded-xl shadow-2xl py-1'), 'OutputMenu = Currency DNA surface (v5.42)')
+ok(read('components/OutputMenu.jsx').includes('w-48 bg-[#141414] border border-[#262626] rounded-xl shadow-2xl py-1'), 'OutputMenu = Currency DNA surface (v5.43 w-48, headerless)')
 ok(read('components/Select.jsx').includes('bg-[#1a1a1a] rounded-xl overflow-hidden shadow-2xl'), 'Select borderless')
 ok(read('app/research/page.jsx').includes('hush-pop fixed z-[999] min-w-[148px] bg-[#141414] border border-[#262626] rounded-xl shadow-2xl'), 'research action card = Currency DNA surface (v5.42)')
 ok(read('components/VoiceSettings.jsx').includes('ghost-enter-shadow-right') && !read('components/VoiceSettings.jsx').includes('border border-[var(--border)] shadow-xl z-10'), 'voice drawer shadow-edge + selects borderless')

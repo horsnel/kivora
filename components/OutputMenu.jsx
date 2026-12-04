@@ -187,7 +187,7 @@ export default function OutputMenu({
     }
   }, [busy, successText, startedText, errorText, close])
 
-  const menuRow = 'w-full flex items-center justify-between px-3 py-2 text-sm text-[#737373] hover:text-white hover:bg-[#1a1a1a] transition-colors text-left disabled:opacity-50'
+  const menuRow = 'w-full flex items-center justify-between px-3 py-2.5 text-sm text-[#737373] hover:text-white hover:bg-[#1a1a1a] transition-colors text-left disabled:opacity-50'
 
   return (
     <div ref={rootRef} className={`relative ${className}`} data-output-menu="">
@@ -214,13 +214,8 @@ export default function OutputMenu({
           onClick={(e) => { if (stopPropagation) e.stopPropagation() }}
           className={`absolute ${direction === 'up' ? 'bottom-full mb-1.5' : 'top-full mt-1.5'} ${
             align === 'right' ? 'right-0' : 'left-0'
-          } w-52 bg-[#141414] border border-[#262626] rounded-xl shadow-2xl py-1 z-50 animate-scale-in overflow-hidden`}
+          } w-48 bg-[#141414] border border-[#262626] rounded-xl shadow-2xl py-1 z-50 animate-scale-in overflow-hidden`}
         >
-          {/* ── header: menu name only (v5.30.12 — X close removed; the menu
-              closes on outside tap / Escape / action, like Claude) ── */}
-          <div className="px-3 pt-2 pb-1.5">
-            <span className="text-[10px] font-semibold uppercase tracking-wider text-[#737373] truncate">{title}</span>
-          </div>
           {view === 'main' ? (
             <>
               {/* ── Main view: Share / Copy / Export ── */}
@@ -253,7 +248,7 @@ export default function OutputMenu({
               <button
                 role="menuitem"
                 onClick={() => setView('main')}
-                className="w-full flex items-center px-3 py-2 text-[10px] text-[#737373] hover:text-white font-medium uppercase tracking-wider transition-colors text-left"
+                className="w-full flex items-center px-3 py-2.5 text-[10px] text-[#737373] hover:text-white font-medium uppercase tracking-wider transition-colors text-left"
               >
                 <span className="flex-1">{exportLabel}</span>
               </button>

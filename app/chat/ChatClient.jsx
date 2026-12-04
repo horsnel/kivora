@@ -6440,62 +6440,59 @@ export default function ChatClient() {
           className="hush-pop fixed z-[999] w-[224px] bg-[#141414] border border-[#262626] rounded-xl shadow-2xl overflow-hidden"
           style={{ top: bubbleAction.top, left: bubbleAction.left }}
         >
-          <div className="px-3 pt-2 pb-1.5 text-[10px] font-semibold uppercase tracking-[0.14em] text-[#525252]">
-            {bubbleAction.role === 'user' ? 'Your message' : 'Assistant'}
-          </div>
           <button
             onClick={bubbleCopy}
-            className="w-full flex items-center justify-between px-3 py-2 text-sm text-[#737373] hover:text-white hover:bg-[#1a1a1a] transition-colors text-left cursor-pointer"
+            className="w-full flex items-center justify-between px-3 py-2.5 text-sm text-[#737373] hover:text-white hover:bg-[#1a1a1a] transition-colors text-left cursor-pointer"
           >
             {/* v5.30.20 — no inline "Copied" swap: bubbleCopy closes the card
                 and the global toast (copy()) confirms it, matching research */}
             <span className="w-6 flex justify-start shrink-0"><IconCopy size={14} className="text-[#737373]" /></span>
-            {t('chat.actions.copy')}
+            <span className="flex-1">{t('chat.actions.copy')}</span>
           </button>
           {bubbleAction.role === 'user' && (
             <button
               onClick={bubbleShare}
-              className="w-full flex items-center justify-between px-3 py-2 text-sm text-[#737373] hover:text-white hover:bg-[#1a1a1a] transition-colors text-left cursor-pointer"
+              className="w-full flex items-center justify-between px-3 py-2.5 text-sm text-[#737373] hover:text-white hover:bg-[#1a1a1a] transition-colors text-left cursor-pointer"
             >
               <span className="w-6 flex justify-start shrink-0"><IconShare size={14} className="text-[#737373]" /></span>
-              Share
+              <span className="flex-1">Share</span>
             </button>
           )}
           {bubbleAction.role === 'user' && bubbleAction.editSource != null && (
             <button
               onClick={bubbleEdit}
-              className="w-full flex items-center justify-between px-3 py-2 text-sm text-[#737373] hover:text-white hover:bg-[#1a1a1a] transition-colors text-left cursor-pointer"
+              className="w-full flex items-center justify-between px-3 py-2.5 text-sm text-[#737373] hover:text-white hover:bg-[#1a1a1a] transition-colors text-left cursor-pointer"
             >
               <span className="w-6 flex justify-start shrink-0"><IconEdit size={14} className="text-[#737373]" /></span>
-              Edit message
+              <span className="flex-1">Edit message</span>
             </button>
           )}
           {bubbleAction.role === 'assistant' && !bubbleAction.isImage && (
             <button
               onClick={bubbleSpeak}
-              className="w-full flex items-center justify-between px-3 py-2 text-sm text-[#737373] hover:text-white hover:bg-[#1a1a1a] transition-colors text-left cursor-pointer"
+              className="w-full flex items-center justify-between px-3 py-2.5 text-sm text-[#737373] hover:text-white hover:bg-[#1a1a1a] transition-colors text-left cursor-pointer"
             >
               <span className="w-6 flex justify-start shrink-0"><IconSpeaker size={14} className="text-[#737373]" /></span>
-              {tts.isSpeaking ? 'Stop reading' : 'Read aloud'}
+              <span className="flex-1">{tts.isSpeaking ? 'Stop reading' : 'Read aloud'}</span>
             </button>
           )}
           {bubbleAction.role === 'assistant' && (
             <button
               onClick={bubbleShare}
-              className="w-full flex items-center justify-between px-3 py-2 text-sm text-[#737373] hover:text-white hover:bg-[#1a1a1a] transition-colors text-left cursor-pointer"
+              className="w-full flex items-center justify-between px-3 py-2.5 text-sm text-[#737373] hover:text-white hover:bg-[#1a1a1a] transition-colors text-left cursor-pointer"
             >
               <span className="w-6 flex justify-start shrink-0"><IconLink size={14} className="text-[#737373]" /></span>
-              Copy share link
+              <span className="flex-1">Copy share link</span>
             </button>
           )}
           {bubbleAction.role === 'assistant' && (
             <>
               <button
                 onClick={() => setBubbleAction(a => ({ ...a, showExport: !a.showExport }))}
-                className="w-full flex items-center justify-between px-3 py-2 text-sm text-[#737373] hover:text-white hover:bg-[#1a1a1a] transition-colors text-left cursor-pointer"
+                className="w-full flex items-center justify-between px-3 py-2.5 text-sm text-[#737373] hover:text-white hover:bg-[#1a1a1a] transition-colors text-left cursor-pointer"
               >
                 <span className="w-6 flex justify-start shrink-0"><IconDownload size={14} className="text-[#737373]" /></span>
-                Export chat
+                <span className="flex-1">Export chat</span>
                 <svg width="12" height="12" viewBox="0 0 16 16" fill="none" className={`ml-auto text-[#525252] transition-transform ${bubbleAction.showExport ? 'rotate-180' : ''}`}><path d="M4 6l4 4 4-4" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/></svg>
               </button>
               {bubbleAction.showExport && (

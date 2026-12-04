@@ -619,24 +619,24 @@ function HistoryPill({ item, active, onLoad, onDelete, compact }) {
         >
           <button
             onClick={() => { try { navigator.clipboard?.writeText(item.query || '') } catch {} ; setMenuOpen(false) }}
-            className="flex items-center justify-between w-full px-3 py-2 text-sm text-[#737373] hover:text-white hover:bg-[#1a1a1a] transition-colors cursor-pointer"
+            className="flex items-center justify-between w-full px-3 py-2.5 text-sm text-[#737373] hover:text-white hover:bg-[#1a1a1a] transition-colors text-left cursor-pointer"
           >
             <span className="w-6 flex justify-start shrink-0"><IconCopy size={14} className="text-[#737373]" /></span>
-            <span>Copy query</span>
+            <span className="flex-1">Copy query</span>
           </button>
           <button
             onClick={() => { setMenuOpen(false); onLoad(item) }}
-            className="flex items-center justify-between w-full px-3 py-2 text-sm text-[#737373] hover:text-white hover:bg-[#1a1a1a] transition-colors cursor-pointer"
+            className="flex items-center justify-between w-full px-3 py-2.5 text-sm text-[#737373] hover:text-white hover:bg-[#1a1a1a] transition-colors text-left cursor-pointer"
           >
             <span className="w-6 flex justify-start shrink-0"><IconMicroscope size={14} className="text-[#737373]" /></span>
-            <span>Open research</span>
+            <span className="flex-1">Open research</span>
           </button>
           <button
             onClick={handleDelete}
-            className="flex items-center justify-between w-full px-3 py-2 text-sm text-red-500 hover:bg-red-500/10 transition-colors cursor-pointer"
+            className="flex items-center justify-between w-full px-3 py-2.5 text-sm text-red-500 hover:bg-red-500/10 transition-colors text-left cursor-pointer"
           >
             <span className="w-6 flex justify-start shrink-0"><IconTrash size={14} className="text-red-500" /></span>
-            <span>Delete research</span>
+            <span className="flex-1">Delete research</span>
           </button>
         </div>,
         document.body
