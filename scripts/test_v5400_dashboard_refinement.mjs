@@ -21,7 +21,7 @@ ok(!D.includes('BentoHeroAction') && !D.includes('<BentoHero ') && !D.includes('
 ok(D.includes('<BentoHeroChip><IconFlame size={18} /></BentoHeroChip>'), 'icon chip relationship kept (primitive reuse)')
 
 console.log('── §2 Statistics: one coherent surface ──')
-ok(D.includes('bg-[#0a0a0a]/80 backdrop-blur-xl rounded-2xl grid grid-cols-2 sm:grid-cols-4'), 'stats = one shared borderless surface')
+ok(D.includes('bg-[#141414]/60 rounded-2xl grid grid-cols-2 sm:grid-cols-4'), 'stats = one shared surface (visible subtle lift, v5.40.1)')
 ok((D.match(/className="flex flex-col items-center justify-center gap-1.5 py-4 px-3 min-h-\[86px\] hover:bg-white\/\[0\.04\] active:bg-white\/\[0\.06\] transition-colors cursor-pointer"/g) || []).length === 1, 'single consistent cell treatment (mapped)')
 ok(D.includes('w-8 h-8 rounded-full bg-[#161616] flex items-center justify-center text-gray-400'), 'consistent icon chips')
 ok(D.includes('text-xl font-semibold text-white tracking-tight leading-none'), 'consistent number typography')
@@ -31,7 +31,7 @@ ok(D.includes("${isAdmin ? 'lg:grid-cols-5' : ''}"), 'admin messages cell keeps 
 ok(D.includes('<div className="min-h-[86px] flex items-center justify-center"><CreditPill /></div>'), 'CreditPill inside the same hierarchy (protected component unchanged)')
 
 console.log('── §3 Weekly Activity: integrated, readability intact ──')
-ok(D.includes('bg-[#0a0a0a]/80 backdrop-blur-xl rounded-2xl p-4 lg:col-span-2'), 'heatmap = borderless glass on the wide side of the row')
+ok(D.includes('bg-[#141414]/60 rounded-2xl p-4 lg:col-span-2'), 'heatmap = subtle glass on the wide side of the row')
 ok(D.includes("['M','T','W','T','F','S','S']"), 'weekday labels kept')
 ok(D.includes('function heatmapColor(count)') && D.includes('bg-red-900/40') && D.includes('bg-red-500/80'), 'intensity scale preserved')
 ok(D.includes('<span className="text-[9px] text-muted2">Less</span>') && D.includes('<span className="text-[9px] text-muted2">More</span>'), 'legend kept')
