@@ -128,8 +128,8 @@ export default function WorkspaceProjects({ getToken, t, goTo, onChanged }) {
   const Editor = () => {
     const [f, setF] = useState(editing)
     return (
-      <div className="absolute inset-0 z-30 flex items-end sm:items-center justify-center bg-black/70 p-0 sm:p-4" role="dialog" aria-modal="true">
-        <div className="w-full sm:max-w-[400px] max-h-[88%] overflow-y-auto bg-[#141414] border border-[#2a2a2a] rounded-t-2xl sm:rounded-2xl p-4 shadow-2xl shadow-black/60">
+      <div className="absolute inset-0 z-30 flex items-end sm:items-center justify-center bg-black/70 backdrop-blur-[2px] p-0 sm:p-4" role="dialog" aria-modal="true">
+        <div className="w-full sm:max-w-[400px] max-h-[88%] overflow-y-auto p-4 sm:bg-[#141414] sm:border sm:border-[#2a2a2a] sm:rounded-2xl sm:shadow-2xl sm:shadow-black/60">
           <h3 className="text-[13.5px] font-semibold text-white mb-3">{f.id ? t('ws.proj.edit') : t('ws.proj.new')}</h3>
           <input value={f.name || ''} onChange={(e) => setF({ ...f, name: e.target.value })} placeholder={t('ws.proj.namePlaceholder')} className="w-full h-10 px-3 rounded-xl bg-[#0d0d0d] border border-[#2a2a2a] text-[13px] text-white placeholder:text-[#525252] outline-none focus:border-[#FF3366]/60 transition-colors mb-2.5" />
           <textarea value={f.description || ''} onChange={(e) => setF({ ...f, description: e.target.value })} placeholder={t('ws.proj.descPlaceholder')} rows={2} className="w-full px-3 py-2 rounded-xl bg-[#0d0d0d] border border-[#2a2a2a] text-[12.5px] text-white placeholder:text-[#525252] outline-none focus:border-[#FF3366]/60 transition-colors resize-none mb-2.5" />

@@ -278,7 +278,7 @@ function CreateDialog({ t, initial, projects, onSubmit, onCancel }) {
   const [f, setF] = useState(initial)
   return (
     <div className="absolute inset-0 z-30 flex items-center justify-center p-4 bg-black/70" role="dialog" aria-modal="true">
-      <div className="w-full max-w-[340px] bg-[#141414] border border-[#2a2a2a] rounded-2xl p-4 shadow-2xl shadow-black/60">
+      <div className="w-full max-w-[340px] bg-[#141414] border border-[#2a2a2a] rounded-2xl p-5 shadow-2xl shadow-black/60">
         <h3 className="text-[13.5px] font-semibold text-white mb-3">{t('ws.doc.new')}</h3>
         <input autoFocus value={f.title} onChange={(e) => setF({ ...f, title: e.target.value })} onKeyDown={(e) => { if (e.key === 'Enter' && f.title.trim()) onSubmit(f) }} placeholder={t('ws.doc.titlePlaceholder')} className="w-full h-10 px-3 rounded-xl bg-[#0d0d0d] border border-[#2a2a2a] text-[13px] text-white placeholder:text-[#525252] outline-none focus:border-[#FF3366]/60 transition-colors mb-2.5" />
         <input value={f.folder} onChange={(e) => setF({ ...f, folder: e.target.value })} placeholder={t('ws.doc.folderPlaceholder')} className="w-full h-9 px-3 rounded-xl bg-[#0d0d0d] border border-[#2a2a2a] text-[12px] text-white placeholder:text-[#525252] outline-none mb-2.5" />

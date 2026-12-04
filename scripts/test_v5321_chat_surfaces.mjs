@@ -22,7 +22,7 @@ ok(S.includes('image-gen-frame w-full max-w-md rounded-2xl p-[1px] bg-gradient-t
 ok(S.includes('focus-within:border-red-500/50'), 'composer focus ring untouched (brand)')
 ok(S.includes('bg-[#0a0a0a] border border-white/10 rounded-3xl p-1'), 'composer keeps its distinct action-surface shape')
 ok(S.includes('border border-[#262626] rounded-2xl shadow-2xl max-w-md w-full p-6'), 'modals keep structural borders')
-ok(S.includes('w-[224px] bg-[#161616] border border-white/10 rounded-2xl shadow-2xl'), 'popovers/menus keep structural borders')
+ok(S.includes('w-[224px] bg-[#1a1a1a] rounded-2xl shadow-[0_16px_48px_rgba(0,0,0,0.6)]'), 'popovers = borderless elevation-led pops (v5.41)')
 
 console.log('── notice card ──')
 const N = read('components/ChatNoticeCard.jsx')

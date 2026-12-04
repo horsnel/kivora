@@ -172,7 +172,7 @@ ok('bubbleEdit truncates client state at the edit point', /setMessages\(messages
 ok('bubbleEdit blocked while a turn is loading/resuming/sending', /if \(loading \|\| resumingRef\.current \|\| sendingRef\.current\) return/.test(cc.slice(cc.indexOf('function bubbleEdit'), cc.indexOf('function bubbleEdit') + 600)))
 ok('composer safety: edit fills input via setInput + existing autoResize (voice-input precedent), never touching the textarea system', /setInput\(src\)\s*\n\s*if \(textareaRef\.current\) \{\s*\n\s*setTimeout\(\(\) => autoResize\(textareaRef\.current\), 0\)/.test(cc))
 ok('composer textarea onChange handler untouched', cc.includes("onChange={e => { setInput(e.target.value); autoResize(e.target) }}"))
-ok('card shell carries the spec classes', cc.includes('bg-[#161616] border border-white/10 rounded-2xl shadow-2xl overflow-hidden'))
+ok('card shell carries the spec classes', cc.includes('bg-[#1a1a1a] rounded-2xl shadow-[0_16px_48px_rgba(0,0,0,0.6)] overflow-hidden'))
 ok('user card height budget raised for the 3-item menu', cc.includes("msg.role === 'user' ? 190 : 240"))
 ok('no invented truncation endpoint (single-JSONB-row replace is the mechanism)', !cc.includes('/api/chat/truncate') && !cc.includes('/api/chat/delete'))
 

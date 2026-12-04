@@ -133,7 +133,7 @@ export default function VoiceSettings({ isOpen, onClose, ttsHook }) {
       <div
         className={`
           fixed top-0 right-0 h-full w-full sm:w-[360px] z-50
-          bg-[var(--bg)] border-l border-[var(--border)]
+          bg-[var(--bg)] ghost-enter-shadow-right
           shadow-2xl shadow-black/30
           flex flex-col
           animate-slide-in-right
@@ -200,7 +200,7 @@ export default function VoiceSettings({ isOpen, onClose, ttsHook }) {
                 />
               </button>
               {engineDropdownOpen && (
-                <div className="absolute top-full left-0 right-0 mt-1 rounded-lg bg-[var(--surface)] border border-[var(--border)] shadow-xl z-10 max-h-48 overflow-y-auto animate-slide-down">
+                <div className="absolute top-full left-0 right-0 mt-1 rounded-lg bg-[var(--surface)] shadow-xl z-10 max-h-48 overflow-y-auto animate-slide-down">
                   {engines.map(engine => (
                     <button
                       key={engine.id}
@@ -255,7 +255,7 @@ export default function VoiceSettings({ isOpen, onClose, ttsHook }) {
                 />
               </button>
               {voiceDropdownOpen && filteredVoices.length > 0 && (
-                <div className="absolute top-full left-0 right-0 mt-1 rounded-lg bg-[var(--surface)] border border-[var(--border)] shadow-xl z-10 max-h-48 overflow-y-auto animate-slide-down">
+                <div className="absolute top-full left-0 right-0 mt-1 rounded-lg bg-[var(--surface)] shadow-xl z-10 max-h-48 overflow-y-auto animate-slide-down">
                   {filteredVoices.map(voice => (
                     <button
                       key={voice.id}
@@ -303,7 +303,7 @@ export default function VoiceSettings({ isOpen, onClose, ttsHook }) {
                 />
               </button>
               {languageDropdownOpen && (
-                <div className="absolute top-full left-0 right-0 mt-1 rounded-lg bg-[var(--surface)] border border-[var(--border)] shadow-xl z-10 max-h-48 overflow-y-auto animate-slide-down">
+                <div className="absolute top-full left-0 right-0 mt-1 rounded-lg bg-[var(--surface)] shadow-xl z-10 max-h-48 overflow-y-auto animate-slide-down">
                   {LANGUAGES.map(lang => (
                     <button
                       key={lang.code}

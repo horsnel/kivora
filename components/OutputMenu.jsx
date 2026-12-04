@@ -214,7 +214,7 @@ export default function OutputMenu({
           onClick={(e) => { if (stopPropagation) e.stopPropagation() }}
           className={`absolute ${direction === 'up' ? 'bottom-full mb-1.5' : 'top-full mt-1.5'} ${
             align === 'right' ? 'right-0' : 'left-0'
-          } w-52 bg-[#1a1a1a] border border-[#2a2a2a] rounded-2xl shadow-2xl py-1.5 z-50 animate-scale-in overflow-hidden`}
+          } w-52 bg-[#1a1a1a] rounded-2xl shadow-2xl py-1.5 z-50 animate-scale-in overflow-hidden`}
         >
           {/* ── header: menu name only (v5.30.12 — X close removed; the menu
               closes on outside tap / Escape / action, like Claude) ── */}

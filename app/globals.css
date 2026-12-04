@@ -274,13 +274,6 @@ input, textarea, select {
 .animate-slide-down { animation: slideDown 0.25s cubic-bezier(0.16,1,0.3,1) forwards; }
 .animate-scale-in  { animation: scaleIn 0.25s cubic-bezier(0.16,1,0.3,1) forwards; }
 
-/* ── Settings bottom sheet animation ── */
-@keyframes slideUpSheet {
-  from { transform: translateY(100%); }
-  to { transform: translateY(0); }
-}
-.animate-slide-up-sheet { animation: slideUpSheet 0.35s cubic-bezier(0.32, 0.72, 0, 1) forwards; }
-
 /* Settings bottom sheet slide up animation */
 @keyframes slideUp {
   from { transform: translateY(100%); }
@@ -291,10 +284,6 @@ input, textarea, select {
    overriding inline transforms forever, which dead-locked the settings
    sheet's new swipe-down-to-close drag (motion sets transform inline). */
 .animate-slide-up { animation: slideUp 0.35s cubic-bezier(0.32, 0.72, 0, 1); }
-
-/* Settings sheet scrollable content - hide scrollbar */
-.settings-sheet-content::-webkit-scrollbar { display: none; }
-.settings-sheet-content { -ms-overflow-style: none; scrollbar-width: none; }
 
 /* Settings voice slider thumb */
 .settings-voice-slider::-webkit-slider-thumb {
@@ -1458,30 +1447,31 @@ input, textarea, select {
 .prose-dark strong { color: var(--text); font-weight: 600; }
 .press:active { transform: scale(0.98); }
 
-/* ── Card system ── */
-.card {
-  background: var(--surface);
-  border: 1px solid rgba(255,255,255,0.06);
-  border-radius: 12px;
-  padding: 20px;
-  transition: transform 0.2s cubic-bezier(0.16,1,0.3,1), border-color 0.2s ease, background 0.15s ease;
+/* ═══ v5.41.0 KIVORA DESIGN SYSTEM — canonical geometry + overlays ═══
+   Radius scale: small 12px (rounded-xl) · standard 16px (rounded-2xl) ·
+   large/major 20px (rounded-3xl). Padding: compact 12-16 · standard 16-20 ·
+   large 20-24. Spacing: 8 / 12-16 / 24-32. Shadow: one elevated token
+   (shadow-2xl) + restrained sheet lift; flat elsewhere.
+   GHOST SHEET — the only bottom-sheet foundation: transparent container,
+   dimmed + slightly blurred backdrop, no border / handle / rounded card.
+   Content emerges from the bottom; interactive items keep subtle neutral
+   surfaces. Structured dialogs stay bordered (ConfirmDialog is the
+   reference shell). Pop cards + slide-ins: borderless, elevation-led. */
+.ghost-sheet-backdrop {
+  position: fixed; inset: 0; z-index: 9996;
+  background: rgba(0, 0, 0, 0.6);
+  backdrop-filter: blur(2px); -webkit-backdrop-filter: blur(2px);
 }
-.card:hover {
-  transform: translateY(-2px);
-  border-color: rgba(255,255,255,0.1);
-  background: #161616;
+.ghost-sheet {
+  /* transparent sheet container — no background, border or radius */
+  padding-left: 20px; padding-right: 20px;
+  padding-bottom: calc(18px + env(safe-area-inset-bottom));
 }
-.card-static {
-  background: var(--surface);
-  border: 1px solid rgba(255,255,255,0.06);
-  border-radius: 12px;
-  padding: 20px;
-}
-.card-compact {
-  background: var(--surface);
-  border: 1px solid rgba(255,255,255,0.06);
-  border-radius: 12px;
-  padding: 14px 18px;
+/* slide-in drawers: shadow on the entering edge only (desktop = flush rail) */
+.ghost-enter-shadow-left  { box-shadow: 8px 0 32px rgba(0, 0, 0, 0.45); }
+.ghost-enter-shadow-right { box-shadow: -8px 0 32px rgba(0, 0, 0, 0.45); }
+@media (min-width: 1024px) {
+  .ghost-enter-shadow-left, .ghost-enter-shadow-right { box-shadow: none; }
 }
 
 /* ── Timeline connector for Action Plan ── */

@@ -641,7 +641,7 @@ export default function CommunityPage() {
         ) : selectedPost ? (
           <>
             {/* Post */}
-            <div className="bg-[#141414] border border-white/[0.06] rounded-xl p-6 mb-4">
+            <div className="bg-[#141414] border border-white/[0.06] rounded-2xl p-6 mb-4">
               <div className="flex items-start justify-between gap-4 mb-4">
                 <h2 className="font-semibold text-headline-sm tracking-tight leading-snug text-muted">{selectedPost.title}</h2>
                 {user && selectedPost.user_id === user.id && (

@@ -67,14 +67,14 @@ ok(C.includes("t('chat.dd.reset')") || C.includes('chat.dd.reset'), 'focus Reset
 ok(C.includes('chat-dd-actions') && C.includes('chat-dd-action-circle'), 'menu action bars (reset/done circles) intact')
 ok(C.includes("style={{ paddingBottom: 'env(safe-area-inset-bottom)' }}"), 'settings: mobile safe-area respected')
 ok(C.includes("padding: 18px 20px calc(22px + env(safe-area-inset-bottom));"), 'menus: safe-area padding baked into the card')
-ok(G.includes("background: '#0d0d0d'") && G.includes('XTerminal'), 'terminal: specialised technical surface + xterm intact')
+ok(G.includes('rounded-2xl overflow-hidden bg-[#0d0d0d]') && G.includes('ghost-sheet') && G.includes('XTerminal'), 'terminal: Ghost Sheet + neutral xterm surface (v5.41)')
 ok(G.includes('onClick={close}') || G.includes('const close'), 'terminal close preserved')
 ok(W.includes('WorkspaceShell') || W.includes('ws.'), 'workspace shell intact')
 ok(C.includes('ArtifactViewer'), 'artifact viewer intact')
 ok(C.includes('text-red-500') && C.includes('#dc2626'), 'brand red untouched')
 ok(C.includes("settingsPush('usage')") || C.includes('settingsPush'), 'settings navigation intact')
 ok(C.includes('if (chatHistoryOn && user && supabasePublic) {'), 'history gates intact')
-ok(B.includes("snap === 'full' && !dragging ? 'rounded-t-none' : 'rounded-t-2xl'"), 'BrowserApp snap viewport untouched (browser content, not a sheet)')
+ok(B.includes("snap === 'full' && !dragging") && B.includes('onHandlePointerDown') && !B.includes('border-t-2'), 'BrowserApp: snap physics + drag intact, ghost chrome (v5.41)')
 
 console.log(`\n═══ RESULT: ${pass} passed, ${fail} failed ═══`)
 if (fail) { console.log('FAILED:', failures.join(' | ')); process.exit(1) }

@@ -86,7 +86,7 @@ export default function InstallPrompt() {
 
   return (
     <div className="fixed bottom-3 inset-x-3 sm:inset-x-auto sm:right-4 sm:bottom-4 sm:max-w-sm z-40 animate-slide-up">
-      <div className="bg-[#141414] border border-white/[0.1] rounded-2xl shadow-2xl p-4 flex items-start gap-3">
+      <div className="bg-[#141414] rounded-2xl shadow-2xl p-4 flex items-start gap-3">
         <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-[#e02020] to-[#a81c1c] flex items-center justify-center shrink-0">
           <svg width="18" height="18" viewBox="0 0 32 32" fill="none">
             <path d="M16 5L7 23.5L16 18.2Z" fill="#fff" opacity="0.95" />

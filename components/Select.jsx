@@ -48,7 +48,7 @@ export default function Select({ value, onChange, options, placeholder, classNam
       </button>
 
       {open && (
-        <div className="absolute left-0 right-0 top-full mt-1.5 bg-[#141414] border border-[#262626] rounded-xl overflow-hidden shadow-2xl animate-scale-in z-50">
+        <div className="absolute left-0 right-0 top-full mt-1.5 bg-[#1a1a1a] rounded-xl overflow-hidden shadow-2xl animate-scale-in z-50">
           <div className="py-1 max-h-56 overflow-y-auto overscroll-behavior-contain scrollbar-none">
             {options.map(opt => (
               <button

@@ -3588,7 +3588,7 @@ export default function ChatClient() {
       )}
       <aside
         ref={historyRef}
-        className={`fixed lg:relative z-50 lg:z-auto top-0 left-0 h-full w-[88%] max-w-[400px] lg:w-72 lg:max-w-none bg-[#0f0f0f] border-r border-[#181818] flex flex-col transition-transform duration-200 ${
+        className={`fixed lg:relative z-50 lg:z-auto top-0 left-0 h-full w-[88%] max-w-[400px] lg:w-72 lg:max-w-none bg-[#0f0f0f] ghost-enter-shadow-left flex flex-col transition-transform duration-200 ${
           historyOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'
         }`}
       >
@@ -5503,7 +5503,7 @@ export default function ChatClient() {
       {showUpgrade && (
         <div className="fixed inset-0 z-[120] flex items-center justify-center bg-black/70 backdrop-blur-sm px-4" onClick={() => setShowUpgrade(null)}>
           <div
-            className="w-full max-w-[380px] bg-[#111] border border-[#262626] rounded-2xl p-6 sm:p-8 shadow-2xl text-center"
+            className="w-full max-w-[380px] bg-[#141414] border border-[#2a2a2a] rounded-2xl p-6 sm:p-8 shadow-2xl text-center"
             onClick={e => e.stopPropagation()}
           >
             <div className="w-12 h-12 bg-[rgba(74,127,181,0.12)] border border-[rgba(74,127,181,0.25)] rounded-xl flex items-center justify-center mx-auto mb-4 text-[#4a7fb5]">
@@ -6437,7 +6437,7 @@ export default function ChatClient() {
         <div
           id="bubble-action-card"
           role="menu"
-          className="hush-pop fixed z-[999] w-[224px] bg-[#161616] border border-white/10 rounded-2xl shadow-2xl overflow-hidden"
+          className="hush-pop fixed z-[999] w-[224px] bg-[#1a1a1a] rounded-2xl shadow-[0_16px_48px_rgba(0,0,0,0.6)] overflow-hidden"
           style={{ top: bubbleAction.top, left: bubbleAction.left }}
         >
           <div className="px-4 pt-3 pb-1.5 text-[10px] font-semibold uppercase tracking-[0.14em] text-[#525252]">
@@ -6533,7 +6533,7 @@ export default function ChatClient() {
             id="quota-card"
             role="dialog"
             aria-label="Quota used this turn"
-            className="fixed z-[999] w-80 bg-[#1e1e1e] border border-[#333333] rounded-xl p-4 shadow-xl text-sm text-[#d4d4d4]"
+            className="fixed z-[999] w-80 bg-[#1e1e1e] rounded-xl p-4 shadow-2xl text-sm text-[#d4d4d4]"
             style={{ top: quotaCard.top, left: quotaCard.left }}
           >
             {/* Header: database icon + title + total for the turn */}

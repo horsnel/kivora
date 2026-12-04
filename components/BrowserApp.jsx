@@ -752,9 +752,7 @@ export default function BrowserApp({ open, onClose, pending }) {
         ref={panelRef}
         role="application"
         aria-label={t('browser.title')}
-        className={`relative flex flex-col overflow-hidden bg-[#0d0d0d] border-t-2 border-[#FF3366] shadow-[0_-12px_48px_rgba(0,0,0,0.65)] select-none ${
-          snap === 'full' && !dragging ? 'rounded-t-none' : 'rounded-t-2xl'
-        }`}
+        className="relative flex flex-col overflow-hidden bg-[#0d0d0d] shadow-[0_-8px_32px_rgba(0,0,0,0.45)] select-none"
         style={{
           height: heightStyle,
           willChange: dragging ? 'height' : undefined,
@@ -778,7 +776,6 @@ export default function BrowserApp({ open, onClose, pending }) {
           onKeyDown={onHandleKeyDown}
           className="group relative shrink-0 h-10 flex items-center justify-center cursor-grab active:cursor-grabbing touch-none outline-none focus-visible:bg-white/[0.04]"
         >
-          <div className={`w-12 h-1.5 rounded-full transition-colors ${dragging ? 'bg-[#FF3366]' : 'bg-white/25 group-hover:bg-white/45'}`} />
           <span className="absolute left-4 text-[10px] font-semibold uppercase tracking-[0.14em] text-[#525252] hidden sm:block">
             {t('browser.title')}
           </span>
@@ -898,7 +895,7 @@ export default function BrowserApp({ open, onClose, pending }) {
               {menuOpen && (
                 <>
                   <div className="fixed inset-0 z-30" onClick={() => setMenuOpen(false)} />
-                  <div className="absolute right-0 top-11 z-40 w-60 rounded-2xl bg-[#161616] border border-[#2e2e2e] shadow-2xl shadow-black/70 py-1.5 overflow-hidden">
+                  <div className="absolute right-0 top-11 z-40 w-60 rounded-2xl bg-[#1a1a1a] shadow-2xl shadow-black/70 py-1.5 overflow-hidden">
                     {[
                       {
                         icon: <IconBook size={17} />,
@@ -1172,7 +1169,7 @@ export default function BrowserApp({ open, onClose, pending }) {
           <div className="absolute inset-0 z-50" role="dialog" aria-modal="true">
             <div className="absolute inset-0 bg-black/60 backdrop-blur-[2px]" onClick={() => setDrawer(null)} />
             <div className="absolute left-0 right-0 bottom-0 max-h-[70%] flex flex-col">
-              <div className="flex items-center justify-between px-5 pt-4 pb-3 border-b border-[#262626]">
+              <div className="flex items-center justify-between px-5 pt-4 pb-3">
                 <h2 className="text-sm font-semibold text-white">{drawer === 'ai' ? t('browser.ai.title') : drawer === 'bookmarks' ? t('browser.bookmarks') : t('browser.history')}</h2>
                 <div className="flex items-center gap-2">
                   {drawer === 'history' && history.length > 0 && (

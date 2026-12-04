@@ -1221,7 +1221,7 @@ export default function ColabClient() {
       {fileDialog && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm" onClick={() => setFileDialog(null)}>
           <div
-            className="w-full max-w-md bg-[#141414] border border-[#262626] rounded-2xl p-6 shadow-2xl"
+            className="w-full max-w-md bg-[#141414] border border-[#2a2a2a] rounded-2xl p-6 shadow-2xl"
             onClick={e => e.stopPropagation()}
           >
             <div className="flex items-center justify-between mb-4">

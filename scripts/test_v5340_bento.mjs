@@ -51,7 +51,7 @@ ok(D.includes('heatmapData.map((week, wi) =>'), 'weekly heatmap intact')
 ok(D.includes('computeStreak(sessions)'), 'streak computation untouched')
 ok(D.includes('skeleton border border-white/5 rounded-3xl'), 'loading skeletons consistent')
 ok(D.includes("router.push(`/explore/${save.result_slug}`)"), 'saved-item navigation intact')
-ok(D.includes("bg-[#0c0c0c] border border-white/10 rounded-3xl w-full max-w-lg"), 'goal modal untouched (modal = structural surface)')
+ok(D.includes("bg-[#141414] border border-[#2a2a2a] rounded-2xl w-full max-w-lg"), 'goal modal = canonical dialog shell (v5.41)')
 
 console.log('── Profile composition (§3) ──')
 ok(P.includes("from '@/components/bento'"), 'Profile imports the shared system')

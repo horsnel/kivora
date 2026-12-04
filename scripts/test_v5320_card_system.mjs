@@ -19,7 +19,7 @@ ok((D.match(/bg-\[#0a0a0a\]\/80 backdrop-blur-xl border border-white\/5 rounded-
 ok(D.includes('shadow-lg') && !D.includes('rounded-xl p-5'), 'glass cards carry subtle depth, no old radius')
 ok((D.match(/border-t border-white\/5/g) || []).length >= 3, 'nested rows = divided glass list rows (v5.34 supersedes the interim #0c0c0c boxes)')
 ok(D.includes("${msg.read ? '' : 'bg-red-950/10'}") && D.includes('bg-red-500 rounded-full'), 'unread status accent preserved (red tint + dot, v5.34 row form)')
-ok(D.includes('bg-[#0c0c0c] border border-white/10 rounded-3xl w-full max-w-lg'), 'goal modal = modal tier (border + 3xl + shadow-2xl)')
+ok(D.includes('bg-[#141414] border border-[#2a2a2a] rounded-2xl w-full max-w-lg'), 'goal modal = canonical dialog shell (v5.41)')
 ok(D.includes('hover:bg-[#111] transition-colors'), 'interactive rows use the AI Settings hover')
 ok(!D.includes('hover:scale'), 'no aggressive hover animations')
 
@@ -42,7 +42,7 @@ console.log('── system rules ──')
 const S = read('app/chat/ChatClient.jsx')
 ok(S.includes('bg-[#0a0a0a]/80 backdrop-blur-xl border border-white/5 rounded-3xl') && S.includes('rounded-3xl p-5 shadow-2xl'), 'AI Settings page untouched (glass vocabulary intact)')
 const N = read('components/Navbar.jsx')
-ok(N.includes('border-r border-[#181818]') && N.includes('border-b border-[#141414]/60'), 'sidebar + header structural borders kept')
+ok(N.includes('ghost-enter-shadow-left') && N.includes('border-b border-[#141414]/60'), 'sidebar = borderless drawer + entering-edge shadow (v5.41); header rule kept')
 ok(!read('components/chat/AIActionCard.jsx').includes('TODO'), 'shared components intact')
 
 console.log(`\n═══ RESULT: ${pass} passed, ${fail} failed ═══`)

@@ -442,7 +442,7 @@ export default function StudyClient() {
 
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
           {/* Input */}
-          <div className="bg-[#141414] rounded-xl p-7">
+          <div className="bg-[#141414] rounded-2xl p-6">
             <div className="flex items-center gap-2 mb-5">
               <meta.Icon size={15} className="text-muted" />
               <div>

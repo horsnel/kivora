@@ -135,7 +135,7 @@ export default function Navbar() {
         )}
         <aside
           ref={sidebarRef}
-          className={`fixed lg:relative z-50 lg:z-auto top-0 left-0 h-full w-60 bg-[#0f0f0f] border-r border-[#181818] flex flex-col transition-transform duration-200 ${
+          className={`fixed lg:relative z-50 lg:z-auto top-0 left-0 h-full w-[84%] max-w-[400px] lg:w-60 bg-[#0f0f0f] ghost-enter-shadow-left flex flex-col transition-transform duration-200 ${
             mobileOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'
           }`}
         >
@@ -155,7 +155,7 @@ export default function Navbar() {
       {/* Sidebar — full height, always visible on desktop, slide-in on mobile */}
       <aside
         ref={sidebarRef}
-        className={`fixed lg:relative z-50 lg:z-auto top-0 left-0 h-full w-60 bg-[#0f0f0f] border-r border-[#181818] flex flex-col transition-transform duration-200 ${
+        className={`fixed lg:relative z-50 lg:z-auto top-0 left-0 h-full w-[84%] max-w-[400px] lg:w-60 bg-[#0f0f0f] ghost-enter-shadow-left flex flex-col transition-transform duration-200 ${
           mobileOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'
         }`}
       >

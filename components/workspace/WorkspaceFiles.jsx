@@ -296,7 +296,7 @@ export default function WorkspaceFiles({ getToken, t, workspace, scope, onChange
     const quickFolders = [...new Set((files || []).map((f) => dirOf(f.path)).filter(Boolean))].slice(0, 6)
     return (
       <div className="absolute inset-0 z-30 flex items-center justify-center p-4 bg-black/70" role="dialog" aria-modal="true">
-        <div className="w-full max-w-[340px] bg-[#141414] border border-[#2a2a2a] rounded-2xl p-4 shadow-2xl shadow-black/60">
+        <div className="w-full max-w-[340px] bg-[#141414] border border-[#2a2a2a] rounded-2xl p-5 shadow-2xl shadow-black/60">
           <h3 className="text-[13.5px] font-semibold text-white mb-3">
             {dialog.type === 'newFolder' ? t('ws.files.newFolder') : dialog.type === 'rename' ? t('ws.files.rename') : t('ws.files.move')}
           </h3>

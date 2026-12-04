@@ -156,8 +156,8 @@ export default function WorkspaceTasks({ getToken, t, onChanged }) {
       setSt('')
     }
     return (
-      <div className="absolute inset-0 z-30 flex items-end sm:items-center justify-center bg-black/70 p-0 sm:p-4" role="dialog" aria-modal="true">
-        <div className="w-full sm:max-w-[400px] max-h-[88%] overflow-y-auto bg-[#141414] border border-[#2a2a2a] rounded-t-2xl sm:rounded-2xl p-4 shadow-2xl shadow-black/60">
+      <div className="absolute inset-0 z-30 flex items-end sm:items-center justify-center bg-black/70 backdrop-blur-[2px] p-0 sm:p-4" role="dialog" aria-modal="true">
+        <div className="w-full sm:max-w-[400px] max-h-[88%] overflow-y-auto p-4 sm:bg-[#141414] sm:border sm:border-[#2a2a2a] sm:rounded-2xl sm:shadow-2xl sm:shadow-black/60">
           <div className="flex items-center justify-between mb-3">
             <h3 className="text-[13.5px] font-semibold text-white">{f.id ? t('ws.task.edit') : t('ws.task.new')}</h3>
             {f.id && (

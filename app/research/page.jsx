@@ -614,7 +614,7 @@ function HistoryPill({ item, active, onLoad, onDelete, compact }) {
       {menuOpen && createPortal(
         <div
           id="history-pill-delete-card"
-          className="hush-pop fixed z-[999] min-w-[148px] bg-[#141414] border border-[#2a2a2a] rounded-xl shadow-2xl overflow-hidden"
+          className="hush-pop fixed z-[999] min-w-[148px] bg-[#1a1a1a] rounded-xl shadow-2xl overflow-hidden"
           style={{ top: menuPos.top, left: menuPos.left }}
         >
           <button

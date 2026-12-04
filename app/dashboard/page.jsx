@@ -769,7 +769,7 @@ export default function DashboardPage() {
         {/* Goal Creation Modal */}
         {showGoalModal && (
           <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm" onClick={() => setShowGoalModal(false)}>
-            <div className="bg-[#0c0c0c] border border-white/10 rounded-3xl w-full max-w-lg max-h-[85vh] overflow-y-auto animate-scale-in shadow-2xl" onClick={e => e.stopPropagation()}>
+            <div className="bg-[#141414] border border-[#2a2a2a] rounded-2xl w-full max-w-lg max-h-[85vh] overflow-y-auto animate-scale-in shadow-2xl" onClick={e => e.stopPropagation()}>
               <div className="flex items-center justify-between p-5 border-b border-[#1a1a1a]">
                 <h3 className="font-semibold text-sm tracking-tight text-muted">{t('discover.modal.title')}</h3>
                 <button onClick={() => setShowGoalModal(false)} className="text-muted hover:text-white transition-colors">
@@ -1046,7 +1046,7 @@ export default function DashboardPage() {
           ) : (
             <div className="space-y-4">
               {/* Range selector */}
-              <div className="flex gap-1 bg-[#141414] border border-[#262626] p-1 rounded-lg">
+              <div className="flex gap-1 bg-[#141414] border border-[#262626] p-1 rounded-xl">
                 {[
                   { id: 'week', label: t('dashboard.this_week') },
                   { id: 'month', label: t('dashboard.this_month') },
