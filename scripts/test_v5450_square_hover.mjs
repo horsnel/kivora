@@ -1,0 +1,53 @@
+#!/usr/bin/env node
+// ════════════════════════════════════════════════════════════════════
+// test_v5450_square_hover.mjs — the sidebar hover system:
+// px-0 containers, rounded-none rows, px-4 py-3, edge-to-edge
+// hover:bg-[#1a1a1a], monochrome history-list icons.
+// ════════════════════════════════════════════════════════════════════
+import { readFileSync } from 'fs'
+const R = '/home/z/my-project/kivora/'
+let pass = 0, fail = 0
+const failures = []
+const ok = (c, name) => { if (c) pass++; else { fail++; failures.push(name); console.error('  ✗', name) } }
+const read = p => readFileSync(R + p, 'utf8')
+const CC = read('app/chat/ChatClient.jsx'), NB = read('components/Navbar.jsx')
+
+// ── §1 Rule 1: containers have NO horizontal padding ──
+console.log('── §1 px-0 containers ──')
+ok(NB.includes('overscroll-behavior-contain min-h-0">\n        <div className="space-y-0.5">\n          <NavLinks'), 'nav drawer links container px-0')
+ok(NB.includes('<div className="pb-1.5 shrink-0 space-y-0.5">'), 'currency/language container px-0')
+ok(NB.includes('<div className="py-2.5 border-t border-[#181818] space-y-1 shrink-0">'), 'auth section container px-0')
+ok(CC.includes('overscroll-behavior-contain min-h-0 mt-2'), 'conversation list container px-0')
+ok(CC.includes('<div className="pt-2.5 pb-[max(10px,env(safe-area-inset-bottom))] border-t'), 'chat settings container px-0')
+ok(CC.includes('<div className="shrink-0">\n          <Link\n            href="/explore"'), 'Explore container px-0')
+
+// ── §2 Rules 2-4: square rows, px-4 py-3, edge-to-edge hover ──
+console.log('── §2 square px-4 py-3 rows, hover #1a1a1a ──')
+ok(NB.includes('flex items-center gap-2.5 px-4 py-3 rounded-none text-sm font-medium transition-colors'), 'drawer nav links: square, px-4 py-3')
+ok(NB.includes('w-full flex items-center gap-2 px-4 py-3 rounded-none text-sm text-[#737373] hover:text-white hover:bg-[#1a1a1a] transition-colors font-medium'), 'currency + language triggers: square, px-4 py-3')
+ok(NB.includes('gap-2 px-4 py-3 rounded-none text-sm transition-colors font-medium'), 'dashboard row: square')
+ok(NB.includes('gap-2 px-4 py-3 rounded-none transition-colors'), 'profile row: square')
+ok(CC.includes('flex items-center gap-2.5 px-4 py-3 rounded-none text-sm font-medium transition-colors'), 'Explore link: square, px-4 py-3')
+ok(CC.includes('group relative flex items-center rounded-none transition-colors'), 'conversation rows: square')
+ok(CC.includes("'bg-[#2f2f2f]' : 'hover:bg-[#1a1a1a]'"), 'conversation hover = #1a1a1a (active keeps #2f2f2f)')
+ok(CC.includes('flex-1 min-w-0 text-left px-4 py-3 text-caption transition-colors truncate'), 'conversation row button: px-4 py-3')
+ok(CC.includes('w-full flex items-center gap-2.5 px-4 py-3 rounded-none text-sm transition-colors font-medium'), 'Settings row: square, px-4 py-3')
+ok(CC.includes('rounded-none hover:bg-[#1a1a1a] px-4 py-1.5'), 'avatar row: square hover')
+ok(NB.includes('w-full flex items-center justify-between px-4 py-3 text-sm hover:bg-[#1a1a1a] transition-colors'), 'currency/language popup rows: square px-4 py-3')
+
+// ── §3 Rule 5: monochrome list icons ──
+console.log('── §3 monochrome list icons ──')
+ok(!CC.includes('text-[#facc15]'), 'no yellow star anywhere in chat history list')
+ok(CC.includes('mr-1 -mt-0.5 text-gray-500 shrink-0'), 'pin + star markers = gray-500')
+ok(CC.includes('<IconCompass size={20} className="shrink-0 text-[#FF3366]" />'), 'Explore compass = the single coloured icon (red)')
+
+// ── §4 old treatments gone ──
+console.log('── §4 old treatments gone ──')
+ok(!CC.includes('group relative flex items-center rounded-full transition-colors'), 'no pill-shaped conversation rows (settings toggles stay pill by design)')
+ok(!CC.includes("hover:bg-[#2f2f2f]'"), 'old #2f2f2f hover gone (active state only)')
+ok(!NB.includes('px-3 py-2 rounded-lg text-sm font-medium transition-colors'), 'drawer rounded-lg rows gone')
+ok(!NB.includes('px-3 py-2 text-sm hover:bg-[#1a1a1a]'), 'old currency row rhythm gone')
+ok(CC.includes("text-[#e5e7eb] hover:text-white"), 'conversation text colours untouched')
+
+console.log(`\n═══ RESULT: ${pass} passed, ${fail} failed ═══`)
+if (fail) { console.log('FAILED:', failures.join(' | ')); process.exit(1) }

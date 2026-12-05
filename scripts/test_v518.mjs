@@ -77,7 +77,7 @@ check('DB write scoped to owner', chat.includes(".eq('user_id', user.id)"))
 check('delete cleans up ghost meta', /performDeleteSession[\s\S]{0,200}removeSessionMeta\(sid\)/.test(chat))
 check('pinned group above dates', chat.includes("groups.push({ labelKey: 'chat.date.pinned', sessions: pinned })"))
 check('renamed title wins in chatTitle', /const metaTitle = sessionMeta\[session\?\.id\]\?\.title[\s\S]{0,120}if \(metaTitle\) return metaTitle/.test(chat))
-check('pin indicator dot on rows', chat.includes('text-[#FF3366] shrink-0'))
+check('pin indicator dot on rows (v5.45: monochrome gray-500 — no red/yellow for list icons)', chat.includes('text-gray-500 shrink-0') && !chat.includes('text-[#facc15]'))
 
 // ── 5. Mobile pass ─────────────────────────────────────────────────────
 console.log('\n[5] Mobile optimization')

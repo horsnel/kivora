@@ -16,7 +16,7 @@ const NB = read('components/Navbar.jsx'), OM = read('components/OutputMenu.jsx')
 // ── §1 The reference itself is intact ──
 console.log('── §1 Currency Card reference (Navbar) intact ──')
 ok(NB.includes('bg-[#141414] border border-[#262626] rounded-xl overflow-hidden shadow-2xl animate-scale-in z-50'), 'currency container classes = the DNA source')
-ok(NB.includes('w-full flex items-center justify-between px-3 py-2 text-sm hover:bg-[#1a1a1a] transition-colors'), 'currency row rhythm = the DNA source')
+ok(NB.includes('w-full flex items-center justify-between px-4 py-3 text-sm hover:bg-[#1a1a1a] transition-colors'), 'currency row rhythm = the DNA source (v5.45: square, px-4 py-3)')
 ok(NB.includes("font-mono w-8"), 'currency fixed-width leading column = the DNA source')
 
 // ── §2 Landing page ──

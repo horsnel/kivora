@@ -48,7 +48,7 @@ ok('pills: active = subtle red tint + red text, no border (v5.30.39)', hub.inclu
 ok('pills: small text (text-[11px])', hub.includes('text-[11px] leading-4 font-medium'))
 ok('Starred pill carries the tiny yellow star', hub.includes("f.id === 'starred'") && hub.includes('text-yellow-400') && hub.includes('M12 2l3.09 6.26'))
 ok('pills are functional (controlled filter API, no local state)', hub.includes('{ value, onChange, activeFilter, onFilterChange }') && hub.includes("activeFilter === f.id ? null : f.id") && !hub.includes("import { useState }"))
-ok('Explore = compass in the CHAT sidebar (magnifier freed for search)', cc.includes('<IconCompass size={20} className="shrink-0" />') && !cc.includes('<IconSearch size={20}'))
+ok('Explore = compass in the CHAT sidebar (magnifier freed for search)', cc.includes('<IconCompass size={20} className="shrink-0 text-[#FF3366]" />') && !cc.includes('<IconSearch size={20}'))
 ok('Explore = compass in the MAIN drawer too', nb.includes('Icon: IconCompass') && !nb.includes('Icon: IconSearch'))
 ok('magnifier stays unique to the hub input (no Explore duplicate)', hub.includes('<circle cx="11" cy="11" r="8" />') && hub.indexOf('<circle cx="11" cy="11" r="8" />') === hub.lastIndexOf('<circle cx="11" cy="11" r="8" />'))
 
@@ -72,7 +72,7 @@ ok('hubFilter state + pills narrow filteredHistory', cc.includes("const [hubFilt
 ok('Recent = last 7 days by updated_at (same source as groupByDate)', cc.includes("s.updated_at || s.created_at") && cc.includes('7 * 86400000'))
 ok('Starred = sessionMeta flag, same pattern as pinned', cc.includes("sessionMeta[s.id]?.starred ?? s.starred"))
 ok('Star/Unstar action in the long-press sheet', cc.includes('toggleSessionStar') && cc.includes("persistSessionMeta(sessionAction.sid, { starred: next })") && cc.includes("t('chat.session.star')"))
-ok('starred rows wear a yellow star marker', cc.includes('isSessionStarred(s) ? (') && cc.includes('text-[#facc15]'))
+ok('starred rows wear a monochrome star marker (v5.45: gray-500, no yellow in the history list)', cc.includes('isSessionStarred(s) ? (') && cc.includes('text-gray-500 shrink-0') && !cc.includes('text-[#facc15]'))
 ok('Coding = title-keyword heuristic (no invented metadata)', cc.includes('CODING_TITLE_RE') && cc.includes('isCodingSession'))
 ok('filter-aware empty states (starred/coding/recent)', cc.includes('const historyEmptyLabel') && cc.includes('No starred conversations yet') && cc.includes('{historyEmptyLabel}'))
 

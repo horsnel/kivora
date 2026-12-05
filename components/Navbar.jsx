@@ -191,12 +191,12 @@ function NavLinks({ pathname, onClose, minimal, user }) {
   const linkClass = (href) => {
     const active = href === '/' ? pathname === '/' : pathname.startsWith(href)
     if (minimal) {
-      return `flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-medium transition-colors ${
-        active ? 'bg-[#1a1a1a] text-white' : 'text-[#737373] hover:text-white hover:bg-[#141414]'
+      return `flex items-center gap-1.5 px-4 py-3 rounded-none text-sm font-medium transition-colors ${
+        active ? 'bg-[#1a1a1a] text-white' : 'text-[#737373] hover:text-white hover:bg-[#1a1a1a]'
       }`
     }
-    return `flex items-center gap-2.5 px-3 py-2 rounded-lg text-sm font-medium transition-colors ${
-      active ? 'bg-[#1a1a1a] text-white' : 'text-[#737373] hover:text-white hover:bg-[#141414]'
+    return `flex items-center gap-2.5 px-4 py-3 rounded-none text-sm font-medium transition-colors ${
+      active ? 'bg-[#1a1a1a] text-white' : 'text-[#737373] hover:text-white hover:bg-[#1a1a1a]'
     }`
   }
 
@@ -252,14 +252,14 @@ function SidebarContent({ user, pathname, onClose, currencyOpen, setCurrencyOpen
       </div>
 
       {/* ── Nav links ── */}
-      <div className="flex-1 overflow-y-auto overscroll-behavior-contain px-2.5 min-h-0">
+      <div className="flex-1 overflow-y-auto overscroll-behavior-contain min-h-0">
         <div className="space-y-0.5">
           <NavLinks pathname={pathname} onClose={onClose} user={user} />
         </div>
       </div>
 
       {/* ── Language switcher + Currency toggle ── */}
-      <div className="px-2.5 pb-1.5 shrink-0 space-y-0.5">
+      <div className="pb-1.5 shrink-0 space-y-0.5">
         <InlineCurrencyToggle
           open={currencyOpen}
           setOpen={setCurrencyOpen}
@@ -269,14 +269,14 @@ function SidebarContent({ user, pathname, onClose, currencyOpen, setCurrencyOpen
       </div>
 
       {/* ── Auth section — pinned to bottom ── */}
-      <div className="p-2.5 border-t border-[#181818] space-y-1 shrink-0">
+      <div className="py-2.5 border-t border-[#181818] space-y-1 shrink-0">
         {user && (
           <Link
             href="/dashboard"
-            className={`flex items-center gap-2 px-3 py-2 rounded-lg text-sm transition-colors font-medium ${
+            className={`flex items-center gap-2 px-4 py-3 rounded-none text-sm transition-colors font-medium ${
               isActive('/dashboard')
                 ? 'bg-[#1a1a1a] text-white'
-                : 'text-[#737373] hover:text-white hover:bg-[#141414]'
+                : 'text-[#737373] hover:text-white hover:bg-[#1a1a1a]'
             }`}
             onClick={onClose}
           >
@@ -289,10 +289,10 @@ function SidebarContent({ user, pathname, onClose, currencyOpen, setCurrencyOpen
           <Link
             href="/profile"
             data-tour="nav-profile"
-            className={`flex items-center gap-2 px-3 py-2 rounded-lg transition-colors ${
+            className={`flex items-center gap-2 px-4 py-3 rounded-none transition-colors ${
               isActive('/profile')
                 ? 'bg-[#1a1a1a]'
-                : 'hover:bg-[#141414]'
+                : 'hover:bg-[#1a1a1a]'
             }`}
             onClick={onClose}
           >
@@ -322,7 +322,7 @@ function InlineCurrencyToggle({ open, setOpen, dropdownRef }) {
     <div ref={dropdownRef} className="relative">
       <button
         onClick={() => setOpen(!open)}
-        className="w-full flex items-center gap-2 px-3 py-2 rounded-lg text-sm text-[#737373] hover:text-white hover:bg-[#141414] transition-colors font-medium"
+        className="w-full flex items-center gap-2 px-4 py-3 rounded-none text-sm text-[#737373] hover:text-white hover:bg-[#1a1a1a] transition-colors font-medium"
       >
         <span className="font-sans text-sm font-medium">{currency.symbol}</span>
         <span>{currency.code}</span>
@@ -336,7 +336,7 @@ function InlineCurrencyToggle({ open, setOpen, dropdownRef }) {
               <button
                 key={c.code}
                 onClick={() => { selectCurrency(c); setOpen(false) }}
-                className={`w-full flex items-center justify-between px-3 py-2 text-sm hover:bg-[#1a1a1a] transition-colors ${
+                className={`w-full flex items-center justify-between px-4 py-3 text-sm hover:bg-[#1a1a1a] transition-colors ${
                   currency.code === c.code ? 'text-red-400' : 'text-[#737373] hover:text-white'
                 }`}
               >
@@ -377,7 +377,7 @@ function InlineLanguageSwitcher() {
     <div ref={dropdownRef} className="relative">
       <button
         onClick={() => setOpen(!open)}
-        className="w-full flex items-center gap-2 px-3 py-2 rounded-lg text-sm text-[#737373] hover:text-white hover:bg-[#141414] transition-colors font-medium"
+        className="w-full flex items-center gap-2 px-4 py-3 rounded-none text-sm text-[#737373] hover:text-white hover:bg-[#1a1a1a] transition-colors font-medium"
       >
         <IconGlobe size={14} className="shrink-0" />
         <span>{currentLang.nativeLabel}</span>
@@ -391,7 +391,7 @@ function InlineLanguageSwitcher() {
               <button
                 key={l.code}
                 onClick={() => { setLang(l.code); setOpen(false) }}
-                className={`w-full flex items-center justify-between px-3 py-2 text-sm hover:bg-[#1a1a1a] transition-colors ${
+                className={`w-full flex items-center justify-between px-4 py-3 text-sm hover:bg-[#1a1a1a] transition-colors ${
                   lang === l.code ? 'text-red-400' : 'text-[#737373] hover:text-white'
                 }`}
               >
