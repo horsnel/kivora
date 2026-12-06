@@ -2,7 +2,7 @@
 import Link from 'next/link'
 import { useState, useEffect, useRef } from 'react'
 import { usePathname } from 'next/navigation'
-import { IconMenu, IconDashboard, IconUser, IconChevronDown, IconCheck, IconCompass, IconChat, IconBook, IconCode, IconTrending, IconGlobe, IconVideo, IconEye, IconMicroscope, IconCommunity, IconOpportunity } from '@/components/Icons'
+import { IconMenu, IconDashboard, IconUser, IconChevronDown, IconCheck, IconCompass, IconChat, IconBook, IconCode, IconTrending, IconGlobe, IconVideo, IconEye, IconMicroscope, IconCommunity, IconOpportunity, IconDotsHorizontal } from '@/components/Icons'
 import { supabasePublic } from '@/lib/supabase'
 import UserAvatar from '@/components/UserAvatar'
 import { useCurrency } from '@/components/CurrencyToggle'
@@ -135,7 +135,7 @@ export default function Navbar() {
         )}
         <aside
           ref={sidebarRef}
-          className={`fixed lg:relative z-50 lg:z-auto top-0 left-0 h-full w-[84%] max-w-[400px] lg:w-60 bg-[#0f0f0f] ghost-enter-shadow-left flex flex-col transition-transform duration-200 ${
+          className={`fixed lg:relative z-50 lg:z-auto top-0 left-0 h-full w-[84%] max-w-[400px] lg:w-60 bg-[#0a0a0a] border-r border-white/5 ghost-enter-shadow-left flex flex-col transition-transform duration-200 ${
             mobileOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'
           }`}
         >
@@ -155,7 +155,7 @@ export default function Navbar() {
       {/* Sidebar — full height, always visible on desktop, slide-in on mobile */}
       <aside
         ref={sidebarRef}
-        className={`fixed lg:relative z-50 lg:z-auto top-0 left-0 h-full w-[84%] max-w-[400px] lg:w-60 bg-[#0f0f0f] ghost-enter-shadow-left flex flex-col transition-transform duration-200 ${
+        className={`fixed lg:relative z-50 lg:z-auto top-0 left-0 h-full w-[84%] max-w-[400px] lg:w-60 bg-[#0a0a0a] border-r border-white/5 ghost-enter-shadow-left flex flex-col transition-transform duration-200 ${
           mobileOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'
         }`}
       >
@@ -192,11 +192,11 @@ function NavLinks({ pathname, onClose, minimal, user }) {
     const active = href === '/' ? pathname === '/' : pathname.startsWith(href)
     if (minimal) {
       return `flex items-center gap-1.5 px-4 py-3 rounded-none text-sm font-medium transition-colors ${
-        active ? 'bg-[#1a1a1a] text-white' : 'text-[#737373] hover:text-white hover:bg-[#1a1a1a]'
+        active ? 'bg-red-400/10 text-red-400' : 'text-[#737373] hover:text-white hover:bg-[#161616]'
       }`
     }
-    return `flex items-center gap-2.5 px-4 py-3 rounded-none text-sm font-medium transition-colors ${
-      active ? 'bg-[#1a1a1a] text-white' : 'text-[#737373] hover:text-white hover:bg-[#1a1a1a]'
+    return `flex items-center gap-3 px-4 py-3 rounded-none text-sm font-medium transition-colors ${
+      active ? 'bg-red-400/10 text-red-400' : 'text-[#737373] hover:text-white hover:bg-[#161616]'
     }`
   }
 
@@ -273,10 +273,10 @@ function SidebarContent({ user, pathname, onClose, currencyOpen, setCurrencyOpen
         {user && (
           <Link
             href="/dashboard"
-            className={`flex items-center gap-2 px-4 py-3 rounded-none text-sm transition-colors font-medium ${
+            className={`flex items-center gap-3 px-4 py-3 rounded-none text-sm transition-colors font-medium ${
               isActive('/dashboard')
-                ? 'bg-[#1a1a1a] text-white'
-                : 'text-[#737373] hover:text-white hover:bg-[#1a1a1a]'
+                ? 'bg-red-400/10 text-red-400'
+                : 'text-[#737373] hover:text-white hover:bg-[#161616]'
             }`}
             onClick={onClose}
           >
@@ -289,15 +289,14 @@ function SidebarContent({ user, pathname, onClose, currencyOpen, setCurrencyOpen
           <Link
             href="/profile"
             data-tour="nav-profile"
-            className={`flex items-center gap-2 px-4 py-3 rounded-none transition-colors ${
-              isActive('/profile')
-                ? 'bg-[#1a1a1a]'
-                : 'hover:bg-[#1a1a1a]'
-            }`}
+            className="mx-2 flex items-center gap-3 bg-[#161616] border border-white/5 rounded-xl p-2 transition-colors hover:bg-[#1a1a1a]"
             onClick={onClose}
           >
-            <UserAvatar user={user} size={24} />
-            <p className="min-w-0 text-sm text-white font-medium truncate">{displayName}</p>
+            <UserAvatar user={user} size={28} />
+            <span className="min-w-0 flex-1">
+              <span className="block text-sm text-white font-medium truncate">{displayName}</span>
+            </span>
+            <IconDotsHorizontal size={16} className="text-gray-500 shrink-0" />
           </Link>
         ) : (
           <Link
@@ -322,7 +321,7 @@ function InlineCurrencyToggle({ open, setOpen, dropdownRef }) {
     <div ref={dropdownRef} className="relative">
       <button
         onClick={() => setOpen(!open)}
-        className="w-full flex items-center gap-2 px-4 py-3 rounded-none text-sm text-[#737373] hover:text-white hover:bg-[#1a1a1a] transition-colors font-medium"
+        className="w-full flex items-center gap-3 px-4 py-3 rounded-none text-sm text-[#737373] hover:text-white hover:bg-[#161616] transition-colors font-medium"
       >
         <span className="font-sans text-sm font-medium">{currency.symbol}</span>
         <span>{currency.code}</span>
@@ -377,7 +376,7 @@ function InlineLanguageSwitcher() {
     <div ref={dropdownRef} className="relative">
       <button
         onClick={() => setOpen(!open)}
-        className="w-full flex items-center gap-2 px-4 py-3 rounded-none text-sm text-[#737373] hover:text-white hover:bg-[#1a1a1a] transition-colors font-medium"
+        className="w-full flex items-center gap-3 px-4 py-3 rounded-none text-sm text-[#737373] hover:text-white hover:bg-[#161616] transition-colors font-medium"
       >
         <IconGlobe size={14} className="shrink-0" />
         <span>{currentLang.nativeLabel}</span>

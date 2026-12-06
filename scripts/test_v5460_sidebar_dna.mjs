@@ -1,0 +1,67 @@
+#!/usr/bin/env node
+// ════════════════════════════════════════════════════════════════════
+// test_v5460_sidebar_dna.mjs — Sidebar DNA finalization:
+// #0a0a0a + border-white/5, #161616 hover (no new greys), Research Red
+// active (bg-red-400/10 text-red-400), full monochrome icons, spec
+// typography, profile cards.
+// ════════════════════════════════════════════════════════════════════
+import { readFileSync } from 'fs'
+const R = '/home/z/my-project/kivora/'
+let pass = 0, fail = 0
+const failures = []
+const ok = (c, name) => { if (c) pass++; else { fail++; failures.push(name); console.error('  ✗', name) } }
+const read = p => readFileSync(R + p, 'utf8')
+const CC = read('app/chat/ChatClient.jsx'), NB = read('components/Navbar.jsx'),
+      HUB = read('components/SidebarSearchHub.jsx'), IC = read('components/Icons.jsx')
+
+// ── §1 container ──
+console.log('── §1 sidebar container ──')
+ok(!CC.includes('bg-[#0f0f0f] ghost') && CC.includes('bg-[#0a0a0a] border-r border-white/5 ghost-enter-shadow-left'), 'chat sidebar: #0a0a0a + border-white/5')
+ok((NB.match(/bg-\[#0a0a0a\] border-r border-white\/5 ghost-enter-shadow-left/g) || []).length === 2, 'both drawer asides: #0a0a0a + border-white/5')
+ok(CC.includes('overscroll-behavior-contain min-h-0">') && NB.includes('overscroll-behavior-contain min-h-0">'), 'nav lists keep px-0 containers')
+
+// ── §2 search pill ──
+console.log('── §2 search pill ──')
+ok(HUB.includes('w-full rounded-full bg-[#1a1a1a] border border-transparent py-2.5 pl-11 pr-4'), 'search input: full pill #1a1a1a py-2.5')
+ok(HUB.includes('text-gray-400 pointer-events-none'), 'search icon gray-400')
+ok(!HUB.includes('bg-[#161616] border border-transparent py-3.5'), 'old #161616 tall pill gone')
+
+// ── §3 hover + active ──
+console.log('── §3 hover #161616 / active Research Red ──')
+ok(NB.includes("active ? 'bg-red-400/10 text-red-400' : 'text-[#737373] hover:text-white hover:bg-[#161616]'"), 'drawer linkClass: red active, #161616 hover')
+ok(NB.includes("? 'bg-red-400/10 text-red-400'") && NB.includes(": 'text-[#737373] hover:text-white hover:bg-[#161616]'"), 'dashboard row: red active, #161616 hover')
+ok(CC.includes("'bg-red-400/10' : 'hover:bg-[#161616]'"), 'conversation row: red active, #161616 hover')
+ok(CC.includes("? 'text-red-400'") && CC.includes("'text-[#e5e7eb] hover:text-white'"), 'conversation text: red-400 active, white hover')
+ok(CC.includes("? 'bg-red-400/10 text-red-400'") && CC.includes(": 'text-muted hover:text-white hover:bg-[#161616]'"), 'Settings: red open-state, #161616 hover')
+ok(CC.includes("'text-muted hover:text-white hover:bg-[#161616]'"), 'Explore: #161616 hover')
+ok(HUB.includes("? 'bg-red-400/10 text-red-400'"), 'filter pill active = Research Red token')
+ok(!CC.includes('bg-[#2f2f2f]') && !CC.includes("hover:bg-[#1a1a1a] '"), 'old greys gone from sidebar rows')
+ok(NB.includes('gap-3 px-4 py-3 rounded-none') && CC.includes('gap-3 px-4 py-3 rounded-none'), 'rows use the gap-3 grid')
+
+// ── §4 monochrome icons ──
+console.log('── §4 monochrome icons ──')
+ok(!HUB.includes('yellow-400') && !CC.includes('text-[#facc15] shrink-0'), 'no yellow star anywhere in sidebar')
+ok(HUB.includes("className=\"text-gray-400 shrink-0\""), 'Starred pill star = gray-400')
+ok(CC.includes('mr-1 -mt-0.5 text-gray-500 shrink-0'), 'history pin/star markers = gray-500')
+ok(CC.includes('<IconCompass size={20} className="shrink-0 text-red-400" />'), 'compass = Research Red (active-state icon)')
+ok(!CC.includes('text-[#FF3366]" />') || !CC.includes('IconCompass'), 'no stray #FF3366 on the compass')
+ok(IC.includes('export function IconDotsHorizontal'), 'IconDotsHorizontal exists')
+ok((NB.match(/IconDotsHorizontal/g) || []).length >= 2 && (CC.match(/IconDotsHorizontal/g) || []).length >= 2, 'dots icon imported + used in both sidebars')
+
+// ── §5 typography ──
+console.log('── §5 typography ──')
+ok(CC.includes('text-[10px] font-bold text-gray-500 uppercase tracking-widest px-4 mb-1 mt-6'), 'section headers: 10px bold tracking-widest mt-6')
+ok(CC.includes('text-left px-4 py-3 text-[14px] transition-colors truncate'), 'row text: 14px + truncate')
+ok(CC.includes('overscroll-behavior-contain min-h-0">'), 'list container mt removed (headers carry mt-6)')
+
+// ── §6 profile cards ──
+console.log('── §6 profile cards ──')
+ok(NB.includes('mx-2 flex items-center gap-3 bg-[#161616] border border-white/5 rounded-xl p-2'), 'drawer profile card')
+ok(CC.includes('mx-2 flex items-center gap-3 bg-[#161616] border border-white/5 rounded-xl p-2'), 'chat sidebar profile card')
+ok(CC.includes("{creditsPlan || 'Free'}"), 'chat card shows real plan (Free fallback)')
+ok(CC.includes('text-[10px] font-bold uppercase tracking-wide text-gray-500'), 'plan label styling')
+ok(!CC.includes('justify-center transition-colors rounded-none hover:bg-[#1a1a1a] px-4 py-1.5'), 'floating avatar row gone')
+ok(CC.includes('data-tour') === false || NB.includes('data-tour="nav-profile"'), 'tour anchor kept on drawer card')
+
+console.log(`\n═══ RESULT: ${pass} passed, ${fail} failed ═══`)
+if (fail) { console.log('FAILED:', failures.join(' | ')); process.exit(1) }

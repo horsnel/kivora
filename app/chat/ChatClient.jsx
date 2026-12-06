@@ -11,6 +11,7 @@ import { supabasePublic } from '@/lib/supabase'
 import { streamSSE } from '@/lib/sseClient'
 import MarkdownRenderer from '@/components/MarkdownRenderer'
 import UserAvatar from '@/components/UserAvatar'
+import { IconDotsHorizontal } from '@/components/Icons'
 import SidebarSearchHub from '@/components/SidebarSearchHub'
 import ArtifactViewer from '@/components/ArtifactViewer'
 import CodePreviewCard from '@/components/CodePreviewCard'
@@ -3597,7 +3598,7 @@ export default function ChatClient() {
       )}
       <aside
         ref={historyRef}
-        className={`fixed lg:relative z-50 lg:z-auto top-0 left-0 h-full w-[88%] max-w-[400px] lg:w-72 lg:max-w-none bg-[#0f0f0f] ghost-enter-shadow-left flex flex-col transition-transform duration-200 ${
+        className={`fixed lg:relative z-50 lg:z-auto top-0 left-0 h-full w-[88%] max-w-[400px] lg:w-72 lg:max-w-none bg-[#0a0a0a] border-r border-white/5 ghost-enter-shadow-left flex flex-col transition-transform duration-200 ${
           historyOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'
         }`}
       >
@@ -3625,14 +3626,14 @@ export default function ChatClient() {
         <div className="shrink-0">
           <Link
             href="/explore"
-            className={`flex items-center gap-2.5 px-4 py-3 rounded-none text-sm font-medium transition-colors ${
+            className={`flex items-center gap-3 px-4 py-3 rounded-none text-sm font-medium transition-colors ${
               false
-                ? 'bg-[#1a1a1a] text-white'
-                : 'text-muted hover:text-white hover:bg-[#1a1a1a]'
+                ? 'bg-red-400/10 text-red-400'
+                : 'text-muted hover:text-white hover:bg-[#161616]'
             }`}
             onClick={() => setHistoryOpen(false)}
           >
-            <IconCompass size={20} className="shrink-0 text-[#FF3366]" />
+            <IconCompass size={20} className="shrink-0 text-red-400" />
             {t('nav.explore') || 'Explore'}
           </Link>
         </div>
@@ -3645,18 +3646,18 @@ export default function ChatClient() {
         </div>
 
         {/* ── Conversation list ── */}
-        <div className="flex-1 overflow-y-auto overscroll-behavior-contain min-h-0 mt-2">
+        <div className="flex-1 overflow-y-auto overscroll-behavior-contain min-h-0">
           {user && filteredHistory.length > 0 ? (
             <div className="space-y-3">
               {filteredHistory.map(group => (
                 <div key={group.labelKey}>
-                  <p className="text-caption text-muted2 px-4 mb-1 uppercase tracking-wider font-medium">{t(group.labelKey)}</p>
+                  <p className="text-[10px] font-bold text-gray-500 uppercase tracking-widest px-4 mb-1 mt-6">{t(group.labelKey)}</p>
                   <div className="space-y-0.5">
                     {group.sessions.map(s => (
                       <div
                         key={s.id}
                         className={`group relative flex items-center rounded-none transition-colors ${
-                          s.id === sessionId ? 'bg-[#2f2f2f]' : 'hover:bg-[#1a1a1a]'
+                          s.id === sessionId ? 'bg-red-400/10' : 'hover:bg-[#161616]'
                         }`}
                       >
                         <button
@@ -3669,9 +3670,9 @@ export default function ChatClient() {
                           onPointerMove={moveSessionPress}
                           onContextMenu={(e) => e.preventDefault()}
                           style={{ WebkitTouchCallout: 'none' }}
-                          className={`flex-1 min-w-0 text-left px-4 py-3 text-caption transition-colors truncate ${
+                          className={`flex-1 min-w-0 text-left px-4 py-3 text-[14px] transition-colors truncate ${
                             s.id === sessionId
-                              ? 'text-white'
+                              ? 'text-red-400'
                               : 'text-[#e5e7eb] hover:text-white'
                           }`}
                         >
@@ -3709,10 +3710,10 @@ export default function ChatClient() {
         <div className="pt-2.5 pb-[max(10px,env(safe-area-inset-bottom))] border-t border-[#181818] shrink-0 space-y-0.5">
           <button
             onClick={() => { setSettingsOpen(!settingsOpen); if (!settingsOpen) settingsReset() }}
-            className={`w-full flex items-center gap-2.5 px-4 py-3 rounded-none text-sm transition-colors font-medium ${
+            className={`w-full flex items-center gap-3 px-4 py-3 rounded-none text-sm transition-colors font-medium ${
               settingsOpen
-                ? 'bg-[#1a1a1a] text-white'
-                : 'text-muted hover:text-white hover:bg-[#1a1a1a]'
+                ? 'bg-red-400/10 text-red-400'
+                : 'text-muted hover:text-white hover:bg-[#161616]'
             }`}
           >
             <IconSettings size={20} className="shrink-0" />
@@ -3722,10 +3723,17 @@ export default function ChatClient() {
           {user ? (
             <Link
               href="/profile"
-              className="flex items-center justify-center transition-colors rounded-none hover:bg-[#1a1a1a] px-4 py-1.5"
+              className="mx-2 flex items-center gap-3 bg-[#161616] border border-white/5 rounded-xl p-2 transition-colors hover:bg-[#1a1a1a]"
               onClick={() => setHistoryOpen(false)}
             >
               <UserAvatar user={user} size={28} />
+              <span className="min-w-0 flex-1">
+                <span className="block text-sm text-white font-medium truncate">
+                  {user?.user_metadata?.full_name || user?.user_metadata?.name || user?.email?.split('@')[0] || 'You'}
+                </span>
+                <span className="block text-[10px] font-bold uppercase tracking-wide text-gray-500">{creditsPlan || 'Free'}</span>
+              </span>
+              <IconDotsHorizontal size={16} className="text-gray-500 shrink-0" />
             </Link>
           ) : (
             <Link

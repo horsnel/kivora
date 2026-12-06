@@ -46,7 +46,7 @@ ok('input reset rule still in place (outline + box-shadow none)', /input:focus-v
 // ── 2. no red opt-ins anywhere ──────────────────────────────────────
 console.log('── zero-state everywhere ──')
 ok('.custom-focus-red class deleted from globals.css', !css.includes('custom-focus-red'))
-ok('hub input: pill at rest, ZERO focus tokens (no shape/border/glow change)', hub.includes('rounded-full bg-[#161616] border border-transparent') && !hub.includes('focus:border') && !hub.includes('focus:ring') && !hub.includes('custom-focus-red'))
+ok('hub input: pill at rest, ZERO focus tokens (no shape/border/glow change)', hub.includes('rounded-full bg-[#1a1a1a] border border-transparent')  // v5.46: pill bg #1a1a1a, zero-focus rule unchanged && !hub.includes('focus:border') && !hub.includes('focus:ring') && !hub.includes('custom-focus-red'))
 ok('research dialogue input: no custom-focus-red, no purple', !rc.includes('custom-focus-red') && !rc.includes('focus:border-purple-500/30'))
 ok('v5.30.41 stripped pages still clean (build/colab/pricing/Select/artifact/dock)', ['app/build/BuildClient.jsx', 'app/build/[projectId]/[partId]/BuildPartClient.jsx', 'app/colab/ColabClient.jsx', 'app/pricing/page.jsx', 'components/Select.jsx', 'components/ArtifactViewer.jsx', 'components/browser/DevToolsDock.jsx'].every(f => { const s = read(f); return !s.includes('focus:border') && !s.includes('focus:ring') && !s.includes('focus:shadow') }))
 ok('chat page non-composer inputs still stripped', !cc.includes('focus:border') && !cc.includes('focus:ring'))
