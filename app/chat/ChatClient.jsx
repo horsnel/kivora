@@ -11,7 +11,7 @@ import { supabasePublic } from '@/lib/supabase'
 import { streamSSE } from '@/lib/sseClient'
 import MarkdownRenderer from '@/components/MarkdownRenderer'
 import UserAvatar from '@/components/UserAvatar'
-import { IconDotsHorizontal } from '@/components/Icons'
+
 import SidebarSearchHub from '@/components/SidebarSearchHub'
 import ArtifactViewer from '@/components/ArtifactViewer'
 import CodePreviewCard from '@/components/CodePreviewCard'
@@ -3628,7 +3628,7 @@ export default function ChatClient() {
         <div className="shrink-0">
           <Link
             href="/explore"
-            className={`flex items-center gap-3 px-4 py-3 rounded-none text-sm font-medium transition-colors ${
+            className={`flex items-center gap-2.5 px-4 py-2 rounded-none text-sm font-medium transition-colors ${
               false
                 ? 'bg-red-400/10 text-red-400'
                 : 'text-muted hover:text-white hover:bg-[#161616]'
@@ -3648,12 +3648,12 @@ export default function ChatClient() {
         </div>
 
         {/* ── Conversation list ── */}
-        <div className="flex-1 overflow-y-auto overscroll-behavior-contain min-h-0">
+        <div className="flex-1 overflow-y-auto overscroll-behavior-contain min-h-0 mt-2">
           {user && filteredHistory.length > 0 ? (
             <div className="space-y-3">
               {filteredHistory.map(group => (
                 <div key={group.labelKey}>
-                  <p className="text-[10px] font-bold text-gray-500 uppercase tracking-widest px-4 mb-1 mt-6">{t(group.labelKey)}</p>
+                  <p className="text-[10px] font-bold text-gray-500 uppercase tracking-widest px-4 mb-1">{t(group.labelKey)}</p>
                   <div className="space-y-0.5">
                     {group.sessions.map(s => (
                       <div
@@ -3672,7 +3672,7 @@ export default function ChatClient() {
                           onPointerMove={moveSessionPress}
                           onContextMenu={(e) => e.preventDefault()}
                           style={{ WebkitTouchCallout: 'none' }}
-                          className={`flex-1 min-w-0 text-left px-4 py-3 text-[14px] transition-colors truncate ${
+                          className={`flex-1 min-w-0 text-left px-4 py-2 text-[14px] transition-colors truncate ${
                             s.id === sessionId
                               ? 'text-red-400'
                               : 'text-[#e5e7eb] hover:text-white'
@@ -3712,7 +3712,7 @@ export default function ChatClient() {
         <div className="pt-2.5 pb-[max(10px,env(safe-area-inset-bottom))] border-t border-[#181818] shrink-0 space-y-0.5">
           <button
             onClick={() => { setSettingsOpen(!settingsOpen); if (!settingsOpen) settingsReset() }}
-            className={`w-full flex items-center gap-3 px-4 py-3 rounded-none text-sm transition-colors font-medium ${
+            className={`w-full flex items-center gap-2.5 px-4 py-2 rounded-none text-sm transition-colors font-medium ${
               settingsOpen
                 ? 'bg-red-400/10 text-red-400'
                 : 'text-muted hover:text-white hover:bg-[#161616]'
@@ -3725,17 +3725,10 @@ export default function ChatClient() {
           {user ? (
             <Link
               href="/profile"
-              className="mx-2 flex items-center gap-3 bg-[#161616] border border-white/5 rounded-xl p-2 transition-colors hover:bg-[#1a1a1a]"
+              className="flex items-center justify-center transition-colors rounded-none hover:bg-[#1a1a1a] px-4 py-1.5"
               onClick={() => setHistoryOpen(false)}
             >
               <UserAvatar user={user} size={28} />
-              <span className="min-w-0 flex-1">
-                <span className="block text-sm text-white font-medium truncate">
-                  {user?.user_metadata?.full_name || user?.user_metadata?.name || user?.email?.split('@')[0] || 'You'}
-                </span>
-                <span className="block text-[10px] font-bold uppercase tracking-wide text-gray-500">{creditsPlan || 'Free'}</span>
-              </span>
-              <IconDotsHorizontal size={16} className="text-gray-500 shrink-0" />
             </Link>
           ) : (
             <Link

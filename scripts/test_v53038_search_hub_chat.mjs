@@ -36,7 +36,7 @@ const nb = readFileSync('components/Navbar.jsx', 'utf8')
 
 // ── 1. Hub component per spec ───────────────────────────────────────
 console.log('── search hub component (spec classes) ──')
-ok('input: pill shape, borderless at rest (v5.30.40 — bg-[#161616] + border-transparent)', hub.includes('rounded-full bg-[#1a1a1a] border border-transparent py-2.5 pl-11 pr-4') && !hub.includes('border-gray-700'))
+ok('input: pill shape, borderless at rest (bg-[#1a1a1a] + border-transparent; v5.49 restores py-3.5 height)', hub.includes('rounded-full bg-[#1a1a1a] border border-transparent py-3.5 pl-11 pr-4') && !hub.includes('border-gray-700'))
 ok('input: ZERO focus state (v5.30.42 — nothing changes when tapped)', !hub.includes('focus:border') && !hub.includes('focus:ring') && !hub.includes('custom-focus-red'))
 ok('input: magnifying glass on the left (absolute left-3.5)', hub.includes('<circle cx="11" cy="11" r="8" />') && hub.includes('absolute left-3.5'))
 ok('input: controlled (value/onChange) — filters conversations live', hub.includes('value={value}') && hub.includes('onChange?.('))

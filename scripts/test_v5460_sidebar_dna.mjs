@@ -18,11 +18,11 @@ const CC = read('app/chat/ChatClient.jsx'), NB = read('components/Navbar.jsx'),
 console.log('── §1 sidebar container ──')
 ok(!CC.includes('bg-[#0f0f0f] ghost') && CC.includes('bg-[#0a0a0a] border-r border-white/5 ghost-enter-shadow-left'), 'chat sidebar: #0a0a0a + border-white/5')
 ok((NB.match(/bg-\[#0a0a0a\] border-r border-white\/5 ghost-enter-shadow-left/g) || []).length === 2, 'both drawer asides: #0a0a0a + border-white/5')
-ok(CC.includes('overscroll-behavior-contain min-h-0">') && NB.includes('overscroll-behavior-contain min-h-0">'), 'nav lists keep px-0 containers')
+ok(CC.includes('overscroll-behavior-contain min-h-0 mt-2">') && NB.includes('overscroll-behavior-contain min-h-0">'), 'chat list carries the restored mt-2 offset (v5.49 — drawer never had it)')
 
 // ── §2 search pill ──
 console.log('── §2 search pill ──')
-ok(HUB.includes('w-full rounded-full bg-[#1a1a1a] border border-transparent py-2.5 pl-11 pr-4'), 'search input: full pill #1a1a1a py-2.5')
+ok(HUB.includes('w-full rounded-full bg-[#1a1a1a] border border-transparent py-3.5 pl-11 pr-4'), 'search input: full pill #1a1a1a py-2.5')
 ok(HUB.includes('text-gray-400 pointer-events-none'), 'search icon gray-400')
 ok(!HUB.includes('bg-[#161616] border border-transparent py-3.5'), 'old #161616 tall pill gone')
 
@@ -36,7 +36,7 @@ ok(CC.includes("? 'bg-red-400/10 text-red-400'") && CC.includes(": 'text-muted h
 ok(CC.includes("'text-muted hover:text-white hover:bg-[#161616]'"), 'Explore: #161616 hover')
 ok(HUB.includes("? 'bg-red-400/10 text-red-400'"), 'filter pill active = Research Red token')
 ok(!CC.includes('bg-[#2f2f2f]') && !CC.includes("hover:bg-[#1a1a1a] '"), 'old greys gone from sidebar rows')
-ok(NB.includes('gap-3 px-4 py-3 rounded-none') && CC.includes('gap-3 px-4 py-3 rounded-none'), 'rows use the gap-3 grid')
+ok(NB.includes('gap-2.5 px-4 py-2 rounded-none') && CC.includes('gap-2.5 px-4 py-2 rounded-none'), 'rows keep the pre-v5.46 gap rhythm + thinner py-2 red hover (v5.49)')
 
 // ── §4 monochrome icons ──
 console.log('── §4 monochrome icons ──')
@@ -46,21 +46,21 @@ ok(CC.includes('mr-1 -mt-0.5 text-gray-500 shrink-0'), 'history pin/star markers
 ok(CC.includes('<IconCompass size={20} className="shrink-0 text-red-400" />'), 'compass = Research Red (active-state icon)')
 ok(!CC.includes('text-[#FF3366]" />') || !CC.includes('IconCompass'), 'no stray #FF3366 on the compass')
 ok(IC.includes('export function IconDotsHorizontal'), 'IconDotsHorizontal exists')
-ok((NB.match(/IconDotsHorizontal/g) || []).length >= 2 && (CC.match(/IconDotsHorizontal/g) || []).length >= 2, 'dots icon imported + used in both sidebars')
+ok((NB.match(/IconDotsHorizontal/g) || []).length === 0 && (CC.match(/IconDotsHorizontal/g) || []).length === 0, 'dots icon retired with the profile cards (v5.49)')
 
 // ── §5 typography ──
 console.log('── §5 typography ──')
-ok(CC.includes('text-[10px] font-bold text-gray-500 uppercase tracking-widest px-4 mb-1 mt-6'), 'section headers: 10px bold tracking-widest mt-6')
-ok(CC.includes('text-left px-4 py-3 text-[14px] transition-colors truncate'), 'row text: 14px + truncate')
-ok(CC.includes('overscroll-behavior-contain min-h-0">'), 'list container mt removed (headers carry mt-6)')
+ok(CC.includes('text-[10px] font-bold text-gray-500 uppercase tracking-widest px-4 mb-1'), 'section headers: 10px bold tracking-widest (v5.49: mt-6 removed)')
+ok(CC.includes('text-left px-4 py-2 text-[14px] transition-colors truncate'), 'row text: 14px + truncate + thinner py-2 (v5.49)')
+ok(CC.includes('overscroll-behavior-contain min-h-0 mt-2">'), 'list container mt-2 restored (v5.49)')
 
 // ── §6 profile cards ──
 console.log('── §6 profile cards ──')
-ok(NB.includes('mx-2 flex items-center gap-3 bg-[#161616] border border-white/5 rounded-xl p-2'), 'drawer profile card')
-ok(CC.includes('mx-2 flex items-center gap-3 bg-[#161616] border border-white/5 rounded-xl p-2'), 'chat sidebar profile card')
-ok(CC.includes("{creditsPlan || 'Free'}"), 'chat card shows real plan (Free fallback)')
-ok(CC.includes('text-[10px] font-bold uppercase tracking-wide text-gray-500'), 'plan label styling')
-ok(!CC.includes('justify-center transition-colors rounded-none hover:bg-[#1a1a1a] px-4 py-1.5'), 'floating avatar row gone')
+ok(NB.includes('flex items-center gap-2 px-4 py-3 rounded-none transition-colors ${') && !NB.includes('mx-2 flex items-center gap-3 bg-[#161616]'), 'drawer profile back to the plain row (v5.49)')
+ok(CC.includes('justify-center transition-colors rounded-none hover:bg-[#1a1a1a] px-4 py-1.5'), 'chat profile back to the plain avatar link (v5.49)')
+ok(!CC.includes("{creditsPlan || 'Free'}"), 'plan label retired with the card (v5.49)')
+ok(!CC.includes('text-[10px] font-bold uppercase tracking-wide text-gray-500'), 'plan label styling retired (v5.49)')
+ok(!CC.includes('mx-2 flex items-center gap-3 bg-[#161616] border border-white/5 rounded-xl p-2'), 'floating card avatar row gone (v5.49)')
 ok(CC.includes('data-tour') === false || NB.includes('data-tour="nav-profile"'), 'tour anchor kept on drawer card')
 
 console.log(`\n═══ RESULT: ${pass} passed, ${fail} failed ═══`)

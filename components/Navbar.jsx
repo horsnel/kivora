@@ -2,7 +2,7 @@
 import Link from 'next/link'
 import { useState, useEffect, useRef } from 'react'
 import { usePathname } from 'next/navigation'
-import { IconMenu, IconDashboard, IconUser, IconChevronDown, IconCheck, IconCompass, IconChat, IconBook, IconCode, IconTrending, IconGlobe, IconVideo, IconEye, IconMicroscope, IconCommunity, IconOpportunity, IconDotsHorizontal } from '@/components/Icons'
+import { IconMenu, IconDashboard, IconUser, IconChevronDown, IconCheck, IconCompass, IconChat, IconBook, IconCode, IconTrending, IconGlobe, IconVideo, IconEye, IconMicroscope, IconCommunity, IconOpportunity } from '@/components/Icons'
 import { supabasePublic } from '@/lib/supabase'
 import UserAvatar from '@/components/UserAvatar'
 import { useCurrency } from '@/components/CurrencyToggle'
@@ -195,7 +195,7 @@ function NavLinks({ pathname, onClose, minimal, user }) {
         active ? 'bg-red-400/10 text-red-400' : 'text-[#737373] hover:text-white hover:bg-[#161616]'
       }`
     }
-    return `flex items-center gap-3 px-4 py-3 rounded-none text-sm font-medium transition-colors ${
+    return `flex items-center gap-2.5 px-4 py-2 rounded-none text-sm font-medium transition-colors ${
       active ? 'bg-red-400/10 text-red-400' : 'text-[#737373] hover:text-white hover:bg-[#161616]'
     }`
   }
@@ -273,7 +273,7 @@ function SidebarContent({ user, pathname, onClose, currencyOpen, setCurrencyOpen
         {user && (
           <Link
             href="/dashboard"
-            className={`flex items-center gap-3 px-4 py-3 rounded-none text-sm transition-colors font-medium ${
+            className={`flex items-center gap-2 px-4 py-2 rounded-none text-sm transition-colors font-medium ${
               isActive('/dashboard')
                 ? 'bg-red-400/10 text-red-400'
                 : 'text-[#737373] hover:text-white hover:bg-[#161616]'
@@ -289,14 +289,14 @@ function SidebarContent({ user, pathname, onClose, currencyOpen, setCurrencyOpen
           <Link
             href="/profile"
             data-tour="nav-profile"
-            className="mx-2 flex items-center gap-3 bg-[#161616] border border-white/5 rounded-xl p-2 transition-colors hover:bg-[#1a1a1a]"
+            className={`flex items-center gap-2 px-4 py-3 rounded-none transition-colors ${
+              isActive('/profile')
+                ? 'bg-[#1a1a1a]'
+                : 'hover:bg-[#1a1a1a]'
+            }`}
             onClick={onClose}
           >
             <UserAvatar user={user} size={28} />
-            <span className="min-w-0 flex-1">
-              <span className="block text-sm text-white font-medium truncate">{displayName}</span>
-            </span>
-            <IconDotsHorizontal size={16} className="text-gray-500 shrink-0" />
           </Link>
         ) : (
           <Link
@@ -321,7 +321,7 @@ function InlineCurrencyToggle({ open, setOpen, dropdownRef }) {
     <div ref={dropdownRef} className="relative">
       <button
         onClick={() => setOpen(!open)}
-        className="w-full flex items-center gap-3 px-4 py-3 rounded-none text-sm text-[#737373] hover:text-white hover:bg-[#161616] transition-colors font-medium"
+        className="w-full flex items-center gap-2 px-4 py-2 rounded-none text-sm text-[#737373] hover:text-white hover:bg-[#161616] transition-colors font-medium"
       >
         <span className="font-sans text-sm font-medium">{currency.symbol}</span>
         <span>{currency.code}</span>
@@ -376,7 +376,7 @@ function InlineLanguageSwitcher() {
     <div ref={dropdownRef} className="relative">
       <button
         onClick={() => setOpen(!open)}
-        className="w-full flex items-center gap-3 px-4 py-3 rounded-none text-sm text-[#737373] hover:text-white hover:bg-[#161616] transition-colors font-medium"
+        className="w-full flex items-center gap-2 px-4 py-2 rounded-none text-sm text-[#737373] hover:text-white hover:bg-[#161616] transition-colors font-medium"
       >
         <IconGlobe size={14} className="shrink-0" />
         <span>{currentLang.nativeLabel}</span>
