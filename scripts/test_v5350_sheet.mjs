@@ -24,7 +24,7 @@ ok(!C.includes('h-[92vh] bg-[#0a0a0a]'), 'settings sheet: no drawer background')
 ok(!C.includes('rounded-t-[28px]') && !C.includes('rounded-t-[24px]'), 'no rounded sheet containers anywhere in ChatClient')
 ok(!G.includes('rounded-t-[28px]') && !G.includes('rounded-t-2xl overflow-hidden border-t'), 'terminal: no card chrome')
 ok(!B.includes('rounded-t-2xl bg-[#131313]'), 'browser drawers: no drawer card')
-ok(W.includes('bg-transparent sm:bg-[#0d0d0d]') && W.includes('rounded-none sm:rounded-2xl'), 'workspace: mobile Ghost, desktop card preserved')
+ok(W.includes('bg-[#0c0c0c]') && W.includes('rounded-none sm:rounded-3xl') && W.includes('sm:border sm:border-white/5'), 'workspace: full-screen overlay on mobile, rounded-3xl border-white/5 card on desktop (v5.48)')
 ok(!C.includes('border-radius: 28px 28px 0 0') && !C.includes('border-radius: 24px 24px 0 0'), 'menu card CSS: no radius')
 ok(C.includes('background: transparent;\n          border: 0;\n          box-shadow: none;'), 'menu card CSS: transparent, borderless, shadow-free')
 
@@ -35,7 +35,7 @@ ok(C.includes('onPointerDown={e => settingsDragControls.start(e)}') && C.include
 
 console.log('── §3 Backdrop: dark + subtle blur everywhere ──')
 ok(C.includes('fixed inset-0 z-[60] bg-black/60 backdrop-blur-[2px]'), 'settings backdrop: dark + 2px blur')
-ok((C.match(/className="chat-sheet-backdrop"/g) || []).length === 3, 'all three menus gained the Ghost backdrop element')
+ok((C.match(/className="chat-sheet-backdrop"/g) || []).length === 4, 'all four menus gained the Ghost backdrop element (v5.48: Add Context joined)')
 ok(C.includes('backdrop-filter: blur(2px);') && C.includes('.chat-sheet-backdrop {'), 'menu backdrop CSS: fixed, dimmed, subtle blur, fade transition')
 ok(C.includes("z-index: 9996;") && C.includes('z-index: 9997;'), 'stacking: backdrop below sheet wrapper (content above backdrop)')
 ok(B.includes('bg-black/60 backdrop-blur-[2px]'), 'browser drawers: backdrop dimmed + subtle blur')

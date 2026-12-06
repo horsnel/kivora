@@ -98,7 +98,7 @@ ok('reply chip moved, not duplicated', (cc.match(/data-reply-chip="true"/g) || [
 // the device picker survives only as the dropdown's upload row (exactly one
 // fileInputRef click site). Pills moved to AGENT_MODES with toggle-off and
 // the user's red-500 active spec.
-ok("'Add context' opens the Context Tagger dropdown (upload row owns the picker)", cc.includes('data-context-menu="true"') && cc.includes('data-context-upload="true"') && (cc.match(/fileInputRef\.current\?\.click\(\)/g) || []).length === 1)
+ok("'Add context' opens the Context Tagger Ghost Bottom Sheet (v5.48 — upload row owns the picker)", cc.includes('data-context-upload="true"') && cc.includes('<div className="chat-dd-title">{t(\'chat.context.add\')}</div>') && (cc.match(/fileInputRef\.current\?\.click\(\)/g) || []).length === 1 && !cc.includes('data-context-menu="true"'))
 ok('mode pills bind the REAL agent modes (toggle-off to All)', cc.includes("onClick={() => setFocusMode(activeMode ? 'All' : m.id)}"))
 ok('mockup pill classes verbatim (active red-500, idle #1a1a1a)', cc.includes("'bg-red-600/10 border-red-500/20 text-red-500'") && cc.includes("'bg-[#1a1a1a] border border-white/5 text-gray-400 hover:bg-[#222]'"))
 

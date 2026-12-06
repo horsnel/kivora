@@ -70,8 +70,8 @@ ok('selected rows checkmarked + pill geometry (mockup @ mono pill)', cc.includes
 ok('blue pills in the composer (user override of mockup red)', /data-context-pill="true"[\s\S]{0,200}bg-sky-500\/10/.test(cc.replace(/\n/g, ' ')))
 ok('upload-from-device row keeps the picker (only fileInputRef site left)', cc.includes('data-context-upload="true"') && (cc.match(/fileInputRef\.current\?\.click\(\)/g) || []).length === 1)
 ok('paperclip fully retired (collapsed + toolbar both gone)', !cc.includes('aria-label="Attach file"') && !cc.includes('title="Attach file"') && !cc.includes('M21.44 11.05'))
-ok('outside-click overlay closes the menu', cc.includes('fixed inset-0 z-[45]') && cc.includes('onClick={() => setCtxMenuOpen(false)}'))
-ok('dropdown responsive (capped width on small screens)', cc.includes('w-[min(340px,calc(100vw-40px))]'))
+ok('outside-click closes the sheet (v5.48: chat-sheet-backdrop owns dismissal)', cc.includes('chat-sheet-backdrop') && cc.includes('onClick={() => setCtxMenuOpen(false)}') && !cc.includes('fixed inset-0 z-[45]'))
+ok('sheet responsive (v5.48: dd-card is viewport-aware; file list capped + scrollable)', cc.includes('max-h-[300px] overflow-y-auto') && cc.includes('chat-dd-card'))
 ok('menu lists real file metadata (size formatted, basename shown)', cc.includes('fmtCtxSize(f.size)') && cc.includes("String(f.path).split('/').pop()"))
 
 // ── 5. buildContextPrefix — eval'd REAL function ──

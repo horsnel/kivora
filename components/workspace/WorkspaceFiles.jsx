@@ -306,7 +306,7 @@ export default function WorkspaceFiles({ getToken, t, workspace, scope, onChange
             onChange={(e) => setVal(e.target.value)}
             onKeyDown={(e) => { if (e.key === 'Enter') submitDialog(val); if (e.key === 'Escape') setDialog(null) }}
             placeholder={dialog.type === 'move' ? t('ws.files.movePlaceholder') : dialog.type === 'newFolder' ? t('ws.files.folderPlaceholder') : baseOf(dialog.path)}
-            className="w-full h-10 px-3 rounded-xl bg-[#0d0d0d] border border-[#2a2a2a] text-[13px] text-white placeholder:text-[#525252] outline-none focus:border-[#FF3366]/60 transition-colors"
+            className="w-full h-10 px-3 rounded-xl bg-[#0d0d0d] border border-[#2a2a2a] text-[13px] text-white placeholder:text-[#525252] outline-none focus:border-red-400/60 transition-colors"
           />
           {dialog.type === 'move' && (
             <div className="flex flex-wrap gap-1.5 mt-2.5">
@@ -318,7 +318,7 @@ export default function WorkspaceFiles({ getToken, t, workspace, scope, onChange
           {dialog.type === 'rename' && <p className="text-[10px] text-[#525252] mt-2">{dirOf(dialog.path) || '/'}</p>}
           <div className="flex gap-2 mt-4">
             <button type="button" onClick={() => setDialog(null)} className="flex-1 h-9 rounded-xl border border-[#2a2a2a] bg-[#1a1a1a] text-[12.5px] text-white font-medium hover:border-[#404040] transition-colors">{t('common.cancel')}</button>
-            <button type="button" disabled={busy === 'dialog' || !val.trim()} onClick={() => submitDialog(val)} className="flex-1 h-9 rounded-xl bg-[#FF3366] text-[12.5px] text-white font-semibold hover:bg-[#ff4d78] transition-colors disabled:opacity-50">{t('common.save')}</button>
+            <button type="button" disabled={busy === 'dialog' || !val.trim()} onClick={() => submitDialog(val)} className="flex-1 h-9 rounded-xl bg-red-600 text-[12.5px] text-white font-semibold hover:bg-red-500 transition-colors disabled:opacity-50">{t('common.save')}</button>
           </div>
         </div>
       </div>
@@ -329,7 +329,7 @@ export default function WorkspaceFiles({ getToken, t, workspace, scope, onChange
     <div className="px-6 py-12 text-center">
       <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#3f3f3f" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" className="mx-auto mb-4"><rect x="3" y="11" width="18" height="11" rx="2" /><path d="M7 11V7a5 5 0 0 1 10 0v4" /></svg>
       <p className="text-[13.5px] text-[#a3a3a3] leading-relaxed mb-4">{t('vfs.signin')}</p>
-      <a href="/auth" className="inline-block px-5 py-2.5 rounded-xl bg-[#FF3366] text-white text-[13px] font-semibold hover:bg-[#ff4d78] transition-colors">{t('vfs.signin_cta')}</a>
+      <a href="/auth" className="inline-block px-5 py-2.5 rounded-xl bg-red-600 text-white text-[13px] font-semibold hover:bg-red-500 transition-colors">{t('vfs.signin_cta')}</a>
     </div>
   )
 
@@ -368,15 +368,15 @@ export default function WorkspaceFiles({ getToken, t, workspace, scope, onChange
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder={t('ws.files.search')}
-              className="w-full h-9 px-3 rounded-xl bg-[#0d0d0d] border border-[#2a2a2a] text-[12.5px] text-white placeholder:text-[#525252] outline-none focus:border-[#FF3366]/60 transition-colors"
+              className="w-full h-9 px-3 rounded-xl bg-[#0d0d0d] border border-[#2a2a2a] text-[12.5px] text-white placeholder:text-[#525252] outline-none focus:border-red-400/60 transition-colors"
             />
             <div className="flex items-center gap-1.5 flex-wrap">
               {['all', 'doc', 'image', 'code', 'other'].map((k) => (
-                <button key={k} type="button" onClick={() => setKind(k)} className={`px-2 h-7 rounded-lg text-[10.5px] font-medium transition-colors ${kind === k ? 'bg-[#FF3366]/15 text-[#FF3366] border border-[#FF3366]/40' : 'bg-[#1c1c1c] text-[#a3a3a3] border border-[#2a2a2a] hover:text-white'}`}>
+                <button key={k} type="button" onClick={() => setKind(k)} className={`px-2 h-7 rounded-lg text-[10.5px] font-medium transition-colors ${kind === k ? 'bg-red-400/10 text-red-400 border border-red-400/40' : 'bg-[#1c1c1c] text-[#a3a3a3] border border-[#2a2a2a] hover:text-white'}`}>
                   {t(`ws.files.kind_${k}`)}
                 </button>
               ))}
-              <button type="button" onClick={() => setStarredOnly((v) => !v)} className={`px-2 h-7 rounded-lg text-[10.5px] font-medium transition-colors flex items-center gap-1 ${starredOnly ? 'bg-[#FF3366]/15 text-[#FF3366] border border-[#FF3366]/40' : 'bg-[#1c1c1c] text-[#a3a3a3] border border-[#2a2a2a] hover:text-white'}`}>
+              <button type="button" onClick={() => setStarredOnly((v) => !v)} className={`px-2 h-7 rounded-lg text-[10.5px] font-medium transition-colors flex items-center gap-1 ${starredOnly ? 'bg-red-400/10 text-red-400 border border-red-400/40' : 'bg-[#1c1c1c] text-[#a3a3a3] border border-[#2a2a2a] hover:text-white'}`}>
                 <svg width="10" height="10" viewBox="0 0 24 24" fill={starredOnly ? 'currentColor' : 'none'} stroke="currentColor" strokeWidth="2"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01z" /></svg>
                 {t('ws.files.starred')}
               </button>
@@ -410,7 +410,7 @@ export default function WorkspaceFiles({ getToken, t, workspace, scope, onChange
 
         {!signedOut && files === null && (
           <div className="flex items-center justify-center py-14">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" className="animate-spin text-[#FF3366]"><circle cx="12" cy="12" r="9" stroke="currentColor" strokeWidth="2.4" opacity="0.2" /><path d="M21 12a9 9 0 0 0-9-9" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" /></svg>
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" className="animate-spin text-red-400"><circle cx="12" cy="12" r="9" stroke="currentColor" strokeWidth="2.4" opacity="0.2" /><path d="M21 12a9 9 0 0 0-9-9" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" /></svg>
           </div>
         )}
 
@@ -434,7 +434,7 @@ export default function WorkspaceFiles({ getToken, t, workspace, scope, onChange
         {folderRows.map((fd) => (
           <button key={fd.name} type="button" onClick={() => setFolder(folder ? `${folder}/${fd.name}` : fd.name)} className="w-full group flex items-center gap-3 rounded-xl px-3 py-2.5 hover:bg-white/[0.04] transition-colors text-left">
             <div className="w-8 h-8 rounded-lg bg-[#161616] border border-[#262626] flex items-center justify-center shrink-0">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#FF3366" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z" /></svg>
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z" /></svg>
             </div>
             <div className="flex-1 min-w-0">
               <p className="text-[13px] text-[#e5e5e5] truncate font-medium">{fd.name}</p>
@@ -468,9 +468,9 @@ export default function WorkspaceFiles({ getToken, t, workspace, scope, onChange
           const isBusy = busy === f.path
           const selected = selection.has(f.path)
           return (
-            <div key={`${wsFor(f)}:${f.path}`} className={`group flex items-center gap-2.5 rounded-xl px-3 py-2.5 transition-colors ${selected ? 'bg-[#FF3366]/[0.08]' : 'hover:bg-white/[0.04]'}`}>
+            <div key={`${wsFor(f)}:${f.path}`} className={`group flex items-center gap-2.5 rounded-xl px-3 py-2.5 transition-colors ${selected ? 'bg-red-600/[0.08]' : 'hover:bg-white/[0.04]'}`}>
               {selectMode && (
-                <button type="button" onClick={() => toggleSelect(f.path)} aria-label={t('ws.files.select')} className={`shrink-0 w-5 h-5 rounded-md border flex items-center justify-center transition-colors ${selected ? 'bg-[#FF3366] border-[#FF3366] text-white' : 'border-[#404040] text-transparent hover:border-[#737373]'}`}>
+                <button type="button" onClick={() => toggleSelect(f.path)} aria-label={t('ws.files.select')} className={`shrink-0 w-5 h-5 rounded-md border flex items-center justify-center transition-colors ${selected ? 'bg-red-600 border-red-400 text-white' : 'border-[#404040] text-transparent hover:border-[#737373]'}`}>
                   <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><path d="M20 6L9 17l-5-5" /></svg>
                 </button>
               )}

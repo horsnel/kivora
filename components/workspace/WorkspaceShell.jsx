@@ -74,7 +74,7 @@ function GlobalSearch({ getToken, t, goTo, onClose }) {
           value={q}
           onChange={(e) => setQ(e.target.value)}
           placeholder={t('ws.search.placeholder')}
-          className="flex-1 min-w-0 h-9 px-3 rounded-xl bg-[#0d0d0d] border border-[#2a2a2a] text-[13px] text-white placeholder:text-[#525252] outline-none focus:border-[#FF3366]/60 transition-colors"
+          className="flex-1 min-w-0 h-9 px-3 rounded-xl bg-[#0d0d0d] border border-[#2a2a2a] text-[13px] text-white placeholder:text-[#525252] outline-none focus:border-red-400/60 transition-colors"
         />
       </div>
       <div className="flex-1 overflow-y-auto overscroll-contain px-3 py-3">
@@ -158,12 +158,24 @@ export default function WorkspaceShell({ open, onClose, getToken, t, workspace =
     <div className="fixed inset-0 z-[9996] flex items-end sm:items-center justify-center" role="dialog" aria-modal="true" aria-label={t('ws.title')}>
       <div className="absolute inset-0 bg-black/65 backdrop-blur-[2px]" onClick={onClose} />
 
-      <div className="relative w-full sm:max-w-3xl mx-0 sm:mx-4 mb-0 sm:mb-8 h-[92dvh] sm:h-[80dvh] flex flex-col rounded-none sm:rounded-2xl bg-transparent sm:bg-[#0d0d0d] border-0 sm:border sm:border-[#262626] shadow-none sm:shadow-2xl overflow-hidden">
-        {/* header */}
+      <div className="relative w-full sm:max-w-3xl mx-0 sm:mx-4 h-full sm:h-[96dvh] sm:mb-[2dvh] flex flex-col rounded-none sm:rounded-3xl bg-[#0c0c0c] border-0 sm:border sm:border-white/5 shadow-none sm:shadow-2xl overflow-hidden">
+        {/* header — v5.48: back arrow returns to the chat (full-screen
+            overlay); folder icon in the Platform Red chip */}
         <div className="shrink-0 flex items-center gap-2.5 px-4 py-3 border-b border-[#262626] bg-[#111111]">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#FF3366" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" className="shrink-0">
-            <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z" />
-          </svg>
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label={t('common.back')}
+            title={t('common.back')}
+            className="w-8 h-8 rounded-full bg-[#1c1c1c] text-[#a3a3a3] hover:bg-[#262626] hover:text-white flex items-center justify-center transition-colors shrink-0"
+          >
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M19 12H5" /><path d="m12 19-7-7 7-7" /></svg>
+          </button>
+          <span className="w-8 h-8 rounded-xl bg-red-600/10 border border-red-600/20 flex items-center justify-center shrink-0">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" className="text-red-600">
+              <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z" />
+            </svg>
+          </span>
           <div className="min-w-0">
             <h2 className="text-[14px] font-semibold text-white leading-tight">{t('ws.title')}</h2>
             <p className="text-[10px] text-[#525252] leading-tight">{t('ws.subtitle')}</p>
@@ -191,51 +203,26 @@ export default function WorkspaceShell({ open, onClose, getToken, t, workspace =
               </button>
             ))}
           </div>
-          <button
-            type="button"
-            onClick={onClose}
-            aria-label={t('common.close')}
-            className="w-8 h-8 rounded-full bg-[#1c1c1c] text-[#a3a3a3] hover:bg-[#262626] hover:text-white flex items-center justify-center transition-colors shrink-0"
-          >
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round"><path d="M6 18L18 6M6 6l12 12" /></svg>
-          </button>
         </div>
 
-        <div className="flex-1 min-h-0 flex">
-          {/* desktop rail */}
-          <nav className="hidden sm:flex sm:flex-col w-[148px] shrink-0 border-r border-[#262626] bg-[#111111] px-2 py-3 gap-1" aria-label={t('ws.title')}>
+        {/* v5.48 — Workspace navigation: one horizontal scrolling tab bar
+            for all viewports (the desktop-style rail is gone) */}
+        <div className="flex-1 min-h-0 flex flex-col">
+          <div className="shrink-0 flex gap-1 px-2 py-2 overflow-x-auto" aria-label={t('ws.title')}>
             {navItems.map((item) => (
               <button
                 key={item.id}
                 type="button"
                 onClick={() => setSection(item.id)}
-                className={`flex items-center gap-2.5 px-3 h-9 rounded-xl text-[12.5px] font-medium transition-colors ${section === item.id ? 'bg-[#FF3366]/12 text-[#FF3366]' : 'text-[#a3a3a3] hover:text-white hover:bg-white/[0.04]'}`}
+                className={`flex items-center gap-1.5 px-3 h-8 rounded-lg text-[11.5px] font-medium transition-colors whitespace-nowrap ${section === item.id ? 'bg-red-400/10 text-red-400' : 'bg-[#141414] text-[#a3a3a3] hover:text-white'}`}
               >
                 {item.icon}
                 {item.label}
               </button>
             ))}
-          </nav>
-
-          {/* body */}
-          <div className="flex-1 min-w-0 flex flex-col">
-            {/* mobile tab bar */}
-            <div className="sm:hidden shrink-0 flex gap-1 px-2 pt-2 overflow-x-auto">
-              {navItems.map((item) => (
-                <button
-                  key={item.id}
-                  type="button"
-                  onClick={() => setSection(item.id)}
-                  className={`flex items-center gap-1.5 px-3 h-8 rounded-lg text-[11.5px] font-medium transition-colors whitespace-nowrap ${section === item.id ? 'bg-[#FF3366]/12 text-[#FF3366]' : 'bg-[#141414] text-[#a3a3a3]'}`}
-                >
-                  {item.icon}
-                  {item.label}
-                </button>
-              ))}
-            </div>
-            <div className="flex-1 min-h-0 relative">
-              <Section />
-            </div>
+          </div>
+          <div className="flex-1 min-h-0 relative">
+            <Section />
           </div>
         </div>
 

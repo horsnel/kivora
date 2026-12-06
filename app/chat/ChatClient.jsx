@@ -1005,6 +1005,7 @@ export default function ChatClient() {
   const tts = useVoiceTTS()
   // v5.27 — persistent agent workspace (files the AI saves live here)
   const [wsOpen, setWsOpen] = useState(false)
+  const [ctxSheetMounted, setCtxSheetMounted] = useState(false) // v5.48 — Add Context ghost sheet latch
 
   function showVoiceToast(type, message) {
     if (voiceToastTimer.current) clearTimeout(voiceToastTimer.current)
@@ -1479,6 +1480,7 @@ export default function ChatClient() {
   useEffect(() => { if (focusDropdownOpen) setFocusSheetMounted(true) }, [focusDropdownOpen])
   useEffect(() => { if (proTypeDropdownOpen) setProSheetMounted(true) }, [proTypeDropdownOpen])
   useEffect(() => { if (modelChipDropdownOpen) setModelSheetMounted(true) }, [modelChipDropdownOpen])
+  useEffect(() => { if (ctxMenuOpen) setCtxSheetMounted(true) }, [ctxMenuOpen]) // v5.48
 
   // Collapsing the bar closes any open sheet — the old inline menus unmounted
   // with the expanded bar; the latched sheets must be closed explicitly
@@ -5012,68 +5014,18 @@ export default function ChatClient() {
                   </button>
                 </div>
               )}
+              {/* v5.48 — the folder (Workspace) pill now lives where the
+                  @ Add-context pill was: opens the full-screen overlay */}
               <button
-                onClick={toggleCtxMenu}
-                aria-expanded={ctxMenuOpen}
-                data-context-add="true"
+                onClick={() => setWsOpen(true)}
+                data-workspace-pill="true"
                 className="px-2.5 py-1 bg-[#1a1a1a] border border-white/5 rounded-md text-[11px] font-medium text-gray-400 flex items-center gap-1.5 hover:bg-[#222] transition-colors shrink-0 cursor-pointer"
-                title={t('chat.context.add')}
+                title={t('vfs.title')}
               >
-                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="shrink-0"><circle cx="12" cy="12" r="4" /><path d="M16 8v5a3 3 0 0 0 6 0v-1a10 10 0 1 0-3.92 7.94" /></svg>
-                <span>{t('chat.context.add')}</span>
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="shrink-0"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z" /></svg>
+                <span>{t('ws.title')}</span>
               </button>
 
-              {/* ── Context Tagger dropdown: the user's real workspace files ── */}
-              {ctxMenuOpen && (
-                <>
-                  <div className="fixed inset-0 z-[45]" onClick={() => setCtxMenuOpen(false)} />
-                  <div
-                    data-context-menu="true"
-                    className="absolute bottom-full mb-2 left-0 z-[46] w-[min(340px,calc(100vw-40px))] max-h-[260px] overflow-y-auto bg-[#141414] border border-white/10 rounded-xl shadow-2xl p-1.5"
-                  >
-                    {wsState === 'loading' && (
-                      <div className="flex items-center gap-2 px-2.5 py-3 text-[12px] text-gray-500">
-                        <IconSpinner size={14} /> Loading workspace files…
-                      </div>
-                    )}
-                    {wsState === 'signedout' && (
-                      <div className="px-2.5 py-3 text-[12px] text-gray-400">{t('chat.context.signin')}</div>
-                    )}
-                    {wsState === 'error' && (
-                      <div className="px-2.5 py-3 text-[12px] text-gray-400">{t('chat.context.error')}</div>
-                    )}
-                    {wsState === 'ready' && wsFiles.length === 0 && (
-                      <div className="px-2.5 py-3 text-[12px] text-gray-500">{t('chat.context.empty')}</div>
-                    )}
-                    {wsState === 'ready' && wsFiles.map((f) => {
-                      const selected = contextFiles.some(x => x.path === f.path)
-                      return (
-                        <button
-                          key={f.path}
-                          data-context-file={f.path}
-                          onClick={() => toggleContextFile(f)}
-                          className={`w-full flex items-center gap-2 px-2.5 py-2 rounded-lg text-[12px] cursor-pointer transition-colors text-left ${selected ? 'bg-sky-500/10 text-sky-300' : 'text-gray-300 hover:bg-white/5'}`}
-                        >
-                          <IconFile size={12} className="shrink-0" />
-                          <span className="truncate min-w-0 flex-1 font-mono">{String(f.path).split('/').pop()}</span>
-                          {f.size != null && <span className="text-[10px] text-gray-600 shrink-0">{fmtCtxSize(f.size)}</span>}
-                          {selected && <IconCheck size={12} className="shrink-0 text-sky-400" />}
-                        </button>
-                      )
-                    })}
-                    <div className="border-t border-white/5 mt-1 pt-1">
-                      <button
-                        data-context-upload="true"
-                        onClick={() => { setCtxMenuOpen(false); fileInputRef.current?.click() }}
-                        className="w-full flex items-center gap-2 px-2.5 py-2 rounded-lg text-[12px] text-gray-400 hover:bg-white/5 hover:text-gray-200 cursor-pointer transition-colors text-left"
-                      >
-                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="shrink-0"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-                        <span>{t('chat.context.upload')}</span>
-                      </button>
-                    </div>
-                  </div>
-                </>
-              )}
             </div>
             <div className="flex gap-2 mb-3 overflow-x-auto scrollbar-none pb-1" data-mode-pills="true">
                 {AGENT_MODES.map((m) => {
@@ -5237,15 +5189,19 @@ export default function ChatClient() {
                     {/* v5.30.52 — attach icon removed: the @ Context Tagger
                         (workspace files + upload from device) owns attaching */}
 
-                    {/* v5.27 — Workspace: files the AI creates persist here */}
+                    {/* v5.48 — Add Context (@ Context Tagger) now lives in
+                        the toolbar where the folder was; opens the Ghost
+                        Bottom Sheet (same slide-up sheet as the Model
+                        Selector). The folder moved to the context bar and
+                        opens the full-screen Workspace overlay. */}
                     <button
-                      className="chat-toolbar-btn"
-                      onClick={() => setWsOpen(true)}
-                      title={t('vfs.title')}
+                      className={`chat-toolbar-btn ${ctxMenuOpen ? 'chat-toolbar-btn-active' : ''}`}
+                      onClick={toggleCtxMenu}
+                      aria-expanded={ctxMenuOpen}
+                      data-context-add="true"
+                      title={t('chat.context.add')}
                     >
-                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                        <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/>
-                      </svg>
+                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="4" /><path d="M16 8v5a3 3 0 0 0 6 0v-1a10 10 0 1 0-3.92 7.94" /></svg>
                     </button>
 
                     {/* v5.13 — terminal icon removed: the AI opens Live Terminal
@@ -5398,6 +5354,71 @@ export default function ChatClient() {
         </div>
       )}
 
+{/* ═══ v5.48 — Add Context Ghost Bottom Sheet: the exact slide-up
+        sheet pattern the Model Selector uses (chat-sheet-backdrop +
+        chat-sheet-wrap + chat-dd-card, latched mount so the slide plays
+        both ways). Body = the Context Tagger's real workspace files. ═══ */}
+{ctxSheetMounted && (
+        <div
+          className="chat-sheet-backdrop"
+          style={{ opacity: ctxMenuOpen ? 1 : 0, pointerEvents: ctxMenuOpen ? 'auto' : 'none' }}
+          aria-hidden="true"
+          onClick={() => setCtxMenuOpen(false)}
+        />
+        )}
+{ctxSheetMounted && (
+        <div
+          className="chat-sheet-wrap"
+          style={{ transform: ctxMenuOpen ? 'translateY(0)' : 'translateY(110%)', pointerEvents: ctxMenuOpen ? 'auto' : 'none' }}
+          aria-hidden={!ctxMenuOpen}
+        >
+          <div className="chat-dd-card">
+            <div className="chat-dd-title">{t('chat.context.add')}</div>
+            <div className="px-3 pb-2 max-h-[300px] overflow-y-auto">
+            {wsState === 'loading' && (
+              <div className="flex items-center gap-2 px-2.5 py-3 text-[12px] text-gray-500">
+                <IconSpinner size={14} /> Loading workspace files…
+              </div>
+            )}
+            {wsState === 'signedout' && (
+              <div className="px-2.5 py-3 text-[12px] text-gray-400">{t('chat.context.signin')}</div>
+            )}
+            {wsState === 'error' && (
+              <div className="px-2.5 py-3 text-[12px] text-gray-400">{t('chat.context.error')}</div>
+            )}
+            {wsState === 'ready' && wsFiles.length === 0 && (
+              <div className="px-2.5 py-3 text-[12px] text-gray-500">{t('chat.context.empty')}</div>
+            )}
+            {wsState === 'ready' && wsFiles.map((f) => {
+              const selected = contextFiles.some(x => x.path === f.path)
+              return (
+                <button
+                  key={f.path}
+                  data-context-file={f.path}
+                  onClick={() => toggleContextFile(f)}
+                  className={`w-full flex items-center gap-2 px-2.5 py-2 rounded-lg text-[12px] cursor-pointer transition-colors text-left ${selected ? 'bg-sky-500/10 text-sky-300' : 'text-gray-300 hover:bg-white/5'}`}
+                >
+                  <IconFile size={12} className="shrink-0" />
+                  <span className="truncate min-w-0 flex-1 font-mono">{String(f.path).split('/').pop()}</span>
+                  {f.size != null && <span className="text-[10px] text-gray-600 shrink-0">{fmtCtxSize(f.size)}</span>}
+                  {selected && <IconCheck size={12} className="shrink-0 text-sky-400" />}
+                </button>
+              )
+            })}
+            </div>
+            <div className="chat-dd-actions">
+              <button type="button" className="chat-dd-action" data-context-upload="true" onClick={() => { setCtxMenuOpen(false); fileInputRef.current?.click() }}>
+                <span className="chat-dd-action-circle"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg></span>
+                <span className="chat-dd-action-label">{t('chat.context.upload')}</span>
+              </button>
+              <button type="button" className="chat-dd-action" onClick={() => setCtxMenuOpen(false)}>
+                <span className="chat-dd-action-circle"><IconCheck size={18} /></span>
+                <span className="chat-dd-action-label">{t('chat.dd.done')}</span>
+              </button>
+            </div>
+          </div>
+        </div>
+        )}
 {user && modelSheetMounted && (
         <div
           className="chat-sheet-backdrop"

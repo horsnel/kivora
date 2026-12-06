@@ -183,7 +183,7 @@ console.log('── composer chrome ──')
 ok('mode pills row: AGENT_MODES bound to focusMode with toggle-off', cc.includes('data-mode-pills="true"') && cc.includes('{AGENT_MODES.map((m) => {') && cc.includes('onClick={() => setFocusMode(activeMode ? \'All\' : m.id)}'))
 ok('active/inactive pill classes exact (mockup Z.ai pills, red-500 active)', cc.includes('bg-red-600/10 border-red-500/20 text-red-500') && cc.includes('bg-[#1a1a1a] border border-white/5 text-gray-400 hover:bg-[#222]'))
 ok('@ context pill: mockup red mono pill on the real reply-reference chip', cc.includes('data-reply-chip="true"') && cc.includes('px-2.5 py-1 bg-red-500/10 border border-red-500/20 rounded-md text-[11px] font-mono text-red-500'))
-ok('Add context is the Context Tagger (workspace dropdown, upload row keeps the picker)', cc.includes('data-context-menu="true"') && cc.includes('data-context-upload="true"') && (cc.match(/fileInputRef\.current\?\.click\(\)/g) || []).length === 1)
+ok('Add context is the Context Tagger (v5.48: real-files list + upload row live in the Ghost Bottom Sheet; upload row keeps the picker)', cc.includes('data-context-upload="true"') && cc.includes('<div className="chat-dd-title">{t(\'chat.context.add\')}</div>') && (cc.match(/fileInputRef\.current\?\.click\(\)/g) || []).length === 1 && !cc.includes('data-context-menu="true"'))
 ok('composer textareas untouched (collapsed + expanded both present, one occurrence each)', (cc.match(/chat-collapsed-input resize-none/g) || []).length === 1 && (cc.match(/className="chat-textarea-expanded scrollbar-none"/g) || []).length === 1)
 
 // ── 15. Action bar harmonization ──

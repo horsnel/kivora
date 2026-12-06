@@ -42,7 +42,7 @@ const R = read('app/research/page.jsx')
 ok(R.includes('text-red-500 hover:bg-red-500/10'), 'research pill Delete row: red-500 + red-500/10 hover (v5.42 Currency-DNA danger spec supersedes the coral tier for action-card delete rows)')
 
 console.log('── §4 Untreated roles preserved ──')
-ok(T.includes("urgent: '#FF3366'"), 'task urgent priority: untouched (warning, not delete)')
+ok(T.includes("urgent: '#ef4444'"), 'task urgent priority: danger red (v5.48 — pink #FF3366 eliminated from the Workspace)')
 ok(C.includes('tint: \'#FF3366\'') || C.includes("'#FF3366'"), 'chat accents: untouched')
 ok(read('components/NoticeCard.jsx').includes('bg-[#FF3366]'), 'NoticeCard explore CTA: untouched (non-destructive)')
 ok(C.includes('from-[#FF3366]/45'), 'Image Generation card: protected identity intact')
