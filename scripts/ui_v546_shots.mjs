@@ -49,6 +49,7 @@ if (box) {
   await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2)
   await page.waitForTimeout(400)
   await page.screenshot({ path: `${OUT}/sidebar-dna-hover-1440.png`, clip: { x: 0, y: 0, width: 500, height: 760 } })
+  await page.screenshot({ path: `${OUT}/sidebar-dna-profile-card.png`, clip: { x: 0, y: 620, width: 500, height: 380 } })
   const geo = await page.evaluate(() => {
     const aside = document.querySelector('aside')
     const aR = aside.getBoundingClientRect()
@@ -61,7 +62,6 @@ if (box) {
       asideBg: getComputedStyle(aside).backgroundColor, asideBorder: getComputedStyle(aside).borderRightWidth + ' ' + getComputedStyle(aside).borderRightColor,
       hoverBg: hoveredRow ? getComputedStyle(hoveredRow).backgroundColor : null, hoverSpan: hR ? `${hR.left}-${hR.right} of ${aR.width}` : null,
       activeRowRed: !!activeRow, activeBg: activeRow ? getComputedStyle(activeRow).backgroundColor : null,
-      cardBg: card ? getComputedStyle(card).getBoundingClientRect().width > 0 && getComputedStyle(card).borderRadius : null,
       cardW: cR ? Math.round(cR.width) : null, cardRounded: cR ? getComputedStyle(card).borderRadius : null,
       starYellow: !!aside.querySelector('.text-yellow-400, [class*="facc15"]'),
     }

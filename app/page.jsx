@@ -194,9 +194,11 @@ export default function WelcomePage() {
   return (
     <div className="min-h-screen bg-[#0a0a0a] text-white">
 
-      {/* ── Fixed top bar with logo ── */}
-      <nav className={`fixed top-0 left-0 right-0 z-30 transition-all duration-300 ${scrolled ? 'bg-[#0a0a0a]/90 backdrop-blur-md border-b border-[#1a1a1a]/60' : 'bg-transparent border-b border-transparent'}`}>
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 h-12 sm:h-14 flex items-center justify-between">
+      {/* ── Sticky top bar with logo (v5.47 — in document flow, pushes
+          content down instead of floating over it; solid blurred bg so the
+          hero can never collide with it on small screens) ── */}
+      <nav className={`sticky top-0 left-0 right-0 z-30 px-4 py-4 transition-all duration-300 bg-[#050505]/90 backdrop-blur-md ${scrolled ? 'border-b border-[#1a1a1a]/60' : 'border-b border-transparent'}`}>
+        <div className="max-w-6xl mx-auto flex items-center justify-between">
           <Link href="/" className="flex items-center gap-2.5">
             <div className="w-7 h-7 bg-[#dc2626] rounded-lg flex items-center justify-center">
               <svg width="14" height="14" viewBox="0 0 32 32" fill="none">
@@ -220,7 +222,7 @@ export default function WelcomePage() {
       </nav>
 
       {/* ── Hero ───────────────────────────────────── */}
-      <section className="relative min-h-[85vh] sm:min-h-screen flex flex-col items-center justify-center px-5 sm:px-6 text-center">
+      <section className="relative pt-8 min-h-[85vh] sm:min-h-screen flex flex-col items-center justify-center px-5 sm:px-6 text-center">
         {/* background glow — multi-layer depth */}
         <div className="absolute inset-0 overflow-hidden pointer-events-none">
           <div className="absolute top-1/4 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[500px] sm:w-[700px] h-[350px] sm:h-[450px] bg-red-600/5 rounded-full blur-[120px]" />
@@ -229,7 +231,7 @@ export default function WelcomePage() {
         </div>
 
         <div className="relative max-w-4xl mx-auto w-full">
-          <h1 className="text-[clamp(2.5rem,8vw,5rem)] font-extrabold leading-[1.05] tracking-[-0.02em] text-white mb-5 sm:mb-6 max-w-[15ch] mx-auto animate-fade-up animate-fade-up-1">
+          <h1 className="text-[40px] sm:text-[56px] md:text-[72px] font-extrabold leading-[1.05] tracking-[-0.02em] text-white mb-5 sm:mb-6 max-w-[15ch] mx-auto animate-fade-up animate-fade-up-1">
             Intelligence for<br />
             <span className="bg-gradient-to-r from-[#FF6B6B] to-[#FF8E53] bg-clip-text text-transparent">builders</span> everywhere.
           </h1>
