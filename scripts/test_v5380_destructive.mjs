@@ -24,8 +24,8 @@ ok(C.includes('active:bg-red-500/10 transition-colors text-red-500'), 'AI Settin
 console.log('── §2 Confirmation dialogs: red-500 + white text ──')
 const CD = read('components/ConfirmDialog.jsx')
 ok(!CD.includes('FF3366'), 'ConfirmDialog: zero pink left')
-ok(CD.includes('bg-red-500 text-caption text-white font-semibold hover:bg-red-600'), 'confirm button: red-500 bg + white text + red-600 hover')
-ok(CD.includes('bg-red-500/10 border border-red-500/25') && CD.includes('stroke="#ef4444"'), 'warning chip: red-500 family')
+ok(CD.includes('bg-red-500 text-caption text-white font-semibold hover:bg-red-400'), 'confirm button: red-500 bg + white text + red-400 hover (v5.50)')
+ok(!CD.includes('rounded-full bg-red-500/10') && !CD.includes('stroke="#ef4444"'), 'warning chip retired with the v5.50 compact seamless card')
 ok(CD.includes("confirmLabel || 'Delete'"), 'ConfirmDialog structure unchanged')
 
 console.log('── §3 Ordinary deletes: Profile treatment everywhere ──')
@@ -46,7 +46,7 @@ ok(T.includes("urgent: '#ef4444'"), 'task urgent priority: danger red (v5.48 —
 ok(C.includes('tint: \'#FF3366\'') || C.includes("'#FF3366'"), 'chat accents: untouched')
 ok(read('components/NoticeCard.jsx').includes('bg-[#FF3366]'), 'NoticeCard explore CTA: untouched (non-destructive)')
 ok(C.includes('from-[#FF3366]/45'), 'Image Generation card: protected identity intact')
-ok(C.includes('<IconCheck size={14} className="text-[#737373]" /></span>') && C.includes('commitSessionRename'), 'rename view: Save is now a DNA row (check icon, v5.44 compact card) — not a destructive surface')
+ok(C.includes('h-9 px-3 rounded-xl bg-white text-black text-[13px] font-semibold') && C.includes('commitSessionRename'), 'rename view: Save is a solid white CTA (v5.50 compact card) — not a destructive surface')
 
 console.log('── §5 Explore card menus (same OutputMenu card as opportunities) ──')
 const E = read('app/explore/page.jsx')

@@ -2,7 +2,7 @@
 import Link from 'next/link'
 import { useState, useEffect, useRef } from 'react'
 import { usePathname } from 'next/navigation'
-import { IconMenu, IconDashboard, IconUser, IconChevronDown, IconCheck, IconCompass, IconChat, IconBook, IconCode, IconTrending, IconGlobe, IconVideo, IconEye, IconMicroscope, IconCommunity, IconOpportunity } from '@/components/Icons'
+import { IconPanelsTopLeft, IconWorkflow, IconDashboard, IconUser, IconChevronDown, IconCheck, IconCompass, IconBook, IconCode, IconTrending, IconGlobe, IconVideo, IconEye, IconMicroscope, IconCommunity, IconOpportunity } from '@/components/Icons'
 import { supabasePublic } from '@/lib/supabase'
 import UserAvatar from '@/components/UserAvatar'
 import { useCurrency } from '@/components/CurrencyToggle'
@@ -11,7 +11,7 @@ import { useTranslation } from '@/components/LanguageProvider'
 const NAV_LINKS = [
   { labelKey: 'nav.explore',        href: '/explore',        Icon: IconCompass,     tour: 'explore' },
   { labelKey: 'nav.research',       href: '/research',       Icon: IconMicroscope },
-  { labelKey: 'nav.chat',           href: '/chat',           Icon: IconChat,        tour: 'chat' },
+  { labelKey: 'nav.chat',           href: '/chat',           Icon: IconWorkflow,    tour: 'chat' },
   { labelKey: 'nav.community',      href: '/community',      Icon: IconCommunity,   tour: 'community' },
   { labelKey: 'nav.opportunities',  href: '/opportunities',  Icon: IconOpportunity },
   { labelKey: 'nav.studydesk',      href: '/study',          Icon: IconBook,        tour: 'study' },
@@ -121,7 +121,7 @@ export default function Navbar() {
               onClick={() => setMobileOpen(true)}
               aria-label="Open menu"
             >
-              <IconMenu size={20} />
+              <IconPanelsTopLeft size={20} />
             </button>
             <span className="ml-2.5 font-bold text-[15px] tracking-tight">
               Ki<span className="text-red-500">vora</span>
@@ -174,7 +174,7 @@ export default function Navbar() {
             onClick={() => setMobileOpen(true)}
             aria-label="Open sidebar"
           >
-            <IconMenu size={20} />
+            <IconPanelsTopLeft size={20} />
           </button>
           <span className="ml-2.5 font-bold text-[15px] tracking-tight text-white">
             Ki<span className="text-red-500">vora</span>

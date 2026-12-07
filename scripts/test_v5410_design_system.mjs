@@ -58,7 +58,7 @@ ok(!read('components/Navbar.jsx').includes('border-r border-[#181818]') && read(
 ok(read('components/Navbar.jsx').includes('bg-black/50 backdrop-blur-sm'), 'drawer backdrop dimmed+blurred')
 
 console.log('── §7 Dialogs: canonical shell (ConfirmDialog = reference) ──')
-ok(CD.includes('w-full max-w-[360px] bg-[#141414] border border-[#2a2a2a] rounded-2xl p-5 shadow-[0_24px_64px_rgba(0,0,0,0.6)]'), 'ConfirmDialog reference shell untouched')
+ok(CD.includes('w-full max-w-[320px] bg-[#141414] rounded-2xl p-4 shadow-[0_24px_64px_rgba(0,0,0,0.6)]'), 'ConfirmDialog reference shell — v5.50 compact seamless (untouched')
 ok(D.includes('bg-[#141414] border border-[#2a2a2a] rounded-2xl w-full max-w-lg'), 'goal modal → canonical shell')
 ok(CC.includes('bg-[#141414] border border-[#2a2a2a] rounded-2xl p-6 sm:p-8'), 'auth/upgrade dialog → canonical surface')
 ok(read('app/colab/ColabClient.jsx').includes('border border-[#2a2a2a] rounded-2xl p-6'), 'colab dialog border token aligned')

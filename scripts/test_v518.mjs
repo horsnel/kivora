@@ -24,19 +24,19 @@ function check(name, cond) {
 console.log('\n[1] NoticeCard design parity')
 const notice = read('components/NoticeCard.jsx')
 const confirm = read('components/ConfirmDialog.jsx')
-// v5.38.0: the shared shell tokens remain identical; the ACCENT roles are
-// now intentionally different — NoticeCard (non-destructive notice) keeps
-// its pink CTA, ConfirmDialog (destructive) uses the confirmation red.
+// v5.38.0: shared shell tokens; v5.50.0 — ConfirmDialog went compact
+// seamless (max-w-[320px], p-4, no border), so the shell token is no longer
+// shared — NoticeCard keeps the original bordered shell. Backdrop, title
+// and message tokens remain identical.
 for (const token of [
   'fixed inset-0 z-[999] flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm',
-  'w-full max-w-[360px] bg-[#141414] border border-[#2a2a2a] rounded-2xl p-5 shadow-[0_24px_64px_rgba(0,0,0,0.6)] animate-scale-in',
   'text-body text-white font-semibold leading-snug mb-1.5',
   'text-caption text-muted leading-relaxed mb-4',
 ]) {
   check(`NoticeCard shares token: ${token.slice(0, 44)}…`, notice.includes(token) && confirm.includes(token))
 }
-check('ConfirmDialog chip: red-500 family', confirm.includes('bg-red-500/10 border border-red-500/25'))
-check('ConfirmDialog CTA: confirmation red', confirm.includes('rounded-xl bg-red-500 text-caption text-white font-semibold hover:bg-red-600'))
+check('ConfirmDialog warning chip retired (v5.50 compact seamless card)', !confirm.includes('rounded-full bg-red-500/10') && !confirm.includes('stroke="#ef4444"'))
+check('ConfirmDialog CTA: confirmation red (v5.50 hover red-400)', confirm.includes('bg-red-500 text-caption text-white font-semibold hover:bg-red-400'))
 check('NoticeCard CTA: unchanged pink (non-destructive)', notice.includes('rounded-xl bg-[#FF3366]'))
 check('NoticeCard has Escape close', notice.includes("e.key === 'Escape'"))
 check('NoticeCard has alertdialog role', notice.includes('role="alertdialog"'))

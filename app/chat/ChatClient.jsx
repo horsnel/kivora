@@ -3,7 +3,7 @@ import Link from 'next/link'
 import { useState, useRef, useEffect, useCallback, useMemo } from 'react'
 import { usePathname, useRouter, useSearchParams } from 'next/navigation'
 import { AnimatePresence, motion, useDragControls } from 'framer-motion'
-import { IconSend, IconSpinner, IconCopy, IconCheck, IconChat, IconMenu, IconClose, IconUser, IconMoney, IconLightning, IconCode, IconBulb, IconBook, IconTool, IconGlobe, IconSearch, IconCompass, IconPaperclip, IconDownload, IconLock, IconFile, IconChevronDown, IconChevronRight, IconCpu, IconMicrophone, IconSliders, IconSettings, IconCopy as IconClipboard, IconWrite, IconFilter, IconRobot, IconTarget, IconDatabase, IconStack, IconSpeaker, IconArrowLeft, IconArrowRight, IconCube, IconLink, IconStar, IconThumbsUp, IconThumbsDown, IconRefresh, IconBookmark, IconBookmarkFill, IconQuote, IconTrending, IconVideo, IconEdit, IconShare, IconClock, IconTrash } from '@/components/Icons'
+import { IconSend, IconSpinner, IconCopy, IconCheck, IconChat, IconClose, IconUser, IconMoney, IconLightning, IconCode, IconBulb, IconBook, IconTool, IconGlobe, IconSearch, IconCompass, IconPaperclip, IconDownload, IconLock, IconFile, IconChevronDown, IconChevronRight, IconCpu, IconMicrophone, IconSliders, IconSettings, IconCopy as IconClipboard, IconWrite, IconFilter, IconRobot, IconTarget, IconDatabase, IconStack, IconSpeaker, IconArrowLeft, IconArrowRight, IconCube, IconLink, IconStar, IconThumbsUp, IconThumbsDown, IconRefresh, IconBookmark, IconBookmarkFill, IconQuote, IconTrending, IconVideo, IconEdit, IconShare, IconClock, IconTrash, IconPanelsTopLeft, IconBlocks } from '@/components/Icons'
 import BackButton from '@/components/BackButton'
 import { useSessionTracker } from '@/lib/useSessionTracker'
 import { usePlan } from '@/lib/usePlan'
@@ -4221,7 +4221,7 @@ export default function ChatClient() {
               onClick={() => setHistoryOpen(true)}
               aria-label={t('chat.history')}
             >
-              <IconMenu size={20} />
+              <IconPanelsTopLeft size={20} />
             </button>
           </div>
           {/* Center: current conversation title (v5.30.16) — hidden on empty
@@ -5015,7 +5015,7 @@ export default function ChatClient() {
                 className="px-2.5 py-1 bg-[#1a1a1a] border border-white/5 rounded-md text-[11px] font-medium text-gray-400 flex items-center gap-1.5 hover:bg-[#222] transition-colors shrink-0 cursor-pointer"
                 title={t('vfs.title')}
               >
-                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="shrink-0"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z" /></svg>
+                <IconBlocks size={12} className="shrink-0" />
                 <span>{t('ws.title')}</span>
               </button>
 
@@ -6648,36 +6648,40 @@ export default function ChatClient() {
             id="session-action-card"
             role="menu"
             aria-label={sessionAction.title}
-            className="hush-pop fixed z-[999] w-48 bg-[#141414] border border-[#262626] rounded-xl shadow-2xl py-1 overflow-hidden"
+            className={sessionRenameMode
+              ? 'hush-pop fixed z-[999] w-64 bg-[#141414] rounded-2xl shadow-2xl overflow-hidden'
+              : 'hush-pop fixed z-[999] w-48 bg-[#141414] border border-[#262626] rounded-xl shadow-2xl py-1 overflow-hidden'}
             style={{ top: sessionAction.top, left: sessionAction.left }}
           >
             {sessionRenameMode ? (
-              <>
-                <div className="px-2 pt-1.5 pb-1">
-                  <input
-                    autoFocus
-                    type="text"
-                    value={sessionRenameValue}
-                    onChange={e => setSessionRenameValue(e.target.value)}
-                    onKeyDown={e => { if (e.key === 'Enter') { e.preventDefault(); commitSessionRename() } }}
-                    maxLength={120}
-                    placeholder={t('chat.session.name_placeholder') || 'Conversation name'}
-                    className="w-full h-8 rounded-lg border border-[#2a2a2a] bg-[#1a1a1a] px-2 text-[13px] text-white placeholder-[#525252] outline-none"
-                  />
+              <div className="p-3">
+                <h3 className="text-[13px] font-semibold text-white leading-snug mb-2.5">{t('chat.session.rename_title') || 'Edit name'}</h3>
+                <input
+                  autoFocus
+                  type="text"
+                  value={sessionRenameValue}
+                  onChange={e => setSessionRenameValue(e.target.value)}
+                  onKeyDown={e => { if (e.key === 'Enter') { e.preventDefault(); commitSessionRename() } }}
+                  maxLength={120}
+                  placeholder={t('chat.session.name_placeholder') || 'Conversation name'}
+                  className="w-full h-9 rounded-xl bg-[#1a1a1a] px-2.5 text-[13px] text-white placeholder-[#525252] outline-none mb-3"
+                />
+                <div className="flex justify-end gap-2">
+                  <button
+                    onClick={closeSessionAction}
+                    className="h-9 px-3 rounded-xl text-[13px] text-white font-medium hover:bg-white/5 transition-colors"
+                  >
+                    {t('common.cancel') || 'Cancel'}
+                  </button>
+                  <button
+                    onClick={commitSessionRename}
+                    disabled={!sessionRenameValue.trim()}
+                    className="h-9 px-3 rounded-xl bg-white text-black text-[13px] font-semibold hover:bg-white/90 transition-colors disabled:opacity-60"
+                  >
+                    {t('chat.session.rename_save') || 'Save'}
+                  </button>
                 </div>
-                <button
-                  onClick={commitSessionRename}
-                  disabled={!sessionRenameValue.trim()}
-                  className="w-full flex items-center px-3 py-2.5 text-[13px] text-[#737373] hover:text-white hover:bg-[#1a1a1a] transition-colors text-left disabled:opacity-50"
-                >
-                  <span className="w-6 flex justify-start shrink-0"><IconCheck size={14} className="text-[#737373]" /></span>
-                  <span className="flex-1">{t('chat.session.rename_save') || 'Save'}</span>
-                </button>
-                <button onClick={closeSessionAction} className="w-full flex items-center px-3 py-2.5 text-[13px] text-[#737373] hover:text-white hover:bg-[#1a1a1a] transition-colors text-left">
-                  <span className="w-6 flex justify-start shrink-0"><IconClose size={14} className="text-[#737373]" /></span>
-                  <span className="flex-1">{t('common.cancel') || 'Cancel'}</span>
-                </button>
-              </>
+              </div>
             ) : (
               <>
                 <button onClick={toggleSessionPin} className="w-full flex items-center px-3 py-2.5 text-[13px] text-[#737373] hover:text-white hover:bg-[#1a1a1a] transition-colors text-left">
