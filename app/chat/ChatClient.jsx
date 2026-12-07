@@ -6741,6 +6741,8 @@ export default function ChatClient() {
       {/* v5.17 — delete confirmation card (v5.44: compact DNA card) */}
       <DeleteConfirmCard
         open={!!pendingDelete}
+        title={t('chat.history.delete_confirm')}
+        message={t('common.delete_confirm_body')}
         onConfirm={() => { const p = pendingDelete; setPendingDelete(null); if (p?.sid) performDeleteSession(p.sid) }}
         onCancel={() => setPendingDelete(null)}
         cancelLabel={t('common.cancel')}
