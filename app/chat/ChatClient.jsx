@@ -1011,6 +1011,11 @@ export default function ChatClient() {
   const [memSheetOpen, setMemSheetOpen] = useState(false)
   const [memSheetMounted, setMemSheetMounted] = useState(false)
   const [memSheetAction, setMemSheetAction] = useState(null) // 'how' | 'regen' | 'disable'
+  // v5.53 — editing architecture: mode/target/draft drive the conditional
+  // bottom text bar (hidden in view mode)
+  const [memMode, setMemMode] = useState(null) // null (view) | 'edit' | 'add'
+  const [memTarget, setMemTarget] = useState('about')
+  const [memDraft, setMemDraft] = useState('')
   const [memSections, setMemSections] = useState({
     about: "You are a solo founder shipping Kivora, an AI workspace that bundles chat, files, research and planners. You prefer concise answers with a short 'why', you review work on Monday mornings, and you care that everything stays fast on mid-range laptops.",
     project: "Kivora's design system runs on near-black surfaces (#0a0a0a / #141414) with a red accent and rounded-2xl cards. Current focus: the chat composer and sidebar spacing polish; every UI change ships versioned and is verified against the baseline test grid.",
@@ -1024,6 +1029,13 @@ export default function ChatClient() {
   function openMemSheet(action) {
     setMemSheetAction(action)
     setMemSheetOpen(true)
+  }
+  function commitMemBar() {
+    const v = memDraft.trim()
+    if (!v) return
+    setMemSections(s => ({ ...s, [memTarget]: memMode === 'edit' ? v : `${s[memTarget]} ${v}` }))
+    setMemMode(null)
+    setMemDraft('')
   }
   const [ctxSheetMounted, setCtxSheetMounted] = useState(false) // v5.48 — Add Context ghost sheet latch
 
@@ -3944,7 +3956,7 @@ export default function ChatClient() {
                       {/* v5.52.0 — Memory summary row: the memory page
                           lives inside Settings now (stack sub-page) */}
                       <button
-                        onClick={() => settingsPush('memory')}
+                        onClick={() => { setMemMode(null); settingsPush('memory') }}
                         className="w-full flex items-center justify-between p-4 active:bg-[#161616] transition-colors"
                       >
                         <div className="flex items-center gap-4">
@@ -4176,11 +4188,32 @@ export default function ChatClient() {
                     </div>
 
                     {MEM_SECTIONS.map((sec) => (
-                      <div key={sec.id} className="mb-6">
-                        <h3 className="text-[14px] font-semibold text-white leading-snug mb-2">{sec.label}</h3>
+                      <div key={sec.id} className="mb-6 group">
+                        <div className="flex items-center justify-between mb-2">
+                          <h3 className="text-[14px] font-semibold text-white leading-snug">{sec.label}</h3>
+                          {/* v5.53 — per-section edit: pencil opens edit mode */}
+                          <button
+                            type="button"
+                            onClick={() => { setMemTarget(sec.id); setMemDraft(memSections[sec.id]); setMemMode('edit') }}
+                            aria-label={`Edit ${sec.label}`}
+                            title={`Edit ${sec.label}`}
+                            className="opacity-0 group-hover:opacity-100 focus:opacity-100 w-6 h-6 rounded-md text-[#525252] hover:text-white hover:bg-[#1c1c1c] flex items-center justify-center transition-all shrink-0"
+                          >
+                            <IconEdit size={12} />
+                          </button>
+                        </div>
                         <p className="text-[14px] text-gray-400 leading-relaxed">{memSections[sec.id]}</p>
                       </div>
                     ))}
+
+                    {/* v5.53 — '+ Add to memory': opens add mode (empty bar) */}
+                    <button
+                      type="button"
+                      onClick={() => { setMemTarget('about'); setMemDraft(''); setMemMode('add') }}
+                      className="text-[13px] text-[#737373] hover:text-white transition-colors font-medium"
+                    >
+                      + Add to memory
+                    </button>
                   </div>
                 )}
 
@@ -4312,6 +4345,42 @@ export default function ChatClient() {
                 </motion.div>
               </AnimatePresence>
             </div>
+
+            {/* v5.53.0 — memory editing text bar: pinned to the bottom of
+                the settings sheet; renders ONLY while the memory page is
+                in edit (pencil) or add ('+ Add to memory') mode — hidden
+                when just viewing the page */}
+            {settingsCurrentPage === 'memory' && memMode && (
+              <div className="shrink-0 px-4 pt-2.5 pb-[max(12px,env(safe-area-inset-bottom))] bg-[#111111] border-t border-[#262626]">
+                <p className="text-[10px] text-[#525252] mb-1.5">
+                  {memMode === 'edit' ? 'Editing' : 'Adding to'} {MEM_SECTIONS.find(x => x.id === memTarget)?.label}
+                </p>
+                <div className="flex items-center gap-2">
+                  <input
+                    autoFocus
+                    type="text"
+                    value={memDraft}
+                    onChange={e => setMemDraft(e.target.value)}
+                    onKeyDown={e => { if (e.key === 'Enter') { e.preventDefault(); commitMemBar() } if (e.key === 'Escape') { e.stopPropagation(); setMemMode(null); setMemDraft('') } }}
+                    maxLength={600}
+                    placeholder={memMode === 'edit' ? 'Rewrite what Kivora remembers…' : 'Add something for Kivora to remember…'}
+                    className="flex-1 min-w-0 h-10 rounded-full bg-[#1a1a1a] px-4 text-[13px] text-white placeholder-[#525252] outline-none"
+                  />
+                  <button
+                    type="button"
+                    onClick={commitMemBar}
+                    disabled={!memDraft.trim()}
+                    aria-label="Send"
+                    className="w-9 h-9 rounded-full bg-white text-black flex items-center justify-center hover:bg-white/90 transition-colors disabled:opacity-40 shrink-0"
+                  >
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+                      <path d="M12 19V5" />
+                      <path d="m5 12 7-7 7 7" />
+                    </svg>
+                  </button>
+                </div>
+              </div>
+            )}
           </motion.div>
         </motion.div>
       )}

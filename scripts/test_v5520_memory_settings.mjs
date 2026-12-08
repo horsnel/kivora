@@ -16,6 +16,7 @@ const ok = (c, name) => { if (c) pass++; else { fail++; failures.push(name); con
 const read = (p) => readFileSync(`/home/z/my-project/kivora/${p}`, 'utf8')
 
 const CC = read('app/chat/ChatClient.jsx')
+const memBlock = CC.slice(CC.indexOf('v5.52.0: the memory page'), CC.indexOf('CHAT HISTORY — v5.33.0'))
 
 // ── relocation: memory lives inside Settings ──
 ok(CC.includes("settingsPush('memory')"), 'settings root pushes the memory sub-page')
@@ -27,8 +28,10 @@ ok(CC.includes('{/* ══════ MEMORY SUMMARY — v5.52.0'), 'memory sub
 ok(CC.includes('What Kivora remembers') && CC.includes('Updated just now'), 'large title + subtitle')
 ok(CC.includes("{ id: 'about', label: 'About you' }") && CC.includes("{ id: 'project', label: 'Kivora Project' }") && CC.includes("{ id: 'workflow', label: 'Current Workflow' }"), 'three sections (About you / Kivora Project / Current Workflow)')
 ok((CC.match(/text-\[14px\] text-gray-400 leading-relaxed/g) || []).length >= 1, 'section body text: text-[14px] text-gray-400')
-ok(!CC.includes('commitMemBar') && !CC.includes('memDraft') && !CC.includes("memMode"), 'input bar + edit/add modes removed (read-only page)')
-ok(!CC.includes('+ Add to memory'), 'no add affordance on the read-only page')
+// v5.53 — editing architecture restored; the bar stays conditional
+ok(CC.includes("settingsCurrentPage === 'memory' && memMode"), 'v5.53: text bar gated to memory edit/add (hidden in view mode)')
+ok(memBlock.includes('aria-label={`Edit ${sec.label}`}'), 'v5.53: per-section pencils restored (edit mode triggers — one template pencil per rendered section)')
+ok(CC.includes('+ Add to memory'), "v5.53: '+ Add to memory' restored (add mode trigger)")
 
 // ── popover card architecture (NOT a bottom sheet) ──
 ok(CC.includes('w-56 bg-[#141414] border border-[#262626] rounded-xl shadow-2xl'), 'popover card: bg-[#141414] border-[#262626] rounded-xl shadow-2xl w-56')
@@ -36,7 +39,6 @@ ok(CC.includes('absolute right-0 top-9 z-20 w-56'), 'popover anchored top-right 
 ok(CC.includes('{/* transparent click-catcher — no blur, no dim */}'), 'popover click-catcher has no blur/dim')
 
 // ── menu rows: rigid w-6 icon grid + red disable row ──
-const memBlock = CC.slice(CC.indexOf('v5.52.0: the memory page'), CC.indexOf('CHAT HISTORY — v5.33.0'))
 ok((memBlock.match(/<span className="w-6 flex justify-start shrink-0">/g) || []).length === 3, 'three seamless rows on the w-6 icon grid (memory page block only)')
 ok(CC.includes('>How memory works<') || CC.includes('How memory works</span>'), "row: How memory works (info)")
 ok(CC.includes('Regenerate summary</span>') || CC.includes('>Regenerate summary<'), "row: Regenerate summary (refresh-cw)")

@@ -45,7 +45,7 @@ ok('sheet is motion.div with drag="y"', /<motion.div\n            drag="y"\n    
 ok('drag starts ONLY from the handle (dragListener false + onPointerDown start + touchAction none)', /onPointerDown=\{e => settingsDragControls.start\(e\)\}/.test(cc) && /style=\{\{ touchAction: 'none' \}\}/.test(cc))
 ok('fling/offset threshold dismisses (offset > 110 or velocity > 700)', /info.offset.y > 110 \|\| info.velocity.y > 700/.test(cc))
 ok('v5.36 Ghost: the drag handle element is gone (header drives the drag)', !cc.includes('w-10 h-1 rounded-full bg-[#444]'))
-ok('sheet closing tag is </motion.div> (balanced)', /<\/AnimatePresence>\n            <\/div>\n          <\/motion.div>\n        <\/motion.div>\n      \)\}\n      <\/AnimatePresence>/.test(cc))
+ok('sheet closing tag balanced — conditional memory text bar sits above the panel close (v5.53)', /<\/AnimatePresence>\n            <\/div>\n\n            \{\/\* v5\.53\.0 — memory editing text bar[\s\S]*?\n          <\/motion\.div>\n        <\/motion\.div>\n      \)}\n      <\/AnimatePresence>/.test(cc))
 ok('animate-slide-up: forwards fill removed (drag transform no longer dead-locked)', (() => { const line = (css.match(/\.animate-slide-up \{[^\n]*\}/) || [''])[0]; return line.includes('animation: slideUp 0.35s cubic-bezier(0.32, 0.72, 0, 1); }') && !line.includes('forwards') })())
 ok('useDragControls imported', cc.includes("import { AnimatePresence, motion, useDragControls } from 'framer-motion'"))
 
