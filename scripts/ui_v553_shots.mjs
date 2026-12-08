@@ -44,7 +44,7 @@ const view = await page.evaluate(() => {
   const h1 = [...document.querySelectorAll('h1')].find(x => /What Kivora remembers/.test(x.textContent))
   if (!h1) return null
   const pageDiv = h1.closest('div.relative')
-  const bar = !!pageDiv.ownerDocument.querySelector('input[type="text"]')
+  const bar = !!document.querySelector('input[maxlength="600"]')
   const pencils = [...pageDiv.querySelectorAll('button[aria-label^="Edit"]')].map(b => b.getAttribute('aria-label'))
   const add = [...pageDiv.querySelectorAll('button')].some(b => b.textContent.trim() === '+ Add to memory')
   return { inputInView: bar, pencils, addToMemory: add }
@@ -58,20 +58,20 @@ await page.waitForTimeout(250)
 await page.locator('[aria-label="Edit About you"]').click()
 await page.waitForTimeout(400)
 const edit = await page.evaluate(() => {
-  const inp = document.querySelector('input[type="text"]')
-  if (!inp) return null
   const send = document.querySelector('button[aria-label="Send"]')
+  const inp = document.querySelector('input[maxlength="600"]')
+  if (!inp || !send) return null
   const barDiv = inp.closest('div.shrink-0')
   const caption = barDiv?.querySelector('p')?.textContent
   return { caption, value: inp.value.slice(0, 30), sendBg: send ? getComputedStyle(send).backgroundColor : null, sendRadius: send ? getComputedStyle(send).borderRadius : null, sendDisabled: send?.disabled }
 })
 console.log('[v553] edit:', JSON.stringify(edit))
-await page.fill('input[type="text"]', 'You ship Kivora versioned UI updates and verify each against the baseline grid before calling it done.')
+await page.fill('input[maxlength="600"]', 'You ship Kivora versioned UI updates and verify each against the baseline grid before calling it done.')
 await page.screenshot({ path: `${OUT}/memory-edit.png` })
 await page.keyboard.press('Enter')
 await page.waitForTimeout(400)
 const afterEdit = await page.evaluate(() => {
-  const bar = !!document.querySelector('input[type="text"]')
+  const bar = !!document.querySelector('input[maxlength="600"]')
   const body = [...document.querySelectorAll('p')].find(x => /versioned UI updates/.test(x.textContent))
   return { barAfterSend: bar, sectionUpdated: !!body }
 })
@@ -89,9 +89,10 @@ const add = await page.evaluate(() => {
 })
 console.log('[v553] add:', JSON.stringify(add))
 await page.screenshot({ path: `${OUT}/memory-add.png` })
+await page.locator('input[maxlength="600"]').click()
 await page.keyboard.press('Escape')
 await page.waitForTimeout(400)
-const closed = await page.evaluate(() => !document.querySelector('input[type="text"]'))
+const closed = await page.evaluate(() => !document.querySelector('input[maxlength="600"]'))
 console.log('[v553] escapeHidesBar:', closed)
 await browser.close()
 console.log('[v553] done →', OUT)
