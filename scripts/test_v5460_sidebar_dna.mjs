@@ -46,7 +46,7 @@ ok(CC.includes('mr-1 -mt-0.5 text-gray-500 shrink-0'), 'history pin/star markers
 ok(CC.includes('<IconCompass size={20} className="shrink-0 text-red-400" />'), 'compass = Research Red (active-state icon)')
 ok(!CC.includes('text-[#FF3366]" />') || !CC.includes('IconCompass'), 'no stray #FF3366 on the compass')
 ok(IC.includes('export function IconDotsHorizontal'), 'IconDotsHorizontal exists')
-ok((NB.match(/IconDotsHorizontal/g) || []).length === 0 && (CC.match(/IconDotsHorizontal/g) || []).length === 0, 'dots icon retired with the profile cards (v5.49)')
+ok((NB.match(/IconDotsHorizontal/g) || []).length === 0 && (CC.match(/<IconDotsHorizontal size=\{14\} strokeWidth=\{2\.2\} \/>/g) || []).length === 1, 'dots retired from the profile cards (v5.49); the single use is the Memory Summary sheet trigger (v5.51)')
 
 // ── §5 typography ──
 console.log('── §5 typography ──')

@@ -35,7 +35,7 @@ ok(C.includes('onPointerDown={e => settingsDragControls.start(e)}') && C.include
 
 console.log('── §3 Backdrop: dark + subtle blur everywhere ──')
 ok(C.includes('fixed inset-0 z-[60] bg-black/60 backdrop-blur-[2px]'), 'settings backdrop: dark + 2px blur')
-ok((C.match(/className="chat-sheet-backdrop"/g) || []).length === 4, 'all four menus gained the Ghost backdrop element (v5.48: Add Context joined)')
+ok((C.match(/className="chat-sheet-backdrop"/g) || []).length === 5, 'all five menus gained the Ghost backdrop element (v5.48: Add Context; v5.51: Memory Summary'ontext joined)')
 ok(C.includes('backdrop-filter: blur(2px);') && C.includes('.chat-sheet-backdrop {'), 'menu backdrop CSS: fixed, dimmed, subtle blur, fade transition')
 ok(C.includes("z-index: 9996;") && C.includes('z-index: 9997;'), 'stacking: backdrop below sheet wrapper (content above backdrop)')
 ok(B.includes('bg-black/60 backdrop-blur-[2px]'), 'browser drawers: backdrop dimmed + subtle blur')
