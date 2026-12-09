@@ -40,11 +40,20 @@ const browser = await chromium.launch({ channel: 'chromium', headless: true })
   await page.goto('https://kivora.pages.dev/chat', { waitUntil: 'domcontentloaded', timeout: 60000 })
   await page.waitForTimeout(4000)
   const composer = page.locator('textarea').last()
-  await composer.fill('Use the python code tool to compute 237*892+45 and tell me the exact result.')
-  await page.keyboard.press('Enter')
-  // wait for the live trace to appear
+  await composer.fill("What's the weather in Lagos right now?")
+  // v5.30.36 — Enter inserts a newline by design; sending is the button
+  await page.locator('button[aria-label="Send message"]').click()
+  // wait for the live trace; "Hit a snag" (AI service unreachable) → retry
   let traceLive = false
-  try { await page.waitForSelector('.kv-trace', { timeout: 45000 }); traceLive = true } catch {}
+  for (let attempt = 0; attempt < 3 && !traceLive; attempt++) {
+    try { await page.waitForSelector('.kv-trace', { timeout: 60000 }); traceLive = true }
+    catch {
+      const snag = page.locator('button', { hasText: 'Try again' }).first()
+      const hasSnag = await snag.isVisible().catch(() => false)
+      console.log(`[v555] attempt ${attempt + 1}: ${hasSnag ? 'AI service snag — retrying' : 'no trace, no snag'}`)
+      if (hasSnag) { await snag.click(); await page.waitForTimeout(4000) }
+    }
+  }
   console.log('[v555] live trace appeared:', traceLive)
   if (traceLive) {
     await page.waitForTimeout(1200)
@@ -61,7 +70,7 @@ const browser = await chromium.launch({ channel: 'chromium', headless: true })
     await page.waitForFunction(() => {
       const p = document.querySelector('.kv-trace .status')
       return p && /Completed|Failed/i.test(p.textContent)
-    }, { timeout: 120000 })
+    }, { timeout: 180000 })
     await page.waitForTimeout(800)
     const doneAudit = await page.evaluate(() => {
       const pill = document.querySelector('.kv-trace .status')
