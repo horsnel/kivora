@@ -2730,7 +2730,9 @@ export default function ChatClient() {
               if (evt.tool !== 'screenshot_page' && evt.tool !== 'generate_image') {
                 setLiveTasks(prev => [...prev.slice(-11), { tool: String(evt.tool).slice(0, 40), active: true, ok: null, note: '' }])
               }
-              if (traceRef.current) {
+              // v5.55 — compose is the reply pipeline itself, not an agent
+              // tool: the trace renders only when REAL tools run.
+              if (traceRef.current && evt.tool && evt.tool !== 'compose') {
                 const t = traceRef.current
                 const buf = String(t._thoughtsBuf || '').trim()
                 if (buf) { t.sections.thoughts.push(...buf.split(/\n+/).map(x => x.trim()).filter(Boolean).slice(0, 6)); t.sections.thoughts = t.sections.thoughts.slice(-8) }

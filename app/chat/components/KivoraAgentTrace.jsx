@@ -207,6 +207,7 @@ function SectionIcon({ id }) {
 function buildSample(state) {
   const now = Date.now()
   const base = {
+    status: state,
     context: 'Workspace · Project analysis',
     startTime: now - (state === 'working' ? 18000 : state === 'approval' ? 26000 : state === 'failed' ? 31000 : 42000),
     endTime: state === 'working' || state === 'approval' ? null : now,

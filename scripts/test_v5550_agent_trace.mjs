@@ -38,6 +38,7 @@ ok(CC.includes("import KivoraAgentTrace from './components/KivoraAgentTrace'"), 
 ok(CC.includes('traceRef.current = { status: \'working\', startTime: Date.now()'), 'fresh collector per turn in send()')
 ok(CC.includes('_thoughtsBuf'), 'reasoning events → Thoughts buffer')
 ok(CC.includes('t.toolsUsed += 1') && CC.includes("status: 'active'"), 'status start → active action + toolsUsed++')
+ok(CC.includes("evt.tool !== 'compose'"), 'compose (reply pipeline) never counts as an agent action')
 ok(CC.includes('exec-${LANG_NAMES[evt.language_id]'), 'status exec → real code into Files changed (typing viewer)')
 ok(CC.includes('act.status = okDone ? \'completed\' : \'failed\''), 'status done → action completes/fails with output')
 ok(CC.includes('msg.trace = {'), 'applyChatMeta stamps the persisted msg.trace')
