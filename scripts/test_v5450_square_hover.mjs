@@ -38,7 +38,7 @@ ok(NB.includes('w-full flex items-center justify-between px-4 py-3 text-sm hover
 // ── §3 Rule 5: monochrome list icons ──
 console.log('── §3 monochrome list icons ──')
 ok(!CC.includes('text-[#facc15]'), 'no yellow star anywhere in chat history list')
-ok(CC.includes('mr-1 -mt-0.5 text-gray-500 shrink-0'), 'pin + star markers = gray-500')
+ok(CC.includes('mr-1 align-middle text-gray-500 shrink-0'), 'pin + star markers = gray-500')
 ok(CC.includes('<IconCompass size={20} className="shrink-0 text-red-400" />'), 'Explore compass = Research Red active-state icon (v5.46)')
 
 // ── §4 old treatments gone ──

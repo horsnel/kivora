@@ -42,7 +42,7 @@ ok(NB.includes('gap-2.5 px-4 py-2 rounded-none') && CC.includes('gap-2.5 px-4 py
 console.log('── §4 monochrome icons ──')
 ok(!HUB.includes('yellow-400') && !CC.includes('text-[#facc15] shrink-0'), 'no yellow star anywhere in sidebar')
 ok(HUB.includes("className=\"text-gray-400 shrink-0\""), 'Starred pill star = gray-400')
-ok(CC.includes('mr-1 -mt-0.5 text-gray-500 shrink-0'), 'history pin/star markers = gray-500')
+ok(CC.includes('mr-1 align-middle text-gray-500 shrink-0'), 'history pin/star markers = gray-500')
 ok(CC.includes('<IconCompass size={20} className="shrink-0 text-red-400" />'), 'compass = Research Red (active-state icon)')
 ok(!CC.includes('text-[#FF3366]" />') || !CC.includes('IconCompass'), 'no stray #FF3366 on the compass')
 ok(IC.includes('export function IconDotsHorizontal'), 'IconDotsHorizontal exists')
