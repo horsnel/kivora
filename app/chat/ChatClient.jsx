@@ -11,6 +11,7 @@ import { supabasePublic } from '@/lib/supabase'
 import { streamSSE } from '@/lib/sseClient'
 import MarkdownRenderer from '@/components/MarkdownRenderer'
 import UserAvatar from '@/components/UserAvatar'
+import KivoraAgentTrace from './components/KivoraAgentTrace'
 
 import SidebarSearchHub from '@/components/SidebarSearchHub'
 import ArtifactViewer from '@/components/ArtifactViewer'
@@ -285,6 +286,13 @@ function normalizeMessage(m) {
         msg.checkpoint = { steps, total: Number(msg.checkpoint.total) || steps.length }
       } else delete msg.checkpoint
     } else delete msg.checkpoint
+  }
+  // v5.55 — hydrate the persisted agent trace with the same shape guard.
+  if (msg.trace != null) {
+    const ok = typeof msg.trace === 'object' && !Array.isArray(msg.trace)
+      && (Number(msg.trace.toolsUsed) > 0
+        || (msg.trace.sections && Array.isArray(msg.trace.sections.actionsTaken) && msg.trace.sections.actionsTaken.length > 0))
+    if (!ok) delete msg.trace
   }
   // v5.30.45 — durable image refs (chat-images Storage bucket) saved in
   // chat_sessions render exactly like live-generated images after a reload
@@ -1135,6 +1143,27 @@ export default function ChatClient() {
   // attribution exists — the card only claims the live truth).
   const [liveTasks, setLiveTasks] = useState([])
   const [liveExec, setLiveExec] = useState(null)
+  // v5.55 — AgentTrace collector: accumulates REAL stream events into the
+  // AgentTraceData contract (see components/KivoraAgentTrace.jsx header).
+  // Mutable ref + tick counter: reasoning chunks arrive faster than
+  // React state updates should; traceBump() schedules the re-render.
+  const traceRef = useRef(null)
+  const [traceTick, setTraceTick] = useState(0)
+  const traceBump = () => setTraceTick(t => t + 1)
+  const traceHasContent = t => !!(t && (Number(t.toolsUsed) > 0 || (t.sections && (
+    (t.sections.actionsTaken || []).length || (t.sections.thoughts || []).length ||
+    (t.sections.liveActivity || []).length || (t.sections.filesChanged || []).length ||
+    (t.sections.todo || []).length))))
+  // v5.55 — per-row trace: streaming rows read the live collector (only
+  // once real agent activity exists); settled rows read msg.trace.
+  const traceFor = (msg, streamingRow) => {
+    void traceTick
+    if (streamingRow) {
+      const t = traceRef.current
+      return t && traceHasContent(t) ? t : null
+    }
+    return msg.trace || null
+  }
   const liveExecRef = useRef(null)
   useEffect(() => { liveExecRef.current = liveExec }, [liveExec])
   const [liveFiles, setLiveFiles] = useState(null)
@@ -2134,6 +2163,35 @@ export default function ChatClient() {
   // or a resumed buffer payload) onto the assistant message. Lives at
   // component scope so both the live path and the resume path share it.
   const applyChatMeta = (msg, data, res) => {
+    // v5.55 — finalize the AgentTrace collector and stamp msg.trace (the
+    // persisted form; restored history renders it via traceFor). Only
+    // turns with real agent activity carry a trace.
+    if (traceRef.current) {
+      const t = traceRef.current
+      const buf = String(t._thoughtsBuf || '').trim()
+      if (buf) { t.sections.thoughts.push(...buf.split(/\n+/).map(x => x.trim()).filter(Boolean).slice(0, 6)); t.sections.thoughts = t.sections.thoughts.slice(-8) }
+      t._thoughtsBuf = ''
+      const failedTurn = !!(data && data.error)
+      t.endTime = Date.now()
+      t.status = failedTurn ? 'failed' : 'completed'
+      if (failedTurn) t.failure = { copy: String((data && data.message) || 'The last action could not be completed.').slice(0, 200) }
+      t.sections.actionsTaken.forEach(a => { if (a.status === 'active') a.status = failedTurn ? 'failed' : 'completed' })
+      if (t.toolsUsed > 0 || t.sections.thoughts.length > 0 || t.sections.actionsTaken.length > 0) {
+        t.finalResponse = { title: failedTurn ? 'The agent run hit an error.' : 'Agent run complete.', copy: null, outputs: [] }
+        msg.trace = {
+          status: t.status, startTime: t.startTime, endTime: t.endTime, toolsUsed: t.toolsUsed,
+          sections: {
+            thoughts: t.sections.thoughts.slice(-8),
+            filesRead: [], filesChanged: t.sections.filesChanged.slice(-4), skills: [],
+            actionsTaken: t.sections.actionsTaken.slice(-12).map(a => ({ command: a.command, status: a.status, output: a.output })),
+            executionPlan: [], todo: [],
+            liveActivity: t.sections.liveActivity.slice(-12),
+          },
+          finalResponse: t.finalResponse, failure: t.failure, approval: null,
+        }
+      }
+      traceRef.current = null
+    }
     // Classify gate/failure payloads into a notice kind so the renderer
     // can show the dedicated ChatNoticeCard variant (upgrade / quota /
     // daily-limit / rate-limit / error) instead of a generic bubble.
@@ -2614,6 +2672,9 @@ export default function ChatClient() {
         setStreaming(true)
         let acc = ''
         let finalEvent = null
+        // v5.55 — fresh AgentTrace collector per turn (drives the live
+        // trace; applyChatMeta stamps the persisted msg.trace on settle)
+        traceRef.current = { status: 'working', startTime: Date.now(), endTime: null, toolsUsed: 0, sections: { thoughts: [], filesRead: [], filesChanged: [], skills: [], actionsTaken: [], executionPlan: [], todo: [], liveActivity: [] }, finalResponse: null, failure: null, approval: null, _thoughtsBuf: '' }
         let flushTimer = null
         const flushNow = () => {
           if (flushTimer) { clearTimeout(flushTimer); flushTimer = null }
@@ -2642,6 +2703,7 @@ export default function ChatClient() {
               // renders in the collapsible Reasoning block, never the bubble.
               liveReasoningRef.current = (liveReasoningRef.current + String(evt.v || '')).slice(-8000)
               setLiveReasoning(liveReasoningRef.current)
+              if (traceRef.current) { traceRef.current._thoughtsBuf = (traceRef.current._thoughtsBuf + String(evt.v || '')).slice(-6000); traceBump() }
             } else if (evt.type === 'done') {
               finalEvent = evt
             } else if (evt.type === 'error') {
@@ -2668,11 +2730,31 @@ export default function ChatClient() {
               if (evt.tool !== 'screenshot_page' && evt.tool !== 'generate_image') {
                 setLiveTasks(prev => [...prev.slice(-11), { tool: String(evt.tool).slice(0, 40), active: true, ok: null, note: '' }])
               }
+              if (traceRef.current) {
+                const t = traceRef.current
+                const buf = String(t._thoughtsBuf || '').trim()
+                if (buf) { t.sections.thoughts.push(...buf.split(/\n+/).map(x => x.trim()).filter(Boolean).slice(0, 6)); t.sections.thoughts = t.sections.thoughts.slice(-8) }
+                t._thoughtsBuf = ''
+                t.sections.actionsTaken.push({ command: String(evt.tool).slice(0, 40), status: 'active', output: '' })
+                t.toolsUsed += 1
+                t.sections.liveActivity.push({ label: `Tool started: ${String(evt.tool).slice(0, 40)}`, time: new Date().toTimeString().slice(0, 8) })
+                traceBump()
+              }
             } else if (evt.type === 'status' && evt.phase === 'exec') {
               // v5.13 — AI called an exec tool: auto-switch to Live Terminal
               // and mirror the process (code → executing → output).
               setLiveToolName(null) // the terminal card owns the surface now
               openTerminalForExec(evt)
+              if (traceRef.current) {
+                const t = traceRef.current
+                t.sections.filesChanged.push({
+                  name: `exec-${LANG_NAMES[evt.language_id] || 'code'}`,
+                  meta: 'Executed · live',
+                  lines: String(evt.code || '').split('\n').slice(0, 24).map(l => ['ctx', l]),
+                })
+                t.sections.liveActivity.push({ label: `Executing ${LANG_NAMES[evt.language_id] || 'code'}`, time: new Date().toTimeString().slice(0, 8) })
+                traceBump()
+              }
               // v5.30.50 — the inline Bolt terminal card mirrors the run
               setLiveExec({
                 lang: LANG_NAMES[evt.language_id] || 'code',
@@ -2705,6 +2787,19 @@ export default function ChatClient() {
                 ? { ...prev, running: false, output: String(evt.output || ''), exitCode: evt.exit_code, success: okNow }
                 : prev)
               if (liveExecRef.current) refreshAgentFiles()
+              if (traceRef.current) {
+                const t = traceRef.current
+                const okDone = evt.success !== false
+                const act = [...t.sections.actionsTaken].reverse().find(a => a.status === 'active' && (!evt.tool || a.command === evt.tool))
+                if (act) {
+                  act.status = okDone ? 'completed' : 'failed'
+                  if (evt.output) act.output = String(evt.output).slice(0, 220)
+                }
+                const fc = t.sections.filesChanged.find(f => f.meta === 'Executed · live')
+                if (fc) fc.meta = `Executed · exit ${evt.exit_code != null ? evt.exit_code : (okDone ? 0 : 1)}`
+                t.sections.liveActivity.push({ label: `${okDone ? 'Completed' : 'Failed'}: ${String(evt.tool || 'tool').slice(0, 40)}`, time: new Date().toTimeString().slice(0, 8) })
+                traceBump()
+              }
             }
           })
         } finally {
@@ -2723,6 +2818,9 @@ export default function ChatClient() {
         // the workspace listing stays on the last row until the next send.
         setLiveTasks([])
         setLiveExec(null)
+        // v5.55 — the live trace handed over to msg.trace (applyChatMeta)
+        traceRef.current = null
+        setTraceTick(0)
         const data = finalEvent || {}
 
         // ── Empty-response auto-retry ──
@@ -4716,13 +4814,25 @@ export default function ChatClient() {
                         <span className="text-[11px] text-[#60a5fa]/70">Read URL via {msg.urlReadSource || 'Jina'}</span>
                       </div>
                     )}
+                    {/* ── v5.55 — KivoraAgentTrace: the unified agent-workflow
+                        surface, fed by the REAL /api/chat event stream
+                        (reasoning → Thoughts, status start/exec/done →
+                        Actions taken + Files changed, done → completion).
+                        Renders only when the turn actually ran tools;
+                        when it does, it supersedes the Reasoning block and
+                        task board (subsets of the same data). The final
+                        text response still renders below the trace in the
+                        standard message bubble. ── */}
+                    {msg.role === 'assistant' && traceFor(msg, isStreamingRow) && (
+                      <KivoraAgentTrace data={traceFor(msg, isStreamingRow)} onRetry={() => rerunFrom(i)} />
+                    )}
                     {/* ── v5.30.49 Reasoning block ──
                         Chain-of-thought + generic tool activity: open with a
                         pulsing dot while the turn streams, collapsed to
                         'View reasoning process' afterwards. Live text comes
                         from the reasoning SSE events; persisted turns render
                         msg.reasoning collapsed. ── */}
-                    {msg.role === 'assistant' && (msg.reasoning || (isStreamingRow && (liveReasoning || liveToolName))) && (
+                    {msg.role === 'assistant' && !traceFor(msg, isStreamingRow) && (msg.reasoning || (isStreamingRow && (liveReasoning || liveToolName))) && (
                       <ReasoningBlock
                         text={msg.reasoning || (isStreamingRow ? liveReasoning : '')}
                         streaming={isStreamingRow && !msg.reasoning && !!(liveReasoning || liveToolName)}
@@ -4737,7 +4847,7 @@ export default function ChatClient() {
                         a reload); the Files card from the real workspace
                         listing; the diff review only when this turn's
                         artifact replaces an earlier same-titled one. ── */}
-                    {msg.role === 'assistant' && (isStreamingRow
+                    {msg.role === 'assistant' && !traceFor(msg, isStreamingRow) && (isStreamingRow
                       ? liveTasks.length > 0
                       : (!notice && msg.checkpoint && Array.isArray(msg.checkpoint.steps) && msg.checkpoint.steps.length > 0)) && (
                       <AgentTaskBoard
