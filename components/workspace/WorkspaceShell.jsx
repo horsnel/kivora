@@ -132,7 +132,12 @@ export default function WorkspaceShell({ open, onClose, getToken, t, workspace =
 
   if (!open) return null
 
-  const Section = () => {
+  // v5.56 — render FUNCTION, not an inline component: `const Section = () =>
+  // …` gave every parent render a new component TYPE, so React remounted the
+  // whole section (and its data-fetching effects) on every re-render — the
+  // Workspace's infinite refresh loop. Called as renderSection(), the element
+  // type stays stable and React reconciles instead of remounting.
+  const renderSection = () => {
     if (section === 'overview') {
       return <WorkspaceHome getToken={getToken} t={t} workspace={workspace} scope={scope} goTo={setSection} refreshKey={refreshKey} />
     }
@@ -222,7 +227,7 @@ export default function WorkspaceShell({ open, onClose, getToken, t, workspace =
             ))}
           </div>
           <div className="flex-1 min-h-0 relative">
-            <Section />
+            {renderSection()}
           </div>
         </div>
 
