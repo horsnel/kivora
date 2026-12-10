@@ -115,7 +115,7 @@ export default function Navbar() {
 
         {/* Mobile hamburger — scroll-away bar; hidden when sidebar is open */}
         {!mobileOpen && (
-          <div className="lg:hidden shrink-0 w-full h-12 flex items-center px-4 bg-[#0a0a0a] border-b border-[#141414]/60">
+          <div className="lg:hidden shrink-0 w-full h-14 flex items-center px-4 bg-[#0a0a0a] border-b border-[#141414]/60">
             <button
               className="w-8 h-8 flex items-center justify-center text-[#525252] hover:text-[#e2e2e2] transition-colors"
               onClick={() => setMobileOpen(true)}
@@ -168,7 +168,7 @@ export default function Navbar() {
           sidebars carry the icon-only K mark. Hidden while the drawer is
           open so the two never stack. */}
       {!mobileOpen && (
-        <div className="lg:hidden shrink-0 w-full h-12 flex items-center px-4 bg-[#0a0a0a] border-b border-[#141414]/60">
+        <div className="lg:hidden shrink-0 w-full h-14 flex items-center px-4 bg-[#0a0a0a] border-b border-[#141414]/60">
           <button
             className="w-8 h-8 flex items-center justify-center text-[#525252] hover:text-[#e2e2e2] transition-colors"
             onClick={() => setMobileOpen(true)}
@@ -235,11 +235,13 @@ function SidebarContent({ user, pathname, onClose, currencyOpen, setCurrencyOpen
           sidebars): the drawer carries the red K mark alone, sized 32px so
           it reads instantly as Kivora; the wordmark moved to the page top
           bars. ── */}
-      <div className="px-3 pt-3 pb-2 shrink-0">
-        <div className="flex items-center justify-between mb-3">
+      {/* v5.56 — h-14 / w-6 h-6, same geometry as the chat sidebar header
+          so the drawer's first link stays Y-aligned with its Explore link */}
+      <div className="h-14 px-3 shrink-0 flex items-center justify-between">
+        <div className="flex items-center justify-between">
           <Link href="/research" className="flex items-center" onClick={onClose} title="Kivora" aria-label="Kivora research">
-            <span className="w-8 h-8 bg-[#dc2626] rounded-lg flex items-center justify-center shrink-0">
-              <svg width="16" height="16" viewBox="0 0 32 32" fill="none">
+            <span className="w-6 h-6 bg-[#dc2626] rounded-lg flex items-center justify-center shrink-0">
+              <svg width="12" height="12" viewBox="0 0 32 32" fill="none">
                 <path d="M16 4L6 24L16 18Z" fill="white" opacity="0.95" />
                 <path d="M16 4L26 24L16 18Z" fill="white" opacity="0.55" />
                 <rect x="6" y="26" width="20" height="3" rx="1.5" fill="white" opacity="0.3" />

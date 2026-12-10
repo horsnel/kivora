@@ -48,7 +48,7 @@ ok('pills: active = subtle red tint + red text, no border (v5.30.39)', hub.inclu
 ok('pills: small text (text-[11px])', hub.includes('text-[11px] leading-4 font-medium'))
 ok('Starred pill carries the tiny monochrome star (v5.46: gray-400, NO YELLOW)', hub.includes("f.id === 'starred'") && hub.includes('text-gray-400 shrink-0') && hub.includes('M12 2l3.09 6.26'))
 ok('pills are functional (controlled filter API, no local state)', hub.includes('{ value, onChange, activeFilter, onFilterChange }') && hub.includes("activeFilter === f.id ? null : f.id") && !hub.includes("import { useState }"))
-ok('Explore = compass in the CHAT sidebar (magnifier freed for search)', cc.includes('<IconCompass size={20} className="shrink-0 text-red-400" />') && !cc.includes('<IconSearch size={20}'))
+ok('Explore = compass in the CHAT sidebar (magnifier freed for search)', cc.includes('<IconCompass size={20} className={`shrink-0 ${pathname ===') && !cc.includes('<IconSearch size={20}'))
 ok('Explore = compass in the MAIN drawer too', nb.includes('Icon: IconCompass') && !nb.includes('Icon: IconSearch'))
 ok('magnifier stays unique to the hub input (no Explore duplicate)', hub.includes('<circle cx="11" cy="11" r="8" />') && hub.indexOf('<circle cx="11" cy="11" r="8" />') === hub.lastIndexOf('<circle cx="11" cy="11" r="8" />'))
 
@@ -58,8 +58,8 @@ ok('hub imported into ChatClient', cc.includes("import SidebarSearchHub from '@/
 ok('hub wired to convSearch AND hubFilter (v5.30.39)', cc.includes('<SidebarSearchHub value={convSearch} onChange={setConvSearch} activeFilter={hubFilter} onFilterChange={setHubFilter} />'))
 ok('old search-conversations box removed', !cc.includes("t('chat.search_conversations')"))
 ok('K header → Explore → Hub → list → Settings order',
-  cc.indexOf('v5.30.38 — real K-icon header') < cc.indexOf('{/* ── Explore link ── */}') &&
-  cc.indexOf('{/* ── Explore link ── */}') < cc.indexOf('<SidebarSearchHub value={convSearch}') &&
+  cc.indexOf('v5.56 — header locked to h-14') < cc.indexOf('Explore link — v5.56') &&
+  cc.indexOf('Explore link — v5.56') < cc.indexOf('<SidebarSearchHub value={convSearch}') &&
   cc.indexOf('<SidebarSearchHub value={convSearch}') < cc.indexOf('{/* ── Conversation list ── */}') &&
   cc.indexOf('{/* ── Conversation list ── */}') < cc.indexOf('Settings toggle + Profile avatar'))
 ok('history groups intact (filteredHistory, Today/This Week via i18n)', cc.includes('filteredHistory.map(group =>') && cc.includes('group.labelKey'))

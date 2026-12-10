@@ -48,8 +48,8 @@ const K_PATH = 'M16 4L6 24L16 18Z'
 console.log('── nav drawer: icon-only mark ──')
 const drawerLink = blockAround(nb, 'aria-label="Kivora research"')
 ok('nav drawer: link carries accessible name', !!drawerLink)
-ok('nav drawer: red K mark sized 32px (w-8 h-8)', !!drawerLink && drawerLink.includes('w-8 h-8 bg-[#dc2626]'))
-ok('nav drawer: inner K svg scaled to 16px', !!drawerLink && drawerLink.includes('width="16" height="16" viewBox="0 0 32 32"'))
+ok('nav drawer: red K mark sized 24px (w-6 h-6) — v5.56 user spec', !!drawerLink && drawerLink.includes('w-6 h-6 bg-[#dc2626]'))
+ok('nav drawer: inner K svg scaled to 12px — v5.56 user spec', !!drawerLink && drawerLink.includes('width="12" height="12" viewBox="0 0 32 32"'))
 ok('nav drawer: wordmark removed (icon only)', !!drawerLink && !drawerLink.includes('Ki<span'))
 ok('nav drawer: mark links to /research (v5.30.36)', !!drawerLink && drawerLink.includes('href="/research"'))
 ok('nav drawer: NO Search Hub (v5.30.38 — drawer untouched)', !nb.includes('SidebarSearchHub'))
@@ -67,7 +67,7 @@ ok('chat sidebar: real K mark restored (v5.30.38 user request)', cc.includes('bg
 ok('chat sidebar: X (close) still removed', !cc.includes('Close conversations'))
 ok('chat sidebar: + beside search still removed', !cc.includes('aria-label="New chat"'))
 ok('chat sidebar: old search box replaced by the hub (controlled)', !cc.includes("t('chat.search_conversations')") && cc.includes('<SidebarSearchHub value={convSearch} onChange={setConvSearch} activeFilter={hubFilter} onFilterChange={setHubFilter} />'))
-ok('chat sidebar: real 64px K header replaces the invisible spacer', /v5\.30\.38 — real K-icon header[\s\S]{0,700}<div className="px-3 pt-3 pb-2 shrink-0">\n          <span className="w-8 h-8 mb-3 bg-\[#dc2626\] rounded-lg/.test(cc) && !cc.includes('aria-hidden="true">\n          <div className="h-8 mb-3" />'))
+ok('chat sidebar: real h-14 K header (v5.56 geometry, replaces the old 64px spacer header)', /v5\.56 — header locked to h-14[\s\S]{0,700}<div className="h-14 px-4 shrink-0 flex items-center justify-between">\n          <span className="w-6 h-6 bg-\[#dc2626\] rounded-lg/.test(cc) && !cc.includes('aria-hidden="true">\n          <div className="h-8 mb-3" />'))
 ok('chat sidebar: hub sits between Explore and the history list',
   cc.indexOf('{/* ── Explore link ── */}') < cc.indexOf('<SidebarSearchHub value={convSearch}') &&
   cc.indexOf('<SidebarSearchHub value={convSearch}') < cc.indexOf('{/* ── Conversation list ── */}'))
@@ -76,7 +76,7 @@ ok('new chat still in main top bar (t(\'chat.new\'))', cc.includes("aria-label={
 
 // ── 4. Chat page top bar stays wordmark-free ────────────────────────
 console.log('── chat page top bar stays wordmark-free ──')
-ok('no wordmark anywhere in ChatClient', !cc.includes('Ki<span className="text-red-500">vora</span>'))
+ok('v5.56 — Kivora wordmark IN the chat sidebar header (user spec: mark + wordmark centered together)', cc.includes('Ki<span className="text-red-500">vora</span>'))
 ok('K mark shape now lives in the chat sidebar header (v5.30.38)', cc.includes(`d="${K_PATH}"`))
 ok('conversation title still centered in top bar', cc.includes('data-chat-title="true"'))
 ok('chat excluded from shared sidebar (NO_SIDEBAR)', nb.includes("'/auth', '/', '/onboarding', '/chat'"))

@@ -980,6 +980,11 @@ export default function ChatClient() {
   const [replyRef, setReplyRef] = useState(null)
   const [historyOpen, setHistoryOpen] = useState(false)
   const [user, setUser] = useState(null)
+  // v5.56 — stable auth-token getter. An inline arrow was passed as
+  // getToken before: a new identity on every render made every effect
+  // depending on it (workspace files load, terminal listing) re-fetch
+  // forever — the Workspace panel was stuck in an infinite refresh loop.
+  const getAuthToken = useCallback(async () => (user ? (await supabasePublic?.auth?.getSession())?.data?.session?.access_token || '' : ''), [user])
   // v5.22 — guest banner ("you're chatting as a guest") — dismissible, per-device
   const [guestBannerClosed, setGuestBannerClosed] = useState(() => {
     if (typeof window === 'undefined') return false
@@ -3741,34 +3746,43 @@ export default function ChatClient() {
             closes via the overlay tap or picking a conversation (same
             pattern as the nav drawer's v5.30.21 decision); new chat lives
             in the main top bar's + button. ── */}
-        {/* ── v5.30.38 — real K-icon header (user: "Top: the Red Kivora
-            Icon"), same geometry as the nav drawer's logo header (pt-3 +
-            32px mark + mb-3 + pb-2 = 64px) so this sidebar's Explore link
-            stays Y-aligned with the drawer's first link by construction —
-            replaces the v5.30.36 invisible spacer. Static mark (no link);
-            the drawer's logo remains the only brand link. ── */}
-        <div className="px-3 pt-3 pb-2 shrink-0">
-          <span className="w-8 h-8 mb-3 bg-[#dc2626] rounded-lg flex items-center justify-center shrink-0">
-            <svg width="16" height="16" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+        {/* Static brand header (no link) — v5.56 geometry below. */}
+        {/* ── v5.56 — header locked to h-14 items-center justify-between
+            px-4: the brand mark is w-6 h-6 (fixed size, previously a
+            32px square that read as an oversized toggle), the "Kivora"
+            wordmark sits beside it, and both bars share one 56px
+            centerline with the main top bar's hexagon-plus. h-14 here
+            and in the nav drawer's logo header keeps this sidebar's
+            Explore link Y-aligned with the drawer's first link by
+            construction (both headers are h-14, so
+            both first links start at the same Y). ── */}
+        <div className="h-14 px-4 shrink-0 flex items-center justify-between">
+          <span className="w-6 h-6 bg-[#dc2626] rounded-lg flex items-center justify-center shrink-0">
+            <svg width="12" height="12" viewBox="0 0 32 32" fill="none" aria-hidden="true">
               <path d="M16 4L6 24L16 18Z" fill="white" opacity="0.95" />
               <path d="M16 4L26 24L16 18Z" fill="white" opacity="0.55" />
               <rect x="6" y="26" width="20" height="3" rx="1.5" fill="white" opacity="0.3" />
             </svg>
           </span>
+          <span className="font-bold text-[15px] tracking-tight text-white">
+            Ki<span className="text-red-500">vora</span>
+          </span>
         </div>
 
-        {/* ── Explore link ── */}
+        {/* ── Explore link — v5.56: the compass is neutral gray-400 with
+            hover:white and only goes red when /explore is the active
+            route (the active branch was a dead `false` before) ── */}
         <div className="shrink-0">
           <Link
             href="/explore"
-            className={`flex items-center gap-2.5 px-4 py-2 rounded-none text-sm font-medium transition-colors ${
-              false
+            className={`group flex items-center gap-2.5 px-4 py-2 rounded-none text-sm font-medium transition-colors ${
+              pathname === '/explore'
                 ? 'bg-red-400/10 text-red-400'
                 : 'text-muted hover:text-white hover:bg-[#161616]'
             }`}
             onClick={() => setHistoryOpen(false)}
           >
-            <IconCompass size={20} className="shrink-0 text-red-400" />
+            <IconCompass size={20} className={`shrink-0 ${pathname === '/explore' ? 'text-red-400' : 'text-gray-400 group-hover:text-white'}`} />
             {t('nav.explore') || 'Explore'}
           </Link>
         </div>
@@ -4489,7 +4503,8 @@ export default function ChatClient() {
       {/* Main chat area — h-full + min-h-0 to prevent scroll collapse (research page pattern, commit 40cd66c) */}
       <div className="flex-1 min-h-0 flex flex-col min-w-0">
         {/* Top bar */}
-        <div className="shrink-0 flex items-center justify-between px-[min(5vw,48px)] py-3">
+        {/* v5.56 — h-14: one 56px centerline shared with the sidebar header */}
+        <div className="h-14 shrink-0 flex items-center justify-between px-[min(5vw,48px)]">
           {/* Left: hamburger (mobile) / spacer (desktop) */}
           <div className="w-8 flex items-center justify-center">
             <button
@@ -4596,7 +4611,7 @@ export default function ChatClient() {
                 ephemeral `ls` a terminal command sees on Judge0) */}
             <TerminalWorkspace
               visible={terminalMode && termWsOpen}
-              getToken={async () => user ? (await supabasePublic?.auth?.getSession())?.data?.session?.access_token || '' : ''}
+              getToken={getAuthToken}
               t={t}
               refreshKey={termWsKey}
               workspace={sessionId || 'default'}
@@ -7058,7 +7073,7 @@ export default function ChatClient() {
         onClose={() => setWsOpen(false)}
         t={t}
         workspace={sessionId || 'default'}
-        getToken={async () => user ? (await supabasePublic?.auth?.getSession())?.data?.session?.access_token || '' : ''}
+        getToken={getAuthToken}
       />
 
       {/* ═══ v5.52.0 — Memory action Ghost Bottom Sheet: the existing

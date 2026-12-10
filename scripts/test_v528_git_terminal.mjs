@@ -429,7 +429,7 @@ console.log('7. UI wiring (TerminalWorkspace + ChatClient)')
   ok(/visible=\{terminalMode && termWsOpen\}/.test(cc), 'panel visible only inside terminal mode')
   ok(/aria-pressed=\{termWsOpen\}/.test(cc), 'toggle button exposes pressed state')
   ok(/title=\{t\('vfs\.title'\)\}/.test(cc), 'toggle labeled with workspace title')
-  ok(/getToken=\{async \(\) => user \? \(await supabasePublic\?\.auth\?\.getSession\(\)\)\?\.data\?\.session\?\.access_token \|\| '' : ''\}/.test(cc), 'same auth pattern as WorkspacePanel')
+  ok(/getToken=\{getAuthToken\}/.test(cc), 'same auth pattern as WorkspacePanel (shared stable callback, v5.56)')
   ok(/refreshKey=\{termWsKey\}/.test(cc), 'refreshKey threaded')
 }
 
