@@ -2,7 +2,7 @@
 import Link from 'next/link'
 import { useState, useEffect, useRef } from 'react'
 import { usePathname } from 'next/navigation'
-import { IconPanelsTopLeft, IconWorkflow, IconDashboard, IconUser, IconChevronDown, IconCheck, IconCompass, IconBook, IconCode, IconTrending, IconGlobe, IconVideo, IconEye, IconMicroscope, IconCommunity, IconOpportunity } from '@/components/Icons'
+import { IconSidebarToggle, IconWorkflow, IconDashboard, IconUser, IconChevronDown, IconCheck, IconCompass, IconBook, IconCode, IconTrending, IconGlobe, IconVideo, IconEye, IconMicroscope, IconCommunity, IconOpportunity } from '@/components/Icons'
 import { supabasePublic } from '@/lib/supabase'
 import UserAvatar from '@/components/UserAvatar'
 import { useCurrency } from '@/components/CurrencyToggle'
@@ -121,7 +121,7 @@ export default function Navbar() {
               onClick={() => setMobileOpen(true)}
               aria-label="Open menu"
             >
-              <IconPanelsTopLeft size={20} />
+              <IconSidebarToggle size={20} />
             </button>
             <span className="ml-2.5 font-bold text-[15px] tracking-tight">
               Ki<span className="text-red-500">vora</span>
@@ -135,7 +135,7 @@ export default function Navbar() {
         )}
         <aside
           ref={sidebarRef}
-          className={`fixed lg:relative z-50 lg:z-auto top-0 left-0 h-full w-[84%] max-w-[400px] lg:w-60 bg-[#0a0a0a] border-r border-white/5 ghost-enter-shadow-left flex flex-col transition-transform duration-200 ${
+          className={`fixed lg:relative z-50 lg:z-auto top-0 left-0 h-full w-[84%] max-w-[400px] lg:w-64 bg-[#0a0a0a] ghost-enter-shadow-left flex flex-col transition-transform duration-200 ${
             mobileOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'
           }`}
         >
@@ -155,7 +155,7 @@ export default function Navbar() {
       {/* Sidebar — full height, always visible on desktop, slide-in on mobile */}
       <aside
         ref={sidebarRef}
-        className={`fixed lg:relative z-50 lg:z-auto top-0 left-0 h-full w-[84%] max-w-[400px] lg:w-60 bg-[#0a0a0a] border-r border-white/5 ghost-enter-shadow-left flex flex-col transition-transform duration-200 ${
+        className={`fixed lg:relative z-50 lg:z-auto top-0 left-0 h-full w-[84%] max-w-[400px] lg:w-64 bg-[#0a0a0a] ghost-enter-shadow-left flex flex-col transition-transform duration-200 ${
           mobileOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'
         }`}
       >
@@ -172,10 +172,10 @@ export default function Navbar() {
           <button
             className="w-8 h-8 flex items-center justify-center text-[#525252] hover:text-[#e2e2e2] transition-colors"
             onClick={() => setMobileOpen(true)}
-            aria-label="Open sidebar"
-          >
-            <IconPanelsTopLeft size={20} />
-          </button>
+              aria-label="Open sidebar"
+            >
+              <IconSidebarToggle size={20} />
+            </button>
           <span className="ml-2.5 font-bold text-[15px] tracking-tight text-white">
             Ki<span className="text-red-500">vora</span>
           </span>

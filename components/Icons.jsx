@@ -1256,3 +1256,21 @@ export function IconInfo({ size = 16, className = '' }) {
     </svg>
   )
 }
+
+// v5.57 — the Kivora sidebar toggle: a thick, rounded triangle (the
+// brand's disclosure glyph) used wherever a sidebar opens — the chat
+// top bar and the page drawers' hamburgers share this one icon so the
+// toggle reads identically everywhere.
+export function IconSidebarToggle({ size = 20, className = '' }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" className={className} aria-hidden="true">
+      <path
+        d="M8 5.5v13a.6.6 0 0 0 .9.52l11.1-6.5a.6.6 0 0 0 0-1.04L8.9 4.98a.6.6 0 0 0-.9.52Z"
+        fill="currentColor"
+        stroke="currentColor"
+        strokeWidth="2.2"
+        strokeLinejoin="round"
+      />
+    </svg>
+  )
+}

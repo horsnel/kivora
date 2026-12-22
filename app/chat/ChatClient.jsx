@@ -3,7 +3,7 @@ import Link from 'next/link'
 import { useState, useRef, useEffect, useCallback, useMemo } from 'react'
 import { usePathname, useRouter, useSearchParams } from 'next/navigation'
 import { AnimatePresence, motion, useDragControls } from 'framer-motion'
-import { IconSend, IconSpinner, IconCopy, IconCheck, IconChat, IconClose, IconUser, IconMoney, IconLightning, IconCode, IconBulb, IconBook, IconTool, IconGlobe, IconSearch, IconCompass, IconPaperclip, IconDownload, IconLock, IconFile, IconChevronDown, IconChevronRight, IconCpu, IconMicrophone, IconSliders, IconSettings, IconCopy as IconClipboard, IconWrite, IconFilter, IconRobot, IconTarget, IconDatabase, IconStack, IconSpeaker, IconArrowLeft, IconArrowRight, IconCube, IconLink, IconStar, IconThumbsUp, IconThumbsDown, IconRefresh, IconBookmark, IconBookmarkFill, IconQuote, IconTrending, IconVideo, IconEdit, IconShare, IconClock, IconTrash, IconPanelsTopLeft, IconBlocks, IconDotsHorizontal, IconRefreshCw, IconInfo } from '@/components/Icons'
+import { IconSend, IconSpinner, IconCopy, IconCheck, IconChat, IconClose, IconUser, IconMoney, IconLightning, IconCode, IconBulb, IconBook, IconTool, IconGlobe, IconSearch, IconCompass, IconPaperclip, IconDownload, IconLock, IconFile, IconChevronDown, IconChevronRight, IconCpu, IconMicrophone, IconSliders, IconSettings, IconCopy as IconClipboard, IconWrite, IconFilter, IconRobot, IconTarget, IconDatabase, IconStack, IconSpeaker, IconArrowLeft, IconArrowRight, IconCube, IconLink, IconStar, IconThumbsUp, IconThumbsDown, IconRefresh, IconBookmark, IconBookmarkFill, IconQuote, IconTrending, IconVideo, IconEdit, IconShare, IconClock, IconTrash, IconBlocks, IconDotsHorizontal, IconRefreshCw, IconInfo, IconSidebarToggle } from '@/components/Icons'
 import BackButton from '@/components/BackButton'
 import { useSessionTracker } from '@/lib/useSessionTracker'
 import { usePlan } from '@/lib/usePlan'
@@ -1018,8 +1018,8 @@ export default function ChatClient() {
   const tts = useVoiceTTS()
   // v5.27 — persistent agent workspace (files the AI saves live here)
   const [wsOpen, setWsOpen] = useState(false)
-  // v5.52 — Memory Summary lives INSIDE Settings (stack sub-page):
-  // floating 3-dot popover + per-action ghost bottom sheet. Read-only.
+  // v5.52 — Memory Summary: floating 3-dot popover + per-action ghost
+  // bottom sheet. v5.57 — presented in its own full-screen overlay.
   const [memPopOpen, setMemPopOpen] = useState(false)
   const [memSheetOpen, setMemSheetOpen] = useState(false)
   const [memSheetMounted, setMemSheetMounted] = useState(false)
@@ -1039,6 +1039,30 @@ export default function ChatClient() {
     { id: 'project', label: 'Kivora Project' },
     { id: 'workflow', label: 'Current Workflow' },
   ]
+  // v5.57 — Memory Summary is a dedicated FULL-SCREEN overlay (Workspace
+  // pattern): back button, floating 3-dot popover (Currency Card DNA) whose
+  // rows open the per-action Ghost Bottom Sheet, conditional bottom text
+  // bar. No longer a settings stack sub-page.
+  const [memOverlayOpen, setMemOverlayOpen] = useState(false)
+  function closeMemOverlay() {
+    setMemOverlayOpen(false)
+    setMemPopOpen(false)
+    setMemMode(null)
+    setMemDraft('')
+  }
+  // Escape exits active modes first (text bar → popover), then the overlay
+  useEffect(() => {
+    if (!memOverlayOpen) return
+    function onKey(e) {
+      if (e.key !== 'Escape') return
+      if (memMode) { setMemMode(null); setMemDraft(''); return }
+      if (memPopOpen) { setMemPopOpen(false); return }
+      closeMemOverlay()
+    }
+    document.addEventListener('keydown', onKey)
+    return () => document.removeEventListener('keydown', onKey)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [memOverlayOpen, memMode, memPopOpen])
   function openMemSheet(action) {
     setMemSheetAction(action)
     setMemSheetOpen(true)
@@ -3385,13 +3409,10 @@ export default function ChatClient() {
           : (t('chat.history.empty') || 'No conversations yet')
 
   // ── v5.30.16 — dynamic conversation title for the top bar ──
-  // Same resolution the history drawer uses (chatTitle): renamed title →
-  // saved session title → first user message. On a fresh empty chat the
-  // bar stays empty so the morphing brand keeps the stage to itself.
-  const activeSession = sessionId ? chatHistory.find(s => s.id === sessionId) : null
-  const headerTitle = (sessionId || messages.length > 0)
-    ? chatTitle(activeSession || { id: sessionId || 'draft', messages })
-    : ''
+  // v5.57 — the centered conversation title (v5.30.16) was replaced by the
+  // absolutely-centered Kivora wordmark on the top bar; the conversation
+  // title still lives in the sidebar list, so the headerTitle machinery
+  // (activeSession/chatTitle derivation) was removed with it.
 
   const hasInput = input.trim().length > 0 || attachedFile || contextFiles.length > 0
 
@@ -3738,7 +3759,7 @@ export default function ChatClient() {
       )}
       <aside
         ref={historyRef}
-        className={`fixed lg:relative z-50 lg:z-auto top-0 left-0 h-full w-[88%] max-w-[400px] lg:w-72 lg:max-w-none bg-[#0a0a0a] border-r border-white/5 ghost-enter-shadow-left flex flex-col transition-transform duration-200 ${
+        className={`fixed lg:relative z-50 lg:z-auto top-0 left-0 h-full w-[84%] max-w-[400px] lg:w-64 lg:max-w-none bg-[#0a0a0a] ghost-enter-shadow-left flex flex-col transition-transform duration-200 ${
           historyOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'
         }`}
       >
@@ -3746,26 +3767,19 @@ export default function ChatClient() {
             closes via the overlay tap or picking a conversation (same
             pattern as the nav drawer's v5.30.21 decision); new chat lives
             in the main top bar's + button. ── */}
-        {/* Static brand header (no link) — v5.56 geometry below. */}
-        {/* ── v5.56 — header locked to h-14 items-center justify-between
-            px-4: the brand mark is w-6 h-6 (fixed size, previously a
-            32px square that read as an oversized toggle), the "Kivora"
-            wordmark sits beside it, and both bars share one 56px
-            centerline with the main top bar's hexagon-plus. h-14 here
-            and in the nav drawer's logo header keeps this sidebar's
-            Explore link Y-aligned with the drawer's first link by
-            construction (both headers are h-14, so
-            both first links start at the same Y). ── */}
-        <div className="h-14 px-4 shrink-0 flex items-center justify-between">
+        {/* Static brand header (no link) — v5.57: icon-only K mark, matching
+            the nav drawer's v5.30.34 Responsive Branding rule (sidebars carry
+            the icon-only mark; the wordmark lives on the page top bar, now
+            centered in the main chat top bar). h-14 geometry kept so this
+            sidebar's Explore link stays Y-aligned with the drawer's first
+            link by construction. */}
+        <div className="h-14 px-4 shrink-0 flex items-center">
           <span className="w-6 h-6 bg-[#dc2626] rounded-lg flex items-center justify-center shrink-0">
             <svg width="12" height="12" viewBox="0 0 32 32" fill="none" aria-hidden="true">
               <path d="M16 4L6 24L16 18Z" fill="white" opacity="0.95" />
               <path d="M16 4L26 24L16 18Z" fill="white" opacity="0.55" />
               <rect x="6" y="26" width="20" height="3" rx="1.5" fill="white" opacity="0.3" />
             </svg>
-          </span>
-          <span className="font-bold text-[15px] tracking-tight text-white">
-            Ki<span className="text-red-500">vora</span>
           </span>
         </div>
 
@@ -3945,7 +3959,6 @@ export default function ChatClient() {
                   {settingsCurrentPage === 'voice' && 'Voice'}
                   {settingsCurrentPage === 'usage' && 'Usage'}
                   {settingsCurrentPage === 'history' && 'Chat History'}
-                  {settingsCurrentPage === 'memory' && 'Memory summary'}
                   {settingsCurrentPage === 'prompt' && (t('chat.custom_prompt') || 'System Prompt')}
                 </span>
               )}
@@ -4067,10 +4080,12 @@ export default function ChatClient() {
                           <IconChevronRight size={16} className="text-gray-600" />
                         </div>
                       </button>
-                      {/* v5.52.0 — Memory summary row: the memory page
-                          lives inside Settings now (stack sub-page) */}
+                      {/* v5.57 — Memory summary row: opens the dedicated
+                          full-screen overlay (no longer a settings
+                          sub-page). The settings sheet closes first so the
+                          overlay owns the screen cleanly. */}
                       <button
-                        onClick={() => { setMemMode(null); settingsPush('memory') }}
+                        onClick={() => { setMemMode(null); setMemDraft(''); setSettingsOpen(false); settingsReset(); setMemOverlayOpen(true) }}
                         className="w-full flex items-center justify-between p-4 active:bg-[#161616] transition-colors"
                       >
                         <div className="flex items-center gap-4">
@@ -4243,93 +4258,9 @@ export default function ChatClient() {
                   </div>
                 )}
 
-                {/* ══════ MEMORY SUMMARY — v5.52.0: the memory page now
-                        lives INSIDE Settings (stack sub-page, back arrow
-                        returns to Settings root). Read-only content, no
-                        input bar. The 3-dot trigger opens a floating
-                        popover card (no blur); its rows open the Ghost
-                        Bottom Sheet for that action. ══════ */}
-                {settingsCurrentPage === 'memory' && (
-                  <div className="relative">
-                    <div className="flex items-start justify-between gap-2 pt-2 pb-5">
-                      <div className="min-w-0">
-                        <h1 className="text-[26px] font-semibold text-white tracking-tight leading-tight">What Kivora remembers</h1>
-                        <p className="text-[12px] text-[#525252] mt-1">Updated just now</p>
-                      </div>
-                      <div className="relative shrink-0">
-                        <button
-                          type="button"
-                          onClick={() => setMemPopOpen(o => !o)}
-                          aria-label="More options"
-                          title="More options"
-                          className="w-8 h-8 rounded-full bg-[#1c1c1c] text-[#a3a3a3] hover:bg-[#262626] hover:text-white flex items-center justify-center transition-colors"
-                        >
-                          <IconDotsHorizontal size={14} strokeWidth={2.2} />
-                        </button>
-                        {memPopOpen && (
-                          <>
-                            {/* transparent click-catcher — no blur, no dim */}
-                            <div className="fixed inset-0 z-10" onClick={() => setMemPopOpen(false)} />
-                            <div className="absolute right-0 top-9 z-20 w-56 bg-[#141414] border border-[#262626] rounded-xl shadow-2xl overflow-hidden py-1">
-                              <button
-                                type="button"
-                                onClick={() => { setMemPopOpen(false); openMemSheet('how') }}
-                                className="w-full flex items-center px-3 py-2.5 text-[13px] text-[#737373] hover:text-white hover:bg-[#1a1a1a] transition-colors text-left"
-                              >
-                                <span className="w-6 flex justify-start shrink-0"><IconInfo size={14} className="text-[#737373]" /></span>
-                                <span className="flex-1">How memory works</span>
-                              </button>
-                              <button
-                                type="button"
-                                onClick={() => { setMemPopOpen(false); openMemSheet('regen') }}
-                                className="w-full flex items-center px-3 py-2.5 text-[13px] text-[#737373] hover:text-white hover:bg-[#1a1a1a] transition-colors text-left"
-                              >
-                                <span className="w-6 flex justify-start shrink-0"><IconRefreshCw size={14} className="text-[#737373]" /></span>
-                                <span className="flex-1">Regenerate summary</span>
-                              </button>
-                              <button
-                                type="button"
-                                onClick={() => { setMemPopOpen(false); openMemSheet('disable') }}
-                                className="w-full flex items-center px-3 py-2.5 text-[13px] text-red-500 hover:bg-red-500/10 transition-colors text-left"
-                              >
-                                <span className="w-6 flex justify-start shrink-0"><IconTrash size={14} className="text-red-500" /></span>
-                                <span className="flex-1">Disable memory</span>
-                              </button>
-                            </div>
-                          </>
-                        )}
-                      </div>
-                    </div>
-
-                    {MEM_SECTIONS.map((sec) => (
-                      <div key={sec.id} className="mb-6 group">
-                        <div className="flex items-center justify-between mb-2">
-                          <h3 className="text-[14px] font-semibold text-white leading-snug">{sec.label}</h3>
-                          {/* v5.53 — per-section edit: pencil opens edit mode */}
-                          <button
-                            type="button"
-                            onClick={() => { setMemTarget(sec.id); setMemDraft(memSections[sec.id]); setMemMode('edit') }}
-                            aria-label={`Edit ${sec.label}`}
-                            title={`Edit ${sec.label}`}
-                            className="opacity-0 group-hover:opacity-100 focus:opacity-100 w-6 h-6 rounded-md text-[#525252] hover:text-white hover:bg-[#1c1c1c] flex items-center justify-center transition-all shrink-0"
-                          >
-                            <IconEdit size={12} />
-                          </button>
-                        </div>
-                        <p className="text-[14px] text-gray-400 leading-relaxed">{memSections[sec.id]}</p>
-                      </div>
-                    ))}
-
-                    {/* v5.53 — '+ Add to memory': opens add mode (empty bar) */}
-                    <button
-                      type="button"
-                      onClick={() => { setMemTarget('about'); setMemDraft(''); setMemMode('add') }}
-                      className="text-[13px] text-[#737373] hover:text-white transition-colors font-medium"
-                    >
-                      + Add to memory
-                    </button>
-                  </div>
-                )}
+                {/* v5.57 — the memory page moved to its own full-screen
+                    overlay (see memOverlayOpen below); the settings stack
+                    keeps only real sub-pages. */}
 
                 {/* ══════ CHAT HISTORY — v5.33.0, the mockup's deferred row,
                         now real: the toggle persists to
@@ -4460,42 +4391,171 @@ export default function ChatClient() {
               </AnimatePresence>
             </div>
 
-            {/* v5.53.0 — memory editing text bar: pinned to the bottom of
-                the settings sheet; renders ONLY while the memory page is
-                in edit (pencil) or add ('+ Add to memory') mode — hidden
-                when just viewing the page */}
-            {settingsCurrentPage === 'memory' && memMode && (
-              <div className="shrink-0 px-4 pt-2.5 pb-[max(12px,env(safe-area-inset-bottom))] bg-[#111111] border-t border-[#262626]">
-                <p className="text-[10px] text-[#525252] mb-1.5">
-                  {memMode === 'edit' ? 'Editing' : 'Adding to'} {MEM_SECTIONS.find(x => x.id === memTarget)?.label}
-                </p>
-                <div className="flex items-center gap-2">
-                  <input
-                    autoFocus
-                    type="text"
-                    value={memDraft}
-                    onChange={e => setMemDraft(e.target.value)}
-                    onKeyDown={e => { if (e.key === 'Enter') { e.preventDefault(); commitMemBar() } if (e.key === 'Escape') { e.stopPropagation(); setMemMode(null); setMemDraft('') } }}
-                    maxLength={600}
-                    placeholder={memMode === 'edit' ? 'Rewrite what Kivora remembers…' : 'Add something for Kivora to remember…'}
-                    className="flex-1 min-w-0 h-10 rounded-full bg-[#1a1a1a] px-4 text-[13px] text-white placeholder-[#525252] outline-none"
-                  />
-                  <button
-                    type="button"
-                    onClick={commitMemBar}
-                    disabled={!memDraft.trim()}
-                    aria-label="Send"
-                    className="w-9 h-9 rounded-full bg-white text-black flex items-center justify-center hover:bg-white/90 transition-colors disabled:opacity-40 shrink-0"
-                  >
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-                      <path d="M12 19V5" />
-                      <path d="m5 12 7-7 7 7" />
-                    </svg>
-                  </button>
-                </div>
-              </div>
-            )}
+            {/* v5.57 — the memory editing text bar moved with the memory
+                page into its full-screen overlay (rendered there, pinned to
+                the overlay's bottom edge). */}
           </motion.div>
+        </motion.div>
+      )}
+      </AnimatePresence>
+
+      {/* ═══ v5.57 — MEMORY SUMMARY: full-screen overlay (Workspace pattern,
+          z-[9995] sits above every chrome layer but BELOW the memory Ghost
+          Bottom Sheet stack at z-9996/9997 so per-action sheets slide over
+          it). Back button exits modes first (text bar → popover), then
+          closes. 3-dot menu = floating Currency-Card popover; body scrolls
+          in a centered 480px column; the conditional text bar exists ONLY
+          while editing/adding. ═══ */}
+      <AnimatePresence>
+      {memOverlayOpen && (
+        <motion.div
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          transition={{ duration: 0.22, ease: 'easeOut' }}
+          className="fixed inset-0 z-[9995] bg-[#0a0a0a] flex flex-col"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Memory summary"
+        >
+          {/* Header — h-14, hairline: back / centered title / 3-dot popover */}
+          <div className="h-14 shrink-0 relative flex items-center justify-between px-2 border-b border-white/5">
+            <button
+              type="button"
+              onClick={() => {
+                if (memMode) { setMemMode(null); setMemDraft(''); return }
+                if (memPopOpen) { setMemPopOpen(false); return }
+                closeMemOverlay()
+              }}
+              aria-label="Back"
+              title="Back"
+              className="w-10 h-10 rounded-full text-[#a3a3a3] hover:text-white hover:bg-[#161616] flex items-center justify-center transition-colors shrink-0"
+            >
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M15 18l-6-6 6-6" /></svg>
+            </button>
+            <h1 className="absolute left-1/2 -translate-x-1/2 font-semibold text-[15px] tracking-tight text-white pointer-events-none select-none">Memory</h1>
+            <div className="relative shrink-0 pr-1">
+              <button
+                type="button"
+                onClick={() => setMemPopOpen(o => !o)}
+                aria-label="More options"
+                title="More options"
+                className="w-10 h-10 rounded-full text-[#a3a3a3] hover:text-white hover:bg-[#161616] flex items-center justify-center transition-colors"
+              >
+                <IconDotsHorizontal size={18} strokeWidth={2.2} />
+              </button>
+              {memPopOpen && (
+                <>
+                  {/* transparent click-catcher — no blur, no dim */}
+                  <div className="fixed inset-0 z-10" onClick={() => setMemPopOpen(false)} />
+                  {/* Currency Card DNA: seamless rows, rigid w-6 icon column,
+                      danger row in red-500; rows open the Ghost Bottom Sheet */}
+                  <div className="absolute right-2 top-11 z-20 w-56 bg-[#141414] border border-[#262626] rounded-xl shadow-2xl overflow-hidden py-1">
+                    <button
+                      type="button"
+                      onClick={() => { setMemPopOpen(false); openMemSheet('how') }}
+                      className="w-full flex items-center px-3 py-2.5 text-[13px] text-[#737373] hover:text-white hover:bg-[#1a1a1a] transition-colors text-left"
+                    >
+                      <span className="w-6 flex justify-start shrink-0"><IconInfo size={14} className="text-[#737373]" /></span>
+                      <span className="flex-1">How memory works</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => { setMemPopOpen(false); openMemSheet('regen') }}
+                      className="w-full flex items-center px-3 py-2.5 text-[13px] text-[#737373] hover:text-white hover:bg-[#1a1a1a] transition-colors text-left"
+                    >
+                      <span className="w-6 flex justify-start shrink-0"><IconRefreshCw size={14} className="text-[#737373]" /></span>
+                      <span className="flex-1">Regenerate summary</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => { setMemPopOpen(false); openMemSheet('disable') }}
+                      className="w-full flex items-center px-3 py-2.5 text-[13px] text-red-500 hover:bg-red-500/10 transition-colors text-left"
+                    >
+                      <span className="w-6 flex justify-start shrink-0"><IconTrash size={14} className="text-red-500" /></span>
+                      <span className="flex-1">Disable memory</span>
+                    </button>
+                  </div>
+                </>
+              )}
+            </div>
+          </div>
+
+          {/* Body — centered 480px column */}
+          <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain" style={{ scrollbarWidth: 'none' }}>
+            <div className="max-w-[480px] mx-auto px-5 py-6">
+              <div className="pt-1 pb-6">
+                <h2 className="text-[26px] font-semibold text-white tracking-tight leading-tight">What Kivora remembers</h2>
+                <p className="text-[12px] text-[#525252] mt-1">Updated just now</p>
+              </div>
+
+              {MEM_SECTIONS.map((sec) => (
+                <div key={sec.id} className="mb-7 group">
+                  <div className="flex items-center justify-between mb-2">
+                    <h3 className="text-[14px] font-semibold text-white leading-snug">{sec.label}</h3>
+                    {/* v5.57 — pencil ALWAYS visible: the old hover-only
+                        reveal left touch users with no edit affordance */}
+                    <button
+                      type="button"
+                      onClick={() => { setMemTarget(sec.id); setMemDraft(memSections[sec.id]); setMemMode('edit') }}
+                      aria-label={`Edit ${sec.label}`}
+                      title={`Edit ${sec.label}`}
+                      className="w-6 h-6 rounded-md text-[#525252] hover:text-white hover:bg-[#1c1c1c] flex items-center justify-center transition-colors shrink-0"
+                    >
+                      <IconEdit size={12} />
+                    </button>
+                  </div>
+                  <p className="text-[14px] text-gray-400 leading-relaxed">{memSections[sec.id]}</p>
+                </div>
+              ))}
+
+              {/* v5.57 — '+ Add to memory' is the page's Platform Red primary;
+                  hidden while the conditional bar owns the bottom edge */}
+              {!memMode && (
+                <button
+                  type="button"
+                  onClick={() => { setMemTarget('about'); setMemDraft(''); setMemMode('add') }}
+                  className="w-full h-11 rounded-full bg-[#dc2626] hover:bg-red-700 text-white text-[14px] font-medium flex items-center justify-center gap-2 transition-colors mt-2"
+                >
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 5v14" /><path d="M5 12h14" /></svg>
+                  Add to memory
+                </button>
+              )}
+            </div>
+          </div>
+
+          {/* v5.53/v5.57 — conditional text bar: ONLY while editing/adding */}
+          {memMode && (
+            <div className="shrink-0 px-4 pt-2.5 pb-[max(12px,env(safe-area-inset-bottom))] bg-[#111111] border-t border-[#262626]">
+              <p className="text-[10px] text-[#525252] mb-1.5">
+                {memMode === 'edit' ? 'Editing' : 'Adding to'} {MEM_SECTIONS.find(x => x.id === memTarget)?.label}
+              </p>
+              <div className="flex items-center gap-2">
+                <input
+                  autoFocus
+                  type="text"
+                  value={memDraft}
+                  onChange={e => setMemDraft(e.target.value)}
+                  onKeyDown={e => { if (e.key === 'Enter') { e.preventDefault(); commitMemBar() } if (e.key === 'Escape') { e.stopPropagation(); setMemMode(null); setMemDraft('') } }}
+                  maxLength={600}
+                  placeholder={memMode === 'edit' ? 'Rewrite what Kivora remembers…' : 'Add something for Kivora to remember…'}
+                  className="flex-1 min-w-0 h-10 rounded-full bg-[#1a1a1a] px-4 text-[13px] text-white placeholder-[#525252] outline-none"
+                />
+                <button
+                  type="button"
+                  onClick={commitMemBar}
+                  disabled={!memDraft.trim()}
+                  aria-label="Send"
+                  className="w-9 h-9 rounded-full bg-white text-black flex items-center justify-center hover:bg-white/90 transition-colors disabled:opacity-40 shrink-0"
+                >
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+                    <path d="M12 19V5" />
+                    <path d="m5 12 7-7 7 7" />
+                  </svg>
+                </button>
+              </div>
+            </div>
+          )}
         </motion.div>
       )}
       </AnimatePresence>
@@ -4503,43 +4563,38 @@ export default function ChatClient() {
       {/* Main chat area — h-full + min-h-0 to prevent scroll collapse (research page pattern, commit 40cd66c) */}
       <div className="flex-1 min-h-0 flex flex-col min-w-0">
         {/* Top bar */}
-        {/* v5.56 — h-14: one 56px centerline shared with the sidebar header */}
-        <div className="h-14 shrink-0 flex items-center justify-between px-[min(5vw,48px)]">
-          {/* Left: hamburger (mobile) / spacer (desktop) */}
-          <div className="w-8 flex items-center justify-center">
+        {/* v5.57 — locked spec: one h-14 bar on the canvas with a hairline
+            border as the only structural separation; the sidebar toggle
+            (custom thick-rounded triangle) and the new-chat plus are BOTH
+            w-5 h-5 inside identical h-10 w-10 rounded-full targets, and the
+            Kivora wordmark sits absolutely centered so it stays centered at
+            every viewport width regardless of button widths. */}
+        <div className="h-14 shrink-0 relative flex items-center justify-between px-[min(5vw,48px)] border-b border-white/5">
+          {/* Left: sidebar toggle (mobile) / spacer (desktop) */}
+          <div className="w-10 flex items-center justify-center">
             <button
-              className="lg:hidden w-8 h-8 flex items-center justify-center text-[#525252] hover:text-[#e2e2e2] transition-colors -ml-1"
+              className="lg:hidden w-10 h-10 flex items-center justify-center rounded-full text-[#525252] hover:text-[#e2e2e2] hover:bg-[#161616] transition-colors"
               onClick={() => setHistoryOpen(true)}
               aria-label={t('chat.history')}
             >
-              <IconPanelsTopLeft size={20} />
+              <IconSidebarToggle size={20} />
             </button>
           </div>
-          {/* Center: current conversation title (v5.30.16) — hidden on empty
-              new chats, then mirrors the drawer title (rename-aware) and
-              updates from the first user message while streaming. */}
-          <div className="flex-1 min-w-0 flex items-center justify-center px-3">
-            {headerTitle && (
-              <h1
-                data-chat-title="true"
-                className="text-[13px] font-medium text-[#a3a3a3] truncate max-w-full leading-none"
-                title={headerTitle}
-              >
-                {headerTitle}
-              </h1>
-            )}
-          </div>
+          {/* Center: the Kivora wordmark (v5.57) — absolutely centered; the
+              conversation title still lives in the sidebar list. */}
+          <h1 className="absolute left-1/2 -translate-x-1/2 font-bold text-[15px] tracking-tight text-white pointer-events-none select-none">
+            Ki<span className="text-red-500">vora</span>
+          </h1>
           {/* Right: new conversation */}
           <button
             onClick={clearChat}
-            className="w-8 h-8 flex items-center justify-center rounded-full text-[#525252] hover:text-[#e2e2e2] hover:bg-white/[0.04] transition-all duration-200"
+            className="w-10 h-10 flex items-center justify-center rounded-full text-[#525252] hover:text-[#e2e2e2] hover:bg-[#161616] transition-colors"
             aria-label={t('chat.new')}
             title={t('chat.new')}
           >
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-              <path d="M12 2l8.66 5v10L12 22l-8.66-5V7L12 2z"/>
-              <path d="M12 8v8"/>
-              <path d="M8 12h8"/>
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M12 5v14" />
+              <path d="M5 12h14" />
             </svg>
           </button>
         </div>
