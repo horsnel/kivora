@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 // ════════════════════════════════════════════════════════════════════
 // test_v5460_sidebar_dna.mjs — Sidebar DNA finalization:
-// #0a0a0a + border-white/5, #161616 hover (no new greys), Research Red
+// #0c0c0c unified sidebar surface (v5.57.1 — both drawers, seamless, no
+// border), #161616 hover (no new greys), Research Red
 // active (bg-red-400/10 text-red-400), full monochrome icons, spec
 // typography, profile cards.
 // ════════════════════════════════════════════════════════════════════
@@ -16,8 +17,8 @@ const CC = read('app/chat/ChatClient.jsx'), NB = read('components/Navbar.jsx'),
 
 // ── §1 container ──
 console.log('── §1 sidebar container ──')
-ok(!CC.includes('bg-[#0f0f0f] ghost') && CC.includes('bg-[#0a0a0a] border-r border-white/5 ghost-enter-shadow-left'), 'chat sidebar: #0a0a0a + border-white/5')
-ok((NB.match(/bg-\[#0a0a0a\] border-r border-white\/5 ghost-enter-shadow-left/g) || []).length === 2, 'both drawer asides: #0a0a0a + border-white/5')
+ok(!CC.includes('bg-[#0f0f0f] ghost') && CC.includes('bg-[#0c0c0c] ghost-enter-shadow-left') && !CC.includes('bg-[#0a0a0a] ghost-enter-shadow-left'), 'chat sidebar: #0c0c0c unified bg, seamless (v5.57.1)')
+ok((NB.match(/bg-\[#0c0c0c\] ghost-enter-shadow-left/g) || []).length === 2, 'both drawer asides: #0c0c0c unified bg, seamless (v5.57.1)')
 ok(CC.includes('overscroll-behavior-contain min-h-0 mt-2">') && NB.includes('overscroll-behavior-contain min-h-0">'), 'chat list carries the restored mt-2 offset (v5.49 — drawer never had it)')
 
 // ── §2 search pill ──
@@ -46,7 +47,7 @@ ok(CC.includes('mr-1 align-middle text-gray-500 shrink-0'), 'history pin/star ma
 ok(CC.includes("pathname === '/explore' ? 'text-red-400' : 'text-gray-400 group-hover:text-white'"), 'compass = Research Red active-state icon (red only when active — v5.56)')
 ok(!CC.includes('text-[#FF3366]" />') || !CC.includes('IconCompass'), 'no stray #FF3366 on the compass')
 ok(IC.includes('export function IconDotsHorizontal'), 'IconDotsHorizontal exists')
-ok((NB.match(/IconDotsHorizontal/g) || []).length === 0 && (CC.match(/<IconDotsHorizontal size=\{14\} strokeWidth=\{2\.2\} \/>/g) || []).length === 1, 'dots retired from the profile cards (v5.49); the single use is the Memory Summary sheet trigger (v5.51)')
+ok((NB.match(/IconDotsHorizontal/g) || []).length === 0 && (CC.match(/<IconDotsHorizontal size=\{18\} strokeWidth=\{2\.2\} \/>/g) || []).length === 1, 'dots retired from the profile cards (v5.49); the single use is the Memory Summary overlay trigger (v5.51, size 18 since v5.57)')
 
 // ── §5 typography ──
 console.log('── §5 typography ──')

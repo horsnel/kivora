@@ -3759,7 +3759,7 @@ export default function ChatClient() {
       )}
       <aside
         ref={historyRef}
-        className={`fixed lg:relative z-50 lg:z-auto top-0 left-0 h-full w-[84%] max-w-[400px] lg:w-64 lg:max-w-none bg-[#0a0a0a] ghost-enter-shadow-left flex flex-col transition-transform duration-200 ${
+        className={`fixed lg:relative z-50 lg:z-auto top-0 left-0 h-full w-[84%] max-w-[400px] lg:w-64 lg:max-w-none bg-[#0c0c0c] ghost-enter-shadow-left flex flex-col transition-transform duration-200 ${
           historyOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'
         }`}
       >
