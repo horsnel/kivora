@@ -5,6 +5,9 @@
 // border), #161616 hover (no new greys), Research Red
 // active (bg-red-400/10 text-red-400), full monochrome icons, spec
 // typography, profile cards.
+// v5.57.2 — secondary text/icon greys unified to the nav drawer's two
+// source values: #737373 (icons + labels) and #404040 (headings +
+// metadata). No new grey shades introduced.
 // ════════════════════════════════════════════════════════════════════
 import { readFileSync } from 'fs'
 const R = '/home/z/my-project/kivora/'
@@ -24,7 +27,8 @@ ok(CC.includes('overscroll-behavior-contain min-h-0 mt-2">') && NB.includes('ove
 // ── §2 search pill ──
 console.log('── §2 search pill ──')
 ok(HUB.includes('w-full rounded-full bg-[#1a1a1a] border border-transparent py-3.5 pl-11 pr-4'), 'search input: full pill #1a1a1a py-2.5')
-ok(HUB.includes('text-gray-400 pointer-events-none'), 'search icon gray-400')
+ok(HUB.includes('text-[#737373] pointer-events-none'), 'search icon = nav drawer icon grey #737373 (v5.57.2)')
+ok(HUB.includes('text-sm text-[#737373] placeholder-[#404040] outline-none'), 'input text #737373 + placeholder #404040 = nav greys (v5.57.2)')
 ok(!HUB.includes('bg-[#161616] border border-transparent py-3.5'), 'old #161616 tall pill gone')
 
 // ── §3 hover + active ──
@@ -32,7 +36,8 @@ console.log('── §3 hover #161616 / active Research Red ──')
 ok(NB.includes("active ? 'bg-red-400/10 text-red-400' : 'text-[#737373] hover:text-white hover:bg-[#161616]'"), 'drawer linkClass: red active, #161616 hover')
 ok(NB.includes("? 'bg-red-400/10 text-red-400'") && NB.includes(": 'text-[#737373] hover:text-white hover:bg-[#161616]'"), 'dashboard row: red active, #161616 hover')
 ok(CC.includes("'bg-red-400/10' : 'hover:bg-[#161616]'"), 'conversation row: red active, #161616 hover')
-ok(CC.includes("? 'text-red-400'") && CC.includes("'text-[#e5e7eb] hover:text-white'"), 'conversation text: red-400 active, white hover')
+ok(CC.includes("? 'text-red-400'") && CC.includes("'text-[#737373] hover:text-white'"), 'conversation text: red-400 active, rest = nav label grey #737373 (v5.57.2)')
+ok(!CC.includes('text-[#e5e7eb]'), 'old cool-grey #e5e7eb conversation title gone (v5.57.2)')
 ok(CC.includes("? 'bg-red-400/10 text-red-400'") && CC.includes(": 'text-muted hover:text-white hover:bg-[#161616]'"), 'Settings: red open-state, #161616 hover')
 ok(CC.includes("'text-muted hover:text-white hover:bg-[#161616]'"), 'Explore: #161616 hover')
 ok(HUB.includes("? 'bg-red-400/10 text-red-400'"), 'filter pill active = Research Red token')
@@ -42,16 +47,16 @@ ok(NB.includes('gap-2.5 px-4 py-2 rounded-none') && CC.includes('gap-2.5 px-4 py
 // ── §4 monochrome icons ──
 console.log('── §4 monochrome icons ──')
 ok(!HUB.includes('yellow-400') && !CC.includes('text-[#facc15] shrink-0'), 'no yellow star anywhere in sidebar')
-ok(HUB.includes("className=\"text-gray-400 shrink-0\""), 'Starred pill star = gray-400')
-ok(CC.includes('mr-1 align-middle text-gray-500 shrink-0'), 'history pin/star markers = gray-500')
-ok(CC.includes("pathname === '/explore' ? 'text-red-400' : 'text-gray-400 group-hover:text-white'"), 'compass = Research Red active-state icon (red only when active — v5.56)')
+ok(HUB.includes("className=\"text-[#737373] shrink-0\""), 'Starred pill star = nav icon grey #737373 (v5.57.2)')
+ok((CC.match(/align-middle text-\[#737373\] shrink-0/g) || []).length === 2 && !CC.includes('align-middle text-gray-500'), 'history pin/star markers = nav icon grey #737373 (v5.57.2)')
+ok(CC.includes("pathname === '/explore' ? 'text-red-400' : 'text-[#737373] group-hover:text-white'"), 'compass = Research Red active-state icon, rest = nav icon grey #737373 (v5.57.2)')
 ok(!CC.includes('text-[#FF3366]" />') || !CC.includes('IconCompass'), 'no stray #FF3366 on the compass')
 ok(IC.includes('export function IconDotsHorizontal'), 'IconDotsHorizontal exists')
 ok((NB.match(/IconDotsHorizontal/g) || []).length === 0 && (CC.match(/<IconDotsHorizontal size=\{18\} strokeWidth=\{2\.2\} \/>/g) || []).length === 1, 'dots retired from the profile cards (v5.49); the single use is the Memory Summary overlay trigger (v5.51, size 18 since v5.57)')
 
 // ── §5 typography ──
 console.log('── §5 typography ──')
-ok(CC.includes('text-[10px] font-bold text-gray-500 uppercase tracking-widest px-4 mb-1'), 'section headers: 10px bold tracking-widest (v5.49: mt-6 removed)')
+ok(CC.includes('text-[10px] font-bold text-[#404040] uppercase tracking-widest px-4 mb-1'), 'section headers: 10px bold tracking-widest, metadata grey #404040 (v5.57.2)')
 ok(CC.includes('text-left px-4 py-2 text-[14px] transition-colors truncate'), 'row text: 14px + truncate + thinner py-2 (v5.49)')
 ok(CC.includes('overscroll-behavior-contain min-h-0 mt-2">'), 'list container mt-2 restored (v5.49)')
 
@@ -63,6 +68,14 @@ ok(!CC.includes("{creditsPlan || 'Free'}"), 'plan label retired with the card (v
 ok(!CC.includes('text-[10px] font-bold uppercase tracking-wide text-gray-500'), 'plan label styling retired (v5.49)')
 ok(!CC.includes('mx-2 flex items-center gap-3 bg-[#161616] border border-white/5 rounded-xl p-2'), 'floating card avatar row gone (v5.49)')
 ok(CC.includes('data-tour') === false || NB.includes('data-tour="nav-profile"'), 'tour anchor kept on drawer card')
+
+console.log('\n── §7 v5.57.2 grey unification ──')
+ok(!CC.includes('text-[#2e2e2e]'), 'empty-state off-system #2e2e2e gone (v5.57.2)')
+ok((CC.match(/text-caption text-\[#404040\] px-4 pt-2/g) || []).length === 2, 'empty states = muted2 metadata grey #404040 (v5.57.2)')
+ok(HUB.includes("'bg-[#161616] text-[#737373] hover:bg-[#222]'"), 'filter pill label = nav label grey #737373 (v5.57.2)')
+ok(!HUB.includes('gray-'), 'search hub fully off the cool grey family (v5.57.2)')
+ok(CC.includes("? 'bg-red-400/10 text-red-400'") && HUB.includes("? 'bg-red-400/10 text-red-400'"), 'red accents byte-identical (v5.57.2)')
+ok(CC.includes("'text-muted hover:text-white hover:bg-[#161616]'"), 'Explore/Settings labels still carry muted=#737373 token (v5.57.2)')
 
 console.log(`\n═══ RESULT: ${pass} passed, ${fail} failed ═══`)
 if (fail) { console.log('FAILED:', failures.join(' | ')); process.exit(1) }

@@ -23,7 +23,7 @@ export default function SidebarSearchHub({ value, onChange, activeFilter, onFilt
           pills — no bright outline), soft red border + ring on focus */}
       <div className="relative">
         <svg
-          className="absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none"
+          className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#737373] pointer-events-none"
           width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"
         >
           <circle cx="11" cy="11" r="8" />
@@ -35,7 +35,7 @@ export default function SidebarSearchHub({ value, onChange, activeFilter, onFilt
           onChange={e => onChange?.(e.target.value)}
           placeholder="Search conversations..."
           aria-label="Search hub"
-          className="w-full rounded-full bg-[#1a1a1a] border border-transparent py-3.5 pl-11 pr-4 text-sm text-gray-200 placeholder-gray-500 outline-none"
+          className="w-full rounded-full bg-[#1a1a1a] border border-transparent py-3.5 pl-11 pr-4 text-sm text-[#737373] placeholder-[#404040] outline-none"
           autoComplete="off"
           spellCheck="false"
         />
@@ -53,11 +53,11 @@ export default function SidebarSearchHub({ value, onChange, activeFilter, onFilt
             className={`flex-1 min-w-0 flex items-center justify-center gap-1 whitespace-nowrap rounded-xl px-2 py-1.5 text-[11px] leading-4 font-medium transition-colors ${
               activeFilter === f.id
                 ? 'bg-red-400/10 text-red-400'
-                : 'bg-[#161616] text-gray-300 hover:bg-[#222]'
+                : 'bg-[#161616] text-[#737373] hover:bg-[#222]'
             }`}
           >
             {f.id === 'starred' && (
-              <svg className="text-gray-400 shrink-0" width="10" height="10" viewBox="0 0 24 24" fill="currentColor">
+              <svg className="text-[#737373] shrink-0" width="10" height="10" viewBox="0 0 24 24" fill="currentColor">
                 <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" />
               </svg>
             )}
