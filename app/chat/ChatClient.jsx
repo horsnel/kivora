@@ -3815,10 +3815,14 @@ export default function ChatClient() {
                   <p className="text-[10px] font-bold text-[#404040] uppercase tracking-widest px-4 mb-1">{t(group.labelKey)}</p>
                   <div className="space-y-0.5">
                     {group.sessions.map(s => (
+                      // v5.57.4 — conversation rows hover Research Red like the
+                      // nav rows: red-400 title + red-400/10 tint on the row,
+                      // markers follow via group-hover; the selected state
+                      // (bg-red-400/10 + red-400, grey markers) stays untouched.
                       <div
                         key={s.id}
                         className={`group relative flex items-center rounded-none transition-colors ${
-                          s.id === sessionId ? 'bg-red-400/10' : 'hover:bg-[#161616]'
+                          s.id === sessionId ? 'bg-red-400/10' : 'hover:bg-red-400/10'
                         }`}
                       >
                         <button
@@ -3834,17 +3838,17 @@ export default function ChatClient() {
                           className={`flex-1 min-w-0 text-left px-4 py-2 text-[14px] transition-colors truncate ${
                             s.id === sessionId
                               ? 'text-red-400'
-                              : 'text-[#737373] hover:text-white'
+                              : 'text-[#737373] hover:text-red-400'
                           }`}
                         >
                           {(sessionMeta[s.id]?.pinned ?? s.pinned) ? (
-                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" className="inline-block mr-1 align-middle text-[#737373] shrink-0" aria-hidden="true">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" className="inline-block mr-1 align-middle text-[#737373] group-hover:text-red-400 shrink-0" aria-hidden="true">
                               <path d="M12 17v5" />
                               <path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1Z" />
                             </svg>
                           ) : null}
                           {isSessionStarred(s) ? (
-                            <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" className="inline-block mr-1 align-middle text-[#737373] shrink-0" aria-hidden="true">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" className="inline-block mr-1 align-middle text-[#737373] group-hover:text-red-400 shrink-0" aria-hidden="true">
                               <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" />
                             </svg>
                           ) : null}
