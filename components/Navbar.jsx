@@ -190,13 +190,20 @@ function NavLinks({ pathname, onClose, minimal, user }) {
   const { t } = useTranslation()
   const linkClass = (href) => {
     const active = href === '/' ? pathname === '/' : pathname.startsWith(href)
+    // v5.57.3 — hover-only Research Red: nav rows default to the secondary
+    // grey #737373 and only turn Research Red #F87171 (= red-400) while
+    // hovered, over the existing subtle red-tinted bg-red-400/10. Explore
+    // also loses its route-active red: on /explore it reads as a normal
+    // grey row unless hovered. All other active states keep
+    // bg-red-400/10 text-red-400 byte-identical.
+    const isActive = href === '/explore' ? false : active
     if (minimal) {
       return `flex items-center gap-1.5 px-4 py-3 rounded-none text-sm font-medium transition-colors ${
-        active ? 'bg-red-400/10 text-red-400' : 'text-[#737373] hover:text-white hover:bg-[#161616]'
+        isActive ? 'bg-red-400/10 text-red-400' : 'text-[#737373] hover:text-red-400 hover:bg-red-400/10'
       }`
     }
     return `flex items-center gap-2.5 px-4 py-2 rounded-none text-sm font-medium transition-colors ${
-      active ? 'bg-red-400/10 text-red-400' : 'text-[#737373] hover:text-white hover:bg-[#161616]'
+      isActive ? 'bg-red-400/10 text-red-400' : 'text-[#737373] hover:text-red-400 hover:bg-red-400/10'
     }`
   }
 
@@ -278,7 +285,7 @@ function SidebarContent({ user, pathname, onClose, currencyOpen, setCurrencyOpen
             className={`flex items-center gap-2 px-4 py-2 rounded-none text-sm transition-colors font-medium ${
               isActive('/dashboard')
                 ? 'bg-red-400/10 text-red-400'
-                : 'text-[#737373] hover:text-white hover:bg-[#161616]'
+                : 'text-[#737373] hover:text-red-400 hover:bg-red-400/10'
             }`}
             onClick={onClose}
           >

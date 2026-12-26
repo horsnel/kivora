@@ -8,6 +8,11 @@
 // v5.57.2 — secondary text/icon greys unified to the nav drawer's two
 // source values: #737373 (icons + labels) and #404040 (headings +
 // metadata). No new grey shades introduced.
+// v5.57.3 — hover-only Research Red: sidebar nav rows default to the
+// secondary grey #737373 and turn #F87171 (red-400) only while hovered,
+// over the existing subtle red-tinted bg-red-400/10. Explore's
+// route-active red is removed in both drawers (hover ≠ active); all
+// other active states stay byte-identical.
 // ════════════════════════════════════════════════════════════════════
 import { readFileSync } from 'fs'
 const R = '/home/z/my-project/kivora/'
@@ -32,14 +37,14 @@ ok(HUB.includes('text-sm text-[#737373] placeholder-[#404040] outline-none'), 'i
 ok(!HUB.includes('bg-[#161616] border border-transparent py-3.5'), 'old #161616 tall pill gone')
 
 // ── §3 hover + active ──
-console.log('── §3 hover #161616 / active Research Red ──')
-ok(NB.includes("active ? 'bg-red-400/10 text-red-400' : 'text-[#737373] hover:text-white hover:bg-[#161616]'"), 'drawer linkClass: red active, #161616 hover')
-ok(NB.includes("? 'bg-red-400/10 text-red-400'") && NB.includes(": 'text-[#737373] hover:text-white hover:bg-[#161616]'"), 'dashboard row: red active, #161616 hover')
+console.log('── §3 hover Research Red / active Research Red ──')
+ok(NB.split("isActive ? 'bg-red-400/10 text-red-400' : 'text-[#737373] hover:text-red-400 hover:bg-red-400/10'").length - 1 === 2, 'drawer linkClass ×2 (minimal+normal): red active, hover-only Research Red (v5.57.3)')
+ok(NB.includes("isActive('/dashboard')\n                ? 'bg-red-400/10 text-red-400'\n                : 'text-[#737373] hover:text-red-400 hover:bg-red-400/10'"), 'dashboard row: red active, hover-only Research Red (v5.57.3)')
 ok(CC.includes("'bg-red-400/10' : 'hover:bg-[#161616]'"), 'conversation row: red active, #161616 hover')
 ok(CC.includes("? 'text-red-400'") && CC.includes("'text-[#737373] hover:text-white'"), 'conversation text: red-400 active, rest = nav label grey #737373 (v5.57.2)')
 ok(!CC.includes('text-[#e5e7eb]'), 'old cool-grey #e5e7eb conversation title gone (v5.57.2)')
-ok(CC.includes("? 'bg-red-400/10 text-red-400'") && CC.includes(": 'text-muted hover:text-white hover:bg-[#161616]'"), 'Settings: red open-state, #161616 hover')
-ok(CC.includes("'text-muted hover:text-white hover:bg-[#161616]'"), 'Explore: #161616 hover')
+ok(CC.includes("settingsOpen\n                ? 'bg-red-400/10 text-red-400'\n                : 'text-muted hover:text-red-400 hover:bg-red-400/10'"), 'Settings: red open-state, hover-only Research Red (v5.57.3)')
+ok(CC.includes('text-muted hover:text-red-400 hover:bg-red-400/10'), 'Explore: hover-only Research Red over the red-tinted bg (v5.57.3)')
 ok(HUB.includes("? 'bg-red-400/10 text-red-400'"), 'filter pill active = Research Red token')
 ok(!CC.includes('bg-[#2f2f2f]') && !CC.includes("hover:bg-[#1a1a1a] '"), 'old greys gone from sidebar rows')
 ok(NB.includes('gap-2.5 px-4 py-2 rounded-none') && CC.includes('gap-2.5 px-4 py-2 rounded-none'), 'rows keep the pre-v5.46 gap rhythm + thinner py-2 red hover (v5.49)')
@@ -49,7 +54,7 @@ console.log('── §4 monochrome icons ──')
 ok(!HUB.includes('yellow-400') && !CC.includes('text-[#facc15] shrink-0'), 'no yellow star anywhere in sidebar')
 ok(HUB.includes("className=\"text-[#737373] shrink-0\""), 'Starred pill star = nav icon grey #737373 (v5.57.2)')
 ok((CC.match(/align-middle text-\[#737373\] shrink-0/g) || []).length === 2 && !CC.includes('align-middle text-gray-500'), 'history pin/star markers = nav icon grey #737373 (v5.57.2)')
-ok(CC.includes("pathname === '/explore' ? 'text-red-400' : 'text-[#737373] group-hover:text-white'"), 'compass = Research Red active-state icon, rest = nav icon grey #737373 (v5.57.2)')
+ok(CC.includes('className="shrink-0 text-[#737373] group-hover:text-red-400"'), 'compass = nav icon grey #737373, hover-only Research Red (v5.57.3)')
 ok(!CC.includes('text-[#FF3366]" />') || !CC.includes('IconCompass'), 'no stray #FF3366 on the compass')
 ok(IC.includes('export function IconDotsHorizontal'), 'IconDotsHorizontal exists')
 ok((NB.match(/IconDotsHorizontal/g) || []).length === 0 && (CC.match(/<IconDotsHorizontal size=\{18\} strokeWidth=\{2\.2\} \/>/g) || []).length === 1, 'dots retired from the profile cards (v5.49); the single use is the Memory Summary overlay trigger (v5.51, size 18 since v5.57)')
@@ -75,7 +80,20 @@ ok((CC.match(/text-caption text-\[#404040\] px-4 pt-2/g) || []).length === 2, 'e
 ok(HUB.includes("'bg-[#161616] text-[#737373] hover:bg-[#222]'"), 'filter pill label = nav label grey #737373 (v5.57.2)')
 ok(!HUB.includes('gray-'), 'search hub fully off the cool grey family (v5.57.2)')
 ok(CC.includes("? 'bg-red-400/10 text-red-400'") && HUB.includes("? 'bg-red-400/10 text-red-400'"), 'red accents byte-identical (v5.57.2)')
-ok(CC.includes("'text-muted hover:text-white hover:bg-[#161616]'"), 'Explore/Settings labels still carry muted=#737373 token (v5.57.2)')
+ok(CC.includes("'text-muted hover:text-red-400 hover:bg-red-400/10'"), 'Explore/Settings labels still carry muted=#737373 token (v5.57.3)')
+
+// ── §8 v5.57.3 hover-only Research Red ──
+console.log('── §8 hover-only Research Red (v5.57.3) ──')
+ok(NB.includes("const isActive = href === '/explore' ? false : active"), 'Explore route-active red disabled in the nav drawer (hover ≠ active)')
+ok(!CC.includes("pathname === '/explore'") && !NB.includes("pathname === '/explore'"), 'no route-conditional red left on any Explore row')
+ok(NB.split('hover:text-red-400 hover:bg-red-400/10').length - 1 === 3, 'nav drawer: exactly 3 hover-red rows (linkClass ×2 + dashboard)')
+ok(CC.split('hover:text-red-400 hover:bg-red-400/10').length - 1 === 2, 'chat drawer: exactly 2 hover-red rows (Explore link + Settings)')
+ok(NB.split("? 'bg-red-400/10 text-red-400'").length - 1 === 3, 'nav drawer active states byte-identical (linkClass ×2 + dashboard)')
+ok(CC.split("? 'bg-red-400/10 text-red-400'").length - 1 === 1, 'chat drawer active state byte-identical (Settings open)')
+ok(NB.split('text-sm text-[#737373] hover:text-white hover:bg-[#161616] transition-colors font-medium').length - 1 === 2, 'currency/language control rows keep their white hover (not nav items)')
+ok(CC.split("'text-[#737373] hover:text-white'").length - 1 === 1, 'conversation titles keep their white hover (history list, not nav)')
+ok(NB.includes('hover:bg-red-400/10') && CC.includes('hover:bg-red-400/10'), 'hover bg = the existing subtle red-tinted bg-red-400/10 token')
+ok(!NB.includes("active ? 'bg-red-400/10 text-red-400' : 'text-[#737373] hover:text-white"), 'old route-active + white-hover linkClass string gone')
 
 console.log(`\n═══ RESULT: ${pass} passed, ${fail} failed ═══`)
 if (fail) { console.log('FAILED:', failures.join(' | ')); process.exit(1) }

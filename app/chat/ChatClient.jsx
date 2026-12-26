@@ -3783,21 +3783,18 @@ export default function ChatClient() {
           </span>
         </div>
 
-        {/* ── Explore link — v5.57.2: the compass uses the nav drawer's
-            icon grey #737373 with hover:white and only goes red when
-            /explore is the active route (the active branch was a dead
-            `false` before v5.56 fixed it) ── */}
+        {/* ── Explore link — v5.57.3: hover-only Research Red. The compass
+            keeps the nav drawer's icon grey #737373 and only turns Research
+            Red #F87171 (= red-400) while hovered, over the subtle red-tinted
+            bg-red-400/10; the route-active red branch is gone so the item
+            never sits red permanently ── */}
         <div className="shrink-0">
           <Link
             href="/explore"
-            className={`group flex items-center gap-2.5 px-4 py-2 rounded-none text-sm font-medium transition-colors ${
-              pathname === '/explore'
-                ? 'bg-red-400/10 text-red-400'
-                : 'text-muted hover:text-white hover:bg-[#161616]'
-            }`}
+            className="group flex items-center gap-2.5 px-4 py-2 rounded-none text-sm font-medium transition-colors text-muted hover:text-red-400 hover:bg-red-400/10"
             onClick={() => setHistoryOpen(false)}
           >
-            <IconCompass size={20} className={`shrink-0 ${pathname === '/explore' ? 'text-red-400' : 'text-[#737373] group-hover:text-white'}`} />
+            <IconCompass size={20} className="shrink-0 text-[#737373] group-hover:text-red-400" />
             {t('nav.explore') || 'Explore'}
           </Link>
         </div>
@@ -3877,7 +3874,7 @@ export default function ChatClient() {
             className={`w-full flex items-center gap-2.5 px-4 py-2 rounded-none text-sm transition-colors font-medium ${
               settingsOpen
                 ? 'bg-red-400/10 text-red-400'
-                : 'text-muted hover:text-white hover:bg-[#161616]'
+                : 'text-muted hover:text-red-400 hover:bg-red-400/10'
             }`}
           >
             <IconSettings size={20} className="shrink-0" />
